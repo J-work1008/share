@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상급종합병원</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --bg:#ffffff; --card:#ffffff; --ink:#0f172a; --sub:#475569; --faint:#8a94a6; --line:#e5e7ee;
+  --navy:#0b1324; --navy2:#16223d; --teal:#5eead4; --lead:#c7d1e6; --label:#9fb0d6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+@media (hover:hover) and (pointer:fine){html{overflow-y:scroll}}
+body{font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;word-break:keep-all;overflow-wrap:break-word;-webkit-text-size-adjust:100%;letter-spacing:-.01em}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+
+/* ── 표지 ── */
+.hero{position:relative;overflow:hidden;background:radial-gradient(120% 140% at 85% 30%,#16223d 0%,#0b1324 60%);color:#fff;padding:24px 0 30px}
+.hero .wrap{position:relative;z-index:1}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.eye{font-size:12px;letter-spacing:.22em;color:var(--label);font-weight:700}
+.eye i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(94,234,212,.18);margin-right:10px;vertical-align:1px}
+.pill{font-size:13px;color:var(--label);border:1px solid rgba(159,176,214,.3);border-radius:999px;padding:4px 13px;font-weight:600;white-space:nowrap}
+.hero h1{font-size:clamp(32px,5vw,54px);font-weight:800;letter-spacing:-.05em;line-height:1.1;margin:22px 0 10px}
+.hero h1 em{font-style:normal;color:var(--teal)}
+.hero .lead{font-size:clamp(15.5px,1.8vw,18px);color:var(--lead);max-width:600px;line-height:1.65}
+.deco{position:absolute;right:-90px;top:-70px;width:440px;height:440px;pointer-events:none;opacity:.9}
+
+/* ── 요약 카드 ── */
+.kpi{position:relative;z-index:2;margin-top:22px;color:var(--ink);background:var(--card);border-radius:18px;box-shadow:0 18px 40px rgba(11,19,36,.12);display:grid;grid-template-columns:repeat(4,1fr)}
+.kpi div{padding:22px 26px;border-left:1px solid var(--line);text-align:center}
+.kpi div:first-child{border-left:0}
+.kpi span{display:block;font-size:13px;color:var(--faint);font-weight:600}
+.kpi b{display:block;font-size:30px;font-weight:800;letter-spacing:-.04em;line-height:1.2;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi b small{font-size:15px;font-weight:700;color:var(--sub);margin-left:2px}
+.kpi b.wait{font-size:22px;color:#b45309;padding-top:5px}
+
+/* ── 사용법 ── */
+.ex{margin-top:30px}
+.how{display:flex;gap:10px;flex-wrap:wrap;margin:30px 0 16px}
+.how div{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 16px 7px 8px;font-size:14.5px;color:var(--sub);font-weight:600}
+.how div b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--navy);color:var(--teal);font-size:12.5px;font-weight:800}
+
+/* ── 탐색기 (흰 배경) ── */
+.ex{position:relative;background:#fff;border:1px solid var(--line);border-radius:24px;color:var(--ink);display:grid;grid-template-columns:minmax(0,1fr) 330px;overflow:hidden;box-shadow:0 18px 44px rgba(11,19,36,.08)}
+.left{padding:20px 22px 22px;min-width:0}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;min-height:44px}
+.crumb{display:flex;align-items:center;flex-wrap:wrap;gap:2px;font-size:14.5px}
+.crumb button{padding:8px 10px;border-radius:10px;color:var(--faint);font-weight:600;min-height:40px}
+.crumb button:hover{background:#f1f3f7;color:var(--ink)}
+.crumb button.cur{color:var(--ink);font-weight:800;cursor:default;background:none}
+.crumb .sep{color:#c5cad4;font-size:12px}
+.back{display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:#fff;border-radius:999px;padding:9px 20px 9px 16px;font-size:15px;font-weight:800;min-height:44px;box-shadow:0 6px 16px rgba(11,19,36,.22);transition:transform .15s,box-shadow .2s,background .2s}
+.back .ar{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--teal);color:var(--navy);font-size:13px;font-weight:900}
+.back:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(11,19,36,.28)}
+.back[disabled]{background:#eef0f4;color:#a0a7b4;box-shadow:none;cursor:default;transform:none}
+.back[disabled] .ar{background:#dfe3ea;color:#a0a7b4}
+.stage{position:relative;width:100%;max-width:860px;aspect-ratio:1/1;margin:8px auto 0;touch-action:manipulation}
+.stage svg{display:block;width:100%;height:100%;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.n{transition:stroke .2s,fill .2s}
+html[data-theme="grey"] .n.hosp.hl,html[data-theme="grey"] .n.hosp.sel{fill:#5eead4}
+html[data-theme="grey"] .n.region.hl{stroke:#0f766e;stroke-opacity:1;stroke-width:2}
+.n.region{cursor:pointer}
+.n.hosp{cursor:pointer}
+.n.hosp:hover{stroke:#0b1324;stroke-width:1.5}
+.n.dept{cursor:default}
+.lb{pointer-events:none;text-anchor:middle;font-family:Pretendard,sans-serif;letter-spacing:-.03em}
+.lb.region{fill:#0b1324;font-weight:800;paint-order:stroke;stroke:rgba(255,255,255,.9);stroke-width:4px;stroke-linejoin:round}
+.lb.region .s{fill:#334155;font-weight:700}
+.lb.hosp{fill:#0b1324;font-weight:800}
+.lb.hosp .s{fill:rgba(11,19,36,.72);font-weight:700}
+.lb.dept{fill:#0b1324;font-weight:800}
+.lb.dept .s{fill:rgba(11,19,36,.72);font-weight:700}
+.lb.dept.lt{fill:#fff}
+.lb.dept.lt .s{fill:rgba(255,255,255,.8)}
+.lb.hosp.lt{fill:#fff}
+.lb.hosp.lt .s{fill:rgba(255,255,255,.78)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px}
+.legend button{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;font-size:13.5px;color:var(--sub);font-weight:600;border:1px solid var(--line);background:#fff;min-height:38px;transition:background .2s,border-color .2s}
+.legend button:hover,.legend button.on{background:#f1f3f7;border-color:#9aa3b2;color:var(--ink)}
+.legend i{width:9px;height:9px;border-radius:50%}
+.tip{position:absolute;pointer-events:none;background:#0b1324;color:#fff;border-radius:10px;padding:7px 12px;font-size:13.5px;box-shadow:0 10px 24px rgba(11,19,36,.25);white-space:nowrap;opacity:0;transition:opacity .15s;z-index:5}
+.tip b{font-weight:800}
+.tip span{color:var(--lead);margin-left:6px}
+
+/* 오른쪽 정보판 */
+.panel{border-left:1px solid var(--line);background:#fafbfc;padding:26px 24px;display:flex;flex-direction:column;min-width:0}
+.panel .pe{font-size:12px;letter-spacing:.2em;color:var(--faint);font-weight:700}
+.panel h2{font-size:27px;font-weight:800;letter-spacing:-.045em;line-height:1.25;margin-top:6px}
+.panel .org{font-size:13px;color:var(--faint);margin-top:4px;line-height:1.45}
+.panel .ps{font-size:14px;color:var(--sub);margin-top:8px;line-height:1.55}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.mini div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.mini span{display:block;font-size:12.5px;color:var(--faint);font-weight:600}
+.mini b{display:block;font-size:24px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1.25;margin-top:2px}
+.mini b small{font-size:13px;color:var(--sub);margin-left:2px;font-weight:600}
+.list{margin-top:18px;display:flex;flex-direction:column;gap:2px;overflow:auto;max-height:520px;padding-right:4px;scrollbar-width:thin;scrollbar-color:#cfd4dc transparent}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 10px;text-align:left;padding:9px 10px;border-radius:12px;transition:background .2s;min-height:44px}
+.row:hover{background:#eef1f5}
+.row .dot{width:9px;height:9px;border-radius:50%}
+.row .nm{font-size:15px;font-weight:700;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .nm small{font-size:12.5px;color:var(--faint);font-weight:500;margin-left:6px}
+.row .v{font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums;font-weight:600}
+.row .tr{grid-column:2/4;height:4px;border-radius:4px;background:#e9ecf1;overflow:hidden}
+.row .tr i{display:block;height:100%;border-radius:4px}
+.big{margin-top:20px;display:flex;align-items:baseline;gap:6px}
+.big b{font-size:52px;font-weight:800;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+.big span{font-size:16px;color:var(--sub);font-weight:600}
+.rank{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.rank span{font-size:13px;font-weight:700;border-radius:999px;padding:4px 11px;background:rgba(94,234,212,.22);color:#0f766e}
+.rank span.g{background:#eef0f4;color:var(--sub)}
+.acts{display:grid;grid-template-columns:auto 1fr;gap:8px;margin-top:18px}
+.acts .tel{white-space:nowrap;padding:6px 14px}
+.acts a,.acts span{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:12px;font-size:14.5px;font-weight:700;text-align:center;padding:6px 10px}
+.acts .tel{background:#fff;border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.acts .home{background:var(--navy);color:#fff}
+.acts a:hover{filter:brightness(1.08)}
+.dept{margin-top:18px;border:1px solid var(--line);border-radius:16px;padding:16px 12px 10px;background:#fff}
+.dept .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dept .h b{font-size:15px;font-weight:800}
+.dept .h{padding:0 6px}
+.dept .h span{font-size:12px;font-weight:700;color:var(--faint);background:#f1f3f7;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.dept .dl{margin-top:8px;max-height:none}
+.dept .dl .row{cursor:default;min-height:38px;padding:6px 6px}
+.dept .dl .row:hover{background:none}
+.dept p{font-size:13.5px;color:var(--sub);margin-top:8px;line-height:1.6}
+.sk{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.sk i{display:block;height:8px;border-radius:6px;background:linear-gradient(90deg,#e6e9ef,#f3f5f8,#e6e9ef);background-size:200% 100%;animation:sh 1.8s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.sk i{animation:none}}
+/* JS 꺼짐 목록 */
+.nojs{margin-top:26px}
+.nr{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin-bottom:12px}
+.nr h3{font-size:20px;font-weight:800;letter-spacing:-.04em;display:flex;align-items:center;gap:9px}
+.nr h3 i{width:10px;height:10px;border-radius:50%}
+.nr h3 small{font-size:14px;color:var(--faint);font-weight:600}
+.nr ul{list-style:none;margin-top:10px;display:grid;grid-template-columns:repeat(2,1fr);gap:0 24px}
+.nr li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.nr li span{color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+html.js .nojs{display:none}
+html:not(.js) .ex,html:not(.js) .how,html:not(.js) .js-only{display:none}
+
+/* ── 하루 평균 환자수 ── */
+.pt{margin-top:28px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:26px 28px 22px;box-shadow:0 18px 44px rgba(11,19,36,.06)}
+.pt .pe{font-size:12px;letter-spacing:.2em;color:var(--faint);font-weight:700}
+.pt h2{font-size:clamp(22px,2.6vw,28px);font-weight:800;letter-spacing:-.045em;line-height:1.25;margin-top:6px}
+.pt .ps{font-size:14.5px;color:var(--sub);margin-top:6px;line-height:1.6}
+.pt-key{display:flex;flex-wrap:wrap;gap:8px 16px;margin:16px 0 6px;font-size:13px;color:var(--sub);font-weight:600}
+.pt-key span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.pt-key i{width:22px;height:10px;border-radius:3px;background:#2b4f7e}
+.pt-key i.est,.pt-bar i.est{background:repeating-linear-gradient(135deg,#7f9cc4 0 5px,#a3badb 5px 9px)}
+.pt-cols,.pt-row{display:grid;grid-template-columns:200px minmax(0,1fr) 108px;align-items:center;gap:6px 16px}
+.pt-cols{padding:10px 8px 6px;font-size:12.5px;color:var(--faint);font-weight:700}
+.pt-cols span:last-child{text-align:right;white-space:nowrap}
+.pt-oh{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:10px}
+.pt-row{width:100%;text-align:left;padding:11px 8px;border-top:1px solid var(--line);border-radius:12px;transition:background .2s}
+.pt-nm b{display:block;font-size:15.5px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt-nm small{display:block;font-size:12.5px;color:var(--faint);font-weight:600;white-space:nowrap}
+.pt-bar{display:grid;grid-template-columns:minmax(0,1fr) 84px;align-items:center;gap:10px}
+.pt-bar .tk{height:22px;background:#f1f3f7;border-radius:7px;overflow:hidden}
+.pt-bar i{display:block;height:100%;border-radius:7px;background:#2b4f7e}
+.pt-bar b,.pt-in b{font-size:16px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pt-bar b{text-align:right}
+.pt-bar b small,.pt-in b small{font-size:12px;font-weight:600;color:var(--faint);margin-right:2px}
+.pt-in{text-align:right}
+.pt-in .lbl{display:none}
+.pt-in em{font-style:normal;font-size:12.5px;font-weight:700;color:#a0a7b4;white-space:nowrap}
+.pt-none{margin-top:18px;border-top:1px dashed #d5dae2;padding-top:16px}
+.pt-none h3{font-size:15px;font-weight:800;letter-spacing:-.03em}
+.pt-none h3 small{font-size:13px;color:var(--faint);font-weight:600;margin-left:6px}
+.pt-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pt-chips span{font-size:13px;color:#8a94a6;background:#f4f5f8;border-radius:999px;padding:4px 11px;white-space:nowrap}
+.pt-note{margin-top:14px;font-size:13px;color:var(--sub);line-height:1.7}
+.pt-note b{color:var(--ink)}
+/* 정보판 환자수 카드 */
+.ptc{margin-top:18px;border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px;background:#fff}
+.ptc .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ptc .h b{font-size:15px;font-weight:800}
+.ptc .h span{font-size:12px;font-weight:700;color:var(--faint);background:#f1f3f7;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.ptc .mini{margin-top:12px}
+.ptc .mini b.na{font-size:15px;color:#a0a7b4;padding-top:6px}
+.ptc p{font-size:12.5px;color:var(--faint);margin-top:10px;line-height:1.6}
+.ptc p a{color:var(--sub);text-decoration:underline;text-underline-offset:2px}
+.ptc.off p{color:var(--sub);margin-top:6px}
+.bedc .h span{background:rgba(94,234,212,.22);color:#0f766e}
+.bedc p.bd{font-size:13px;color:var(--sub);font-weight:600;margin-top:10px;word-break:keep-all}
+.bedc p.bd+p{margin-top:4px}
+
+/* 출처 */
+.src{margin:34px 0 56px;border-top:1px solid var(--line);padding-top:18px;font-size:13.5px;color:var(--sub);line-height:1.75}
+.src b{color:var(--ink);font-weight:700;margin-right:6px}
+
+@media (max-width:960px){
+  .ex{grid-template-columns:1fr}
+  .panel{border-left:0;border-top:1px solid var(--line)}
+  .list{max-height:none}
+  .kpi{grid-template-columns:repeat(2,1fr)}
+  .kpi div:nth-child(3){border-left:0}
+  .kpi div:nth-child(n+3){border-top:1px solid var(--line)}
+}
+@media (max-width:560px){
+  .wrap{padding:0 16px}
+  .hero{padding:18px 0 20px}
+  .hero h1{margin:18px 0 8px}
+  .deco{width:300px;height:300px;right:-120px;top:-60px;opacity:.6}
+  .kpi div{padding:16px 16px}
+  .kpi b{font-size:24px}
+  .kpi b.wait{font-size:18px}
+  .left{padding:14px 10px 16px}
+  .panel{padding:22px 18px}
+  .panel h2{font-size:24px}
+  .big b{font-size:44px}
+  .crumb{font-size:13.5px}
+  .crumb button{padding:8px 7px}
+  .back{padding:7px 12px}
+  .how div{font-size:13.5px}
+  .nr ul{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .pt{padding:20px 16px 18px;border-radius:20px}
+  .pt-cols{display:none}
+  .pt-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;padding:14px 4px}
+  .pt-nm{grid-column:1/-1}
+  .pt-bar{display:contents}
+  .pt-bar .tk{grid-column:1/-1;height:18px}
+  .pt-bar b{grid-column:1;text-align:left}
+  .pt-in{grid-column:2}
+  .pt-bar b,.pt-in b{font-size:16px}
+  .pt-row .lbl{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:#2b4f7e;border-radius:6px;padding:1px 7px;margin-right:7px;vertical-align:2px;letter-spacing:0}
+  .pt-in .lbl{background:#e7ecf4;color:#2b4f7e}
+  /* 원 아래 지역 버튼: 4칸 정렬 */
+  .legend{display:grid;grid-template-columns:1.1fr .8fr 1.1fr 1.45fr;gap:6px}
+  .legend button{justify-content:center;padding:7px 2px;font-size:13px;letter-spacing:-.05em;white-space:nowrap;min-width:0}
+  .legend i{display:none}
+}
+@media (min-width:641px){.pt-bar .lbl{display:none}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <svg class="deco" viewBox="0 0 440 440" aria-hidden="true">
+    <circle cx="220" cy="220" r="210" fill="none" stroke="#9fb0d6" stroke-opacity=".22"/>
+    <circle cx="220" cy="220" r="150" fill="none" stroke="#9fb0d6" stroke-opacity=".22" stroke-dasharray="3 6"/>
+    <circle cx="220" cy="220" r="92" fill="rgba(94,234,212,.05)" stroke="#5eead4" stroke-opacity=".45"/>
+    <circle cx="190" cy="200" r="38" fill="rgba(94,234,212,.12)" stroke="#5eead4" stroke-opacity=".6"/>
+    <circle cx="258" cy="236" r="26" fill="rgba(94,234,212,.08)" stroke="#5eead4" stroke-opacity=".5"/>
+    <circle cx="232" cy="164" r="16" fill="rgba(94,234,212,.1)" stroke="#5eead4" stroke-opacity=".5"/>
+    <circle cx="190" cy="200" r="5" fill="#5eead4"/>
+  </svg>
+  <div class="wrap">
+    <div class="top">
+      <span class="eye"><i></i>TERTIARY HOSPITAL EXPLORER</span>
+      <span class="pill">2026.9.30 기준</span>
+    </div>
+    <h1>상급종합병원 <em>현황</em></h1>
+    <section class="kpi" aria-label="요약">
+    <div><span>상급종합병원</span><b>47<small>곳</small></b></div>
+    <div><span>권역</span><b>7<small>개</small></b></div>
+    <div><span>의사 수 합계</span><b>23,320<small>명</small></b></div>
+    <div><span>진료과별 전문의</span><b>47<small>곳 반영</small></b></div>
+  </section>
+  </div>
+</header>
+
+<main class="wrap">
+
+
+  <section class="ex" aria-label="상급종합병원 탐색기">
+    <div class="left">
+      <div class="bar">
+        <nav class="crumb" id="crumb" aria-label="현재 위치"></nav>
+        <button class="back" id="back" type="button"><span class="ar">←</span>뒤로가기</button>
+      </div>
+      <div class="stage" id="stage">
+
+        <div class="tip" id="tip"></div>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </section>
+
+  <section class="nojs" aria-label="상급종합병원 목록">
+    <div class="nr"><h3><i style="background:#2b4f7e"></i>서울 <small>14곳 · 의사 10,786명</small></h3><ul>
+      <li>서울아산병원 <span>송파구 · 1,598명</span></li>
+      <li>서울대학교병원 <span>종로구 · 1,512명</span></li>
+      <li>세브란스병원 <span>서대문구 · 1,443명</span></li>
+      <li>삼성서울병원 <span>강남구 · 1,313명</span></li>
+      <li>서울성모병원 <span>서초구 · 861명</span></li>
+      <li>고려대학교 안암병원 <span>성북구 · 558명</span></li>
+      <li>강남세브란스병원 <span>강남구 · 537명</span></li>
+      <li>고려대학교 구로병원 <span>구로구 · 526명</span></li>
+      <li>경희대학교병원 <span>동대문구 · 429명</span></li>
+      <li>한양대학교병원 <span>성동구 · 418명</span></li>
+      <li>이대목동병원 <span>양천구 · 408명</span></li>
+      <li>건국대학교병원 <span>광진구 · 397명</span></li>
+      <li>강북삼성병원 <span>종로구 · 396명</span></li>
+      <li>중앙대학교병원 <span>동작구 · 390명</span></li>
+    </ul></div>
+    <div class="nr"><h3><i style="background:#2b4f7e"></i>경기·인천 <small>9곳 · 의사 4,109명</small></h3><ul>
+      <li>분당서울대학교병원 <span>성남분당구 · 804명</span></li>
+      <li>아주대학교병원 <span>수원영통구 · 647명</span></li>
+      <li>길병원 <span>인천 남동구 · 473명</span></li>
+      <li>인하대학교병원 <span>인천 제물포구 · 401명</span></li>
+      <li>고려대학교 안산병원 <span>안산단원구 · 371명</span></li>
+      <li>성빈센트병원 <span>수원팔달구 · 362명</span></li>
+      <li>순천향대학교 부천병원 <span>부천원미구 · 361명</span></li>
+      <li>한림대학교 성심병원 <span>안양동안구 · 353명</span></li>
+      <li>인천성모병원 <span>인천 부평구 · 337명</span></li>
+    </ul></div>
+    <div class="nr"><h3><i style="background:#2b4f7e"></i>강원 <small>2곳 · 의사 645명</small></h3><ul>
+      <li>원주세브란스기독병원 <span>원주시 · 404명</span></li>
+      <li>강릉아산병원 <span>강릉시 · 241명</span></li>
+    </ul></div>
+    <div class="nr"><h3><i style="background:#2b4f7e"></i>충청 <small>4곳 · 의사 1,459명</small></h3><ul>
+      <li>충남대학교병원 <span>대전 중구 · 512명</span></li>
+      <li>충북대학교병원 <span>청주서원구 · 329명</span></li>
+      <li>단국대학교병원 <span>천안동남구 · 327명</span></li>
+      <li>건양대학교병원 <span>대전 서구 · 291명</span></li>
+    </ul></div>
+    <div class="nr"><h3><i style="background:#2b4f7e"></i>호남 <small>5곳 · 의사 1,752명</small></h3><ul>
+      <li>전남대학교병원 <span>광주 동구 · 500명</span></li>
+      <li>전북대학교병원 <span>전주덕진구 · 438명</span></li>
+      <li>조선대학교병원 <span>광주 동구 · 308명</span></li>
+      <li>원광대학교병원 <span>익산시 · 287명</span></li>
+      <li>화순전남대학교병원 <span>화순군 · 219명</span></li>
+    </ul></div>
+    <div class="nr"><h3><i style="background:#2b4f7e"></i>대구·경북 <small>5곳 · 의사 1,736명</small></h3><ul>
+      <li>경북대학교병원 <span>대구 중구 · 458명</span></li>
+      <li>계명대학교 동산병원 <span>대구 달서구 · 380명</span></li>
+      <li>영남대학교병원 <span>대구 남구 · 357명</span></li>
+      <li>대구가톨릭대학교병원 <span>대구 남구 · 300명</span></li>
+      <li>칠곡경북대학교병원 <span>대구 북구 · 241명</span></li>
+    </ul></div>
+    <div class="nr"><h3><i style="background:#2b4f7e"></i>부산·울산·경남 <small>8곳 · 의사 2,833명</small></h3><ul>
+      <li>부산대학교병원 <span>부산 서구 · 508명</span></li>
+      <li>양산부산대학교병원 <span>양산시 · 470명</span></li>
+      <li>울산대학교병원 <span>울산 동구 · 362명</span></li>
+      <li>인제대학교 부산백병원 <span>부산 진구 · 341명</span></li>
+      <li>동아대학교병원 <span>부산 서구 · 313명</span></li>
+      <li>경상국립대학교병원 <span>진주시 · 282명</span></li>
+      <li>삼성창원병원 <span>창원마산회원구 · 280명</span></li>
+      <li>고신대학교 복음병원 <span>부산 서구 · 277명</span></li>
+    </ul></div>
+  </section>
+
+  <section class="pt" id="pt" aria-label="병원별 하루 평균 환자수">
+    <div class="pe">DAILY PATIENTS</div>
+    <h2>병원별 하루 평균 환자수</h2>
+    <p class="ps">병원 홈페이지에 공개된 수치만 모음 (11곳). 외래 순으로 정렬함.</p>
+    <div class="pt-key"><span><i></i>병원이 공개한 하루 평균</span><span><i class="est"></i>1년 합계로 계산한 값 (약)</span></div>
+    <div class="pt-cols"><span>병원 · 기준 시점</span><span class="pt-oh"><span></span><span>외래 (명/일)</span></span><span>입원 (명/일)</span></div>
+    <div class="pt-list" id="ptList">
+      <div class="pt-row" data-h="서울아산병원"><div class="pt-nm"><b>서울아산병원</b><small>서울 · 2025년</small></div><div class="pt-bar"><div class="tk"><i style="width:100%"></i></div><b><span class="lbl">외래</span>11,377</b></div><div class="pt-in"><span class="lbl">입원</span><b><small>약</small>1,790</b></div></div>
+      <div class="pt-row" data-h="삼성서울병원"><div class="pt-nm"><b>삼성서울병원</b><small>서울 · 2024년</small></div><div class="pt-bar"><div class="tk"><i style="width:75.2%"></i></div><b><span class="lbl">외래</span>8,559</b></div><div class="pt-in"><span class="lbl">입원</span><em>기준 다름</em></div></div>
+      <div class="pt-row" data-h="서울대학교병원"><div class="pt-nm"><b>서울대학교병원</b><small>서울 · 2025년</small></div><div class="pt-bar"><div class="tk"><i class="est" style="width:73.0%"></i></div><b><span class="lbl">외래</span><small>약</small>8,310</b></div><div class="pt-in"><span class="lbl">입원</span><b><small>약</small>1,170</b></div></div>
+      <div class="pt-row" data-h="아주대학교병원"><div class="pt-nm"><b>아주대학교병원</b><small>경기·인천 · 2025년</small></div><div class="pt-bar"><div class="tk"><i class="est" style="width:42.1%"></i></div><b><span class="lbl">외래</span><small>약</small>4,790</b></div><div class="pt-in"><span class="lbl">입원</span><em>미공개</em></div></div>
+      <div class="pt-row" data-h="부산대학교병원"><div class="pt-nm"><b>부산대학교병원</b><small>부산·울산·경남 · 2025년</small></div><div class="pt-bar"><div class="tk"><i class="est" style="width:31.7%"></i></div><b><span class="lbl">외래</span><small>약</small>3,610</b></div><div class="pt-in"><span class="lbl">입원</span><b><small>약</small>680</b></div></div>
+      <div class="pt-row" data-h="전남대학교병원"><div class="pt-nm"><b>전남대학교병원</b><small>호남 · 2023년</small></div><div class="pt-bar"><div class="tk"><i class="est" style="width:29.7%"></i></div><b><span class="lbl">외래</span><small>약</small>3,380</b></div><div class="pt-in"><span class="lbl">입원</span><b><small>약</small>830</b></div></div>
+      <div class="pt-row" data-h="충남대학교병원"><div class="pt-nm"><b>충남대학교병원</b><small>충청 · 2025년</small></div><div class="pt-bar"><div class="tk"><i style="width:27.6%"></i></div><b><span class="lbl">외래</span>3,145</b></div><div class="pt-in"><span class="lbl">입원</span><b><small>약</small>730</b></div></div>
+      <div class="pt-row" data-h="양산부산대학교병원"><div class="pt-nm"><b>양산부산대학교병원</b><small>부산·울산·경남 · 2022년</small></div><div class="pt-bar"><div class="tk"><i class="est" style="width:26.9%"></i></div><b><span class="lbl">외래</span><small>약</small>3,060</b></div><div class="pt-in"><span class="lbl">입원</span><b><small>약</small>840</b></div></div>
+      <div class="pt-row" data-h="경북대학교병원"><div class="pt-nm"><b>경북대학교병원</b><small>대구·경북 · 2025.10~26.3</small></div><div class="pt-bar"><div class="tk"><i style="width:22.7%"></i></div><b><span class="lbl">외래</span>2,584</b></div><div class="pt-in"><span class="lbl">입원</span><b>541</b></div></div>
+      <div class="pt-row" data-h="한양대학교병원"><div class="pt-nm"><b>한양대학교병원</b><small>서울 · 2026.2 기준</small></div><div class="pt-bar"><div class="tk"><i class="est" style="width:22.1%"></i></div><b><span class="lbl">외래</span><small>약</small>2,520</b></div><div class="pt-in"><span class="lbl">입원</span><b><small>약</small>530</b></div></div>
+      <div class="pt-row" data-h="화순전남대학교병원"><div class="pt-nm"><b>화순전남대학교병원</b><small>호남 · 2025년</small></div><div class="pt-bar"><div class="tk"><i class="est" style="width:16.6%"></i></div><b><span class="lbl">외래</span><small>약</small>1,890</b></div><div class="pt-in"><span class="lbl">입원</span><em>확인 불가</em></div></div>
+    </div>
+    <div class="pt-none">
+      <h3>홈페이지 미공개<small>36곳</small></h3>
+      <div class="pt-chips">
+        <span>세브란스병원</span><span>서울성모병원</span><span>고려대학교 안암병원</span><span>강남세브란스병원</span><span>고려대학교 구로병원</span><span>경희대학교병원</span><span>이대목동병원</span><span>건국대학교병원</span><span>강북삼성병원</span><span>중앙대학교병원</span>
+        <span>분당서울대학교병원</span><span>길병원</span><span>인하대학교병원</span><span>고려대학교 안산병원</span><span>성빈센트병원</span><span>순천향대학교 부천병원</span><span>한림대학교 성심병원</span><span>인천성모병원</span>
+        <span>원주세브란스기독병원</span><span>강릉아산병원</span><span>충북대학교병원</span><span>단국대학교병원</span><span>건양대학교병원</span><span>전북대학교병원</span><span>조선대학교병원</span><span>원광대학교병원</span>
+        <span>계명대학교 동산병원</span><span>영남대학교병원</span><span>대구가톨릭대학교병원</span><span>칠곡경북대학교병원</span>
+        <span>울산대학교병원</span><span>인제대학교 부산백병원</span><span>동아대학교병원</span><span>경상국립대학교병원</span><span>삼성창원병원</span><span>고신대학교 복음병원</span>
+      </div>
+    </div>
+    <p class="pt-note"><b>읽는 법</b> 병원마다 공개 시점이 달라 순위보다는 규모를 가늠하는 용도로 봐야 함. 2024년 이후 수치는 전공의 이탈 영향으로 예년보다 낮을 수 있음.<br>
+    <b>‘약’ 표시</b> 1년 합계만 공개한 병원은 외래를 진료일 약 250일(평일 기준)로, 입원(재원 연인원)을 365일로 나눠 계산했고 10명 단위로 반올림함.<br>
+    <b>입원 칸</b> 병상에 입원해 있는 환자 수(재원환자) 기준임. 삼성서울병원은 하루 새로 입원하는 환자 수(225명)만 공개해 비교에서 뺐고, 아주대병원은 퇴원환자 수만 공개함. 화순전남대병원은 입원 그래프의 과거 수치가 광주 본원과 같아 사용하지 않음.<br>
+    <b>기간 표시 없음</b> 한양대병원은 ‘2026년 2월 기준’만 적혀 있고 집계 기간 표시가 없음. 몇 달치로 나누면 하루 외래가 1만 5천 명을 넘어 맞지 않으므로 1년치로 보고 계산함. 전북대병원은 ‘2026년 8월 기준’ 외래 536,278명·입원 181,555명을 공개했으나 1년치인지 올해 1~8월치인지 확인되지 않아 목록에서 뺌 (1년치면 하루 외래 약 2,150명, 8개월치면 약 3,200명으로 차이가 큼).</p>
+  </section>
+
+  <footer class="src">
+    <div><b>병원 정보</b>건강보험심사평가원 '전국 병의원 및 약국 현황' (2026.9.30 기준)의 상급종합병원 47곳임.<br>의사 수와 연락처, 홈페이지는 「상급종합병원 바로가기」와 같은 자료를 씀.</div>
+    <div><b>진료과</b>건강보험심사평가원 '병원·약국 찾기'의 진료과목별(전문의수)임 (2026.11.24 조회).<br>심평원 안내에 따라 의사 수는 근무현황에 맞춰 매일 바뀔 수 있음.<br>한 의사가 여러 과에 잡힐 수 있어 과별 합계는 병원 의사 수와 다를 수 있음.<br>치과 세부 과(치주과·치과보철과 등)는 '치과 계열' 하나로 합쳤고, 전문의 0명인 과는 뺌.</div>
+    <div><b>하루 평균 환자수</b>각 병원 홈페이지의 병원현황·진료통계 페이지임 (2026.11.24 조회). 기준 시점은 병원마다 다르며 병원별 상세 화면에 출처 링크를 붙임.<br>2026.11.27 재검토에서 양산부산대·한양대병원을 추가하고 부산대병원을 2025년 수치로 바꿈. 공개 수치가 있는 곳은 11곳임. 47곳을 같은 기준으로 묶은 공개 자료는 없음.</div>
+    <div><b>병상 수</b>건강보험심사평가원 '병원·약국 찾기'의 시설 및 운영정보임 (2026.11.27 조회).<br>입원 병상 합계는 일반입원실·중환자실·정신과·격리병실·무균치료실을 더한 값이며, 수술실·응급실·회복실·분만실·신생아실 등은 뺌.</div>
+    <div><b>권역</b>권역 구분은 「상급종합병원 바로가기」의 구분을 그대로 따름.</div>
+  </footer>
+</main>
+
+<script>
+/* 숫자 올라가기: 화면에 보일 때 0부터 올라가며 끝에서 천천히 멈춤 (다시 보기 버튼 없음) */
+window.countIn=(function(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches) return function(){};
+  const SEL='.kpi b, #panel .big b, #panel .mini b, .pt-row .pt-bar b, .pt-row .pt-in b';
+  const fmt=n=>Math.round(n).toLocaleString('ko-KR');
+  function run(tn,to){
+    const dur=1200; let t0=null, done=false;
+    function step(t){ if(done) return; if(!t0) t0=t; const p=Math.min((t-t0)/dur,1); tn.nodeValue=fmt(to*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+    setTimeout(()=>{ done=true; tn.nodeValue=fmt(to); },dur+200); /* 화면이 잠시 멈춰도 마지막엔 정확한 숫자로 끝남 */
+  }
+  /* 기다리는 숫자 목록: 스크롤·화면 크기 변경 때마다 화면 안에 들어왔는지 직접 확인 */
+  let wait=[];
+  function check(){
+    if(!wait.length) return;
+    const H=window.innerHeight||document.documentElement.clientHeight;
+    wait=wait.filter(o=>{
+      if(!o.el.isConnected) return false;
+      const r=o.el.getBoundingClientRect();
+      if(r.height>0&&r.top<H*0.92&&r.bottom>0){ run(o.tn,o.to); return false; }
+      return true;
+    });
+  }
+  window.addEventListener('scroll',check,{passive:true,capture:true});
+  window.addEventListener('resize',check);
+  return function(root){
+    (root||document).querySelectorAll(SEL).forEach(el=>{
+      const tn=[...el.childNodes].find(n=>n.nodeType===3&&/^[\d,]+$/.test(n.nodeValue.trim()));
+      if(!tn) return;
+      const to=+tn.nodeValue.replace(/[^\d]/g,'');
+      tn.nodeValue='0';
+      wait.push({el,tn,to});
+    });
+    check(); setTimeout(check,50);
+  };
+})();
+countIn(document);
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+(function(){
+if(!window.d3) return;
+document.documentElement.classList.add('js');
+
+/* 권역 · 병원: [이름, 운영기관, 지역, 의사 수, 전화, 홈페이지] */
+const REG=[
+ {n:'서울',en:'SEOUL',c:'#60a5fa',h:[
+  ['서울아산병원','재단법인아산사회복지재단 서울아산병원','송파구',1598,'02-3010-3114','http://www.amc.seoul.kr'],
+  ['서울대학교병원','','종로구',1512,'1588-5700','http://www.snuh.org'],
+  ['세브란스병원','연세대학교의과대학세브란스병원','서대문구',1443,'02-2228-0114','https://sev.severance.healthcare'],
+  ['삼성서울병원','','강남구',1313,'02-3410-2114','http://www.samsunghospital.com'],
+  ['서울성모병원','학교법인가톨릭학원가톨릭대학교서울성모병원','서초구',861,'1588-1511','http://www.cmcseoul.or.kr/'],
+  ['고려대학교 안암병원','학교법인 고려중앙학원 고려대학교의과대학부속병원(안암병원)','성북구',558,'1577-0083','http://anam.kumc.or.kr/main/index.do'],
+  ['강남세브란스병원','연세대학교의과대학 강남세브란스병원','강남구',537,'02-2019-3114','https://gs.severance.healthcare'],
+  ['고려대학교 구로병원','고려대학교의과대학부속구로병원','구로구',526,'02-2626-1114','http://guro.kumc.or.kr/main/index.do'],
+  ['경희대학교병원','','동대문구',429,'02-958-8114','https://www.khmc.or.kr/kr/main.do'],
+  ['한양대학교병원','','성동구',418,'02-2290-8114','https://seoul.hyumc.com'],
+  ['이대목동병원','이화여자대학교의과대학부속목동병원','양천구',408,'02-2650-5114','https://mokdong.eumc.ac.kr'],
+  ['건국대학교병원','','광진구',397,'1588-1533','http://www.kuh.ac.kr'],
+  ['강북삼성병원','','종로구',396,'02-2001-2001','http://www.kbsmc.co.kr'],
+  ['중앙대학교병원','','동작구',390,'1800-1114','http://ch.cauhs.or.kr/']]},
+ {n:'경기·인천',en:'GYEONGGI · INCHEON',c:'#5eead4',h:[
+  ['분당서울대학교병원','','성남분당구',804,'031-787-2114','http://www.snubh.org/index.do'],
+  ['아주대학교병원','','수원영통구',647,'031-219-5114','http://hosp.ajoumc.or.kr/'],
+  ['길병원','의료법인 길의료재단 길병원','인천 남동구',473,'대표번호 홈페이지 참고','http://www.gilhospital.com/'],
+  ['인하대학교병원','인하대학교의과대학부속병원','인천 제물포구',401,'032-890-2114','http://www.inha.com/mainpage/index.htm'],
+  ['고려대학교 안산병원','고려대학교의과대학부속안산병원','안산단원구',371,'1577-7516','http://ansan.kumc.or.kr/main/index.do'],
+  ['성빈센트병원','가톨릭대학교 성빈센트병원','수원팔달구',362,'1577-8588','https://www.cmcvincent.or.kr/page/main'],
+  ['순천향대학교 부천병원','순천향대학교부속부천병원','부천원미구',361,'032-621-5114','https://www.schmc.ac.kr/bucheon/index.do'],
+  ['한림대학교 성심병원','한림대학교성심병원','안양동안구',353,'031-380-1500','http://hallym.hallym.or.kr/'],
+  ['인천성모병원','가톨릭대학교인천성모병원','인천 부평구',337,'1544-9004','http://www.cmcism.or.kr/']]},
+ {n:'강원',en:'GANGWON',c:'#a78bfa',h:[
+  ['원주세브란스기독병원','연세대학교 원주세브란스기독병원','원주시',404,'033-741-0114','https://www.ywmc.or.kr/'],
+  ['강릉아산병원','','강릉시',241,'033-610-3114','http://www.gnah.co.kr']]},
+ {n:'충청',en:'CHUNGCHEONG',c:'#fbbf24',h:[
+  ['충남대학교병원','','대전 중구',512,'1599-7123','http://www.cnuh.co.kr/'],
+  ['충북대학교병원','','청주서원구',329,'043-269-6114','https://www.cbnuh.or.kr'],
+  ['단국대학교병원','단국대학교의과대학부속병원','천안동남구',327,'1588-0063','https://www.dkuh.co.kr'],
+  ['건양대학교병원','학교법인 건양교육재단 건양대학교병원','대전 서구',291,'042-600-9999','http://www.kyuh.ac.kr/']]},
+ {n:'호남',en:'HONAM',c:'#fb7185',h:[
+  ['전남대학교병원','','광주 동구',500,'1899-0000','http://www.cnuh.com/'],
+  ['전북대학교병원','','전주덕진구',438,'063-250-1129','http://www.cuh.co.kr/'],
+  ['조선대학교병원','','광주 동구',308,'1811-7474','http://hosp.chosun.ac.kr'],
+  ['원광대학교병원','','익산시',287,'063-859-1114','http://www.wkuh.org/'],
+  ['화순전남대학교병원','','화순군',219,'061-379-7114','http://www.cnuhh.com/']]},
+ {n:'대구·경북',en:'DAEGU · GYEONGBUK',c:'#4ade80',h:[
+  ['경북대학교병원','','대구 중구',458,'053-200-5114','https://www.knuh.kr'],
+  ['계명대학교 동산병원','계명대학교동산병원','대구 달서구',380,'1577-6622','http://www.dsmc.or.kr/'],
+  ['영남대학교병원','','대구 남구',357,'053-623-8001','https://yumc.ac.kr'],
+  ['대구가톨릭대학교병원','','대구 남구',300,'053-650-3000','http://www.dcmc.co.kr/'],
+  ['칠곡경북대학교병원','','대구 북구',241,'053-200-2000','http://www.knumc.org']]},
+ {n:'부산·울산·경남',en:'BUSAN · ULSAN · GYEONGNAM',c:'#fb923c',h:[
+  ['부산대학교병원','','부산 서구',508,'051-240-7000','https://www.pnuh.or.kr'],
+  ['양산부산대학교병원','','양산시',470,'055-360-1000','https://www.pnuyh.or.kr'],
+  ['울산대학교병원','학교법인 울산공업학원 울산대학교병원','울산 동구',362,'052-250-7000','https://www.uuh.ulsan.kr'],
+  ['인제대학교 부산백병원','인제대학교부산백병원','부산 진구',341,'051-890-6114','https://www.paik.ac.kr/busan'],
+  ['동아대학교병원','','부산 서구',313,'051-240-2400','http://www.damc.or.kr'],
+  ['경상국립대학교병원','','진주시',282,'055-750-8000','http://www.gnuh.co.kr/'],
+  ['삼성창원병원','학교법인성균관대학삼성창원병원','창원마산회원구',280,'055-233-8899','http://smc.skku.edu'],
+  ['고신대학교 복음병원','고신대학교복음병원','부산 서구',277,'051-990-6114','http://www.kosinmed.or.kr/']]}
+];
+const THEME=document.documentElement.dataset.theme||'mono';
+REG.forEach(R=>R.c=THEME==='grey'?'#8a94a6':'#2b4f7e'); /* 권역 테두리·목록 막대는 모두 같은 색 */
+/* 진료과별 전문의 수: 심평원 '병원·약국 찾기' 진료과목별(전문의수), 2026.11.24 조회. 치과 세부과는 '치과 계열'로 합침, 0명 과 제외 */
+const DEPT={
+ '서울아산병원':[['내과',296],['외과',140],['영상의학과',132],['마취통증의학과',72],['소아청소년과',67],['심장혈관흉부외과',44],['신경과',41],['정형외과',39],['신경외과',35],['안과',28],['산부인과',28],['병리과',24],['이비인후과',22],['가정의학과',20],['비뇨의학과',20],['진단검사의학과',19],['응급의학과',18],['성형외과',16],['정신건강의학과',16],['치과 계열',16],['재활의학과',14],['방사선종양학과',13],['핵의학과',9],['피부과',8]],
+ '서울대학교병원':[['내과',168],['소아청소년과',83],['영상의학과',82],['외과',69],['마취통증의학과',56],['정형외과',37],['정신건강의학과',35],['신경외과',33],['안과',31],['신경과',31],['심장혈관흉부외과',26],['산부인과',25],['가정의학과',24],['응급의학과',22],['병리과',19],['이비인후과',17],['진단검사의학과',15],['재활의학과',15],['비뇨의학과',13],['방사선종양학과',11],['성형외과',10],['피부과',9],['핵의학과',6],['치과 계열',1]],
+ '세브란스병원':[['내과',246],['영상의학과',78],['외과',77],['마취통증의학과',77],['소아청소년과',76],['신경외과',39],['정형외과',28],['신경과',27],['산부인과',27],['안과',26],['정신건강의학과',24],['응급의학과',21],['심장혈관흉부외과',21],['진단검사의학과',19],['이비인후과',19],['비뇨의학과',17],['병리과',16],['방사선종양학과',14],['재활의학과',14],['성형외과',12],['가정의학과',11],['피부과',9],['핵의학과',6],['직업환경의학과',3]],
+ '삼성서울병원':[['내과',218],['영상의학과',96],['외과',94],['소아청소년과',62],['마취통증의학과',48],['신경과',38],['병리과',26],['심장혈관흉부외과',25],['정형외과',24],['안과',23],['진단검사의학과',22],['산부인과',22],['비뇨의학과',21],['이비인후과',21],['신경외과',19],['응급의학과',19],['방사선종양학과',15],['치과 계열',14],['정신건강의학과',14],['성형외과',11],['가정의학과',11],['재활의학과',10],['핵의학과',7],['피부과',4]],
+ '서울성모병원':[['내과',147],['영상의학과',57],['소아청소년과',53],['외과',47],['마취통증의학과',31],['안과',30],['정형외과',23],['산부인과',20],['병리과',17],['신경외과',16],['가정의학과',16],['이비인후과',14],['치과 계열',13],['신경과',13],['진단검사의학과',13],['정신건강의학과',12],['응급의학과',12],['비뇨의학과',11],['심장혈관흉부외과',10],['방사선종양학과',8],['직업환경의학과',7],['피부과',6],['성형외과',6],['핵의학과',6],['재활의학과',4]],
+ '고려대학교 안암병원':[['내과',97],['영상의학과',37],['외과',29],['소아청소년과',25],['마취통증의학과',20],['정형외과',16],['신경외과',15],['산부인과',14],['신경과',13],['응급의학과',12],['가정의학과',11],['병리과',10],['치과 계열',10],['심장혈관흉부외과',9],['이비인후과',9],['정신건강의학과',9],['재활의학과',7],['안과',7],['비뇨의학과',7],['성형외과',6],['진단검사의학과',6],['핵의학과',3],['피부과',3],['방사선종양학과',3]],
+ '강남세브란스병원':[['내과',69],['영상의학과',40],['외과',30],['마취통증의학과',28],['소아청소년과',21],['신경외과',20],['신경과',16],['정형외과',15],['치과 계열',14],['가정의학과',14],['안과',12],['응급의학과',11],['산부인과',9],['재활의학과',8],['진단검사의학과',8],['병리과',7],['이비인후과',7],['비뇨의학과',7],['정신건강의학과',6],['심장혈관흉부외과',6],['성형외과',5],['핵의학과',4],['방사선종양학과',3],['피부과',3]],
+ '고려대학교 구로병원':[['내과',80],['영상의학과',31],['외과',29],['소아청소년과',19],['마취통증의학과',16],['정형외과',16],['산부인과',13],['신경외과',13],['신경과',12],['응급의학과',11],['치과 계열',10],['가정의학과',10],['안과',10],['이비인후과',8],['심장혈관흉부외과',7],['진단검사의학과',7],['비뇨의학과',7],['정신건강의학과',6],['성형외과',6],['병리과',6],['방사선종양학과',4],['피부과',4],['재활의학과',4],['핵의학과',3]],
+ '경희대학교병원':[['내과',73],['영상의학과',19],['정형외과',16],['소아청소년과',14],['외과',13],['마취통증의학과',13],['신경과',10],['응급의학과',9],['이비인후과',7],['안과',7],['정신건강의학과',7],['산부인과',7],['신경외과',6],['진단검사의학과',6],['재활의학과',6],['병리과',5],['직업환경의학과',4],['심장혈관흉부외과',4],['비뇨의학과',4],['성형외과',3],['방사선종양학과',3],['가정의학과',3],['피부과',3],['핵의학과',3]],
+ '한양대학교병원':[['내과',61],['신경과',18],['소아청소년과',17],['영상의학과',17],['응급의학과',13],['마취통증의학과',13],['외과',13],['정형외과',10],['산부인과',8],['안과',8],['진단검사의학과',7],['신경외과',7],['비뇨의학과',6],['치과 계열',6],['이비인후과',6],['심장혈관흉부외과',6],['성형외과',5],['직업환경의학과',4],['가정의학과',4],['정신건강의학과',4],['재활의학과',4],['병리과',4],['피부과',3],['핵의학과',2],['방사선종양학과',2]],
+ '이대목동병원':[['내과',54],['외과',23],['영상의학과',18],['응급의학과',17],['소아청소년과',14],['마취통증의학과',13],['산부인과',12],['신경과',12],['치과 계열',10],['비뇨의학과',10],['정형외과',10],['이비인후과',7],['진단검사의학과',6],['병리과',6],['안과',6],['신경외과',5],['성형외과',4],['심장혈관흉부외과',4],['가정의학과',3],['정신건강의학과',3],['재활의학과',3],['방사선종양학과',3],['피부과',3],['핵의학과',3],['직업환경의학과',1]],
+ '건국대학교병원':[['내과',68],['영상의학과',31],['외과',16],['마취통증의학과',14],['산부인과',12],['정형외과',12],['신경과',11],['병리과',9],['소아청소년과',9],['이비인후과',7],['안과',7],['신경외과',7],['진단검사의학과',6],['가정의학과',6],['응급의학과',6],['정신건강의학과',5],['재활의학과',4],['성형외과',4],['심장혈관흉부외과',4],['피부과',4],['비뇨의학과',4],['방사선종양학과',3],['핵의학과',2],['치과 계열',1]],
+ '강북삼성병원':[['내과',71],['영상의학과',22],['외과',19],['소아청소년과',14],['병리과',13],['마취통증의학과',13],['직업환경의학과',10],['응급의학과',9],['산부인과',8],['신경과',8],['신경외과',8],['비뇨의학과',7],['가정의학과',7],['안과',7],['정신건강의학과',7],['정형외과',7],['이비인후과',7],['진단검사의학과',5],['심장혈관흉부외과',5],['치과 계열',4],['재활의학과',4],['피부과',4],['방사선종양학과',3],['성형외과',3],['핵의학과',3]],
+ '중앙대학교병원':[['내과',68],['영상의학과',21],['외과',15],['소아청소년과',13],['마취통증의학과',11],['정형외과',11],['신경과',10],['산부인과',8],['비뇨의학과',8],['신경외과',8],['치과 계열',7],['가정의학과',6],['심장혈관흉부외과',6],['병리과',6],['이비인후과',6],['안과',5],['피부과',5],['응급의학과',4],['재활의학과',4],['정신건강의학과',4],['진단검사의학과',4],['성형외과',3],['방사선종양학과',1],['핵의학과',1]],
+ '분당서울대학교병원':[['내과',152],['영상의학과',57],['외과',42],['마취통증의학과',36],['정형외과',34],['신경과',32],['소아청소년과',28],['안과',26],['신경외과',25],['정신건강의학과',20],['심장혈관흉부외과',19],['응급의학과',18],['병리과',15],['산부인과',15],['치과 계열',13],['가정의학과',11],['진단검사의학과',11],['재활의학과',11],['이비인후과',11],['비뇨의학과',10],['성형외과',9],['피부과',8],['방사선종양학과',6],['핵의학과',3]],
+ '아주대학교병원':[['내과',99],['외과',42],['소아청소년과',36],['영상의학과',27],['정형외과',23],['마취통증의학과',21],['응급의학과',17],['신경과',17],['가정의학과',15],['산부인과',14],['안과',13],['치과 계열',11],['심장혈관흉부외과',10],['신경외과',9],['병리과',9],['정신건강의학과',8],['이비인후과',8],['비뇨의학과',7],['방사선종양학과',7],['성형외과',6],['예방의학과',5],['진단검사의학과',5],['피부과',5],['재활의학과',4],['핵의학과',4],['직업환경의학과',4]],
+ '길병원':[['내과',78],['외과',40],['응급의학과',23],['소아청소년과',16],['신경외과',15],['영상의학과',14],['마취통증의학과',12],['정형외과',11],['이비인후과',10],['산부인과',10],['심장혈관흉부외과',9],['신경과',9],['치과 계열',9],['비뇨의학과',7],['안과',7],['진단검사의학과',6],['가정의학과',6],['핵의학과',5],['정신건강의학과',5],['병리과',5],['피부과',4],['성형외과',4],['방사선종양학과',4],['재활의학과',3],['직업환경의학과',2]],
+ '인하대학교병원':[['내과',66],['소아청소년과',32],['외과',20],['응급의학과',20],['영상의학과',15],['마취통증의학과',13],['산부인과',13],['정형외과',11],['신경과',10],['안과',7],['비뇨의학과',7],['신경외과',7],['정신건강의학과',5],['진단검사의학과',5],['재활의학과',4],['병리과',4],['피부과',4],['이비인후과',4],['가정의학과',3],['심장혈관흉부외과',3],['직업환경의학과',3],['방사선종양학과',3],['성형외과',3],['치과 계열',2],['핵의학과',2]],
+ '고려대학교 안산병원':[['내과',62],['영상의학과',24],['소아청소년과',21],['외과',19],['마취통증의학과',12],['응급의학과',11],['정형외과',10],['산부인과',8],['가정의학과',8],['신경외과',8],['이비인후과',7],['병리과',7],['정신건강의학과',7],['신경과',7],['안과',7],['치과 계열',6],['비뇨의학과',6],['진단검사의학과',4],['직업환경의학과',4],['피부과',4],['방사선종양학과',4],['재활의학과',4],['핵의학과',3],['성형외과',3],['심장혈관흉부외과',3]],
+ '성빈센트병원':[['내과',64],['외과',18],['소아청소년과',15],['영상의학과',15],['응급의학과',13],['마취통증의학과',12],['가정의학과',12],['정형외과',11],['신경외과',11],['산부인과',9],['신경과',8],['병리과',7],['이비인후과',7],['심장혈관흉부외과',7],['정신건강의학과',6],['비뇨의학과',6],['안과',5],['성형외과',5],['치과 계열',4],['방사선종양학과',4],['진단검사의학과',4],['재활의학과',3],['핵의학과',3],['피부과',3]],
+ '순천향대학교 부천병원':[['내과',66],['외과',20],['응급의학과',17],['소아청소년과',16],['마취통증의학과',15],['영상의학과',15],['신경과',9],['산부인과',8],['정형외과',8],['가정의학과',7],['성형외과',7],['진단검사의학과',7],['안과',6],['신경외과',6],['병리과',5],['재활의학과',4],['핵의학과',4],['정신건강의학과',4],['이비인후과',4],['비뇨의학과',4],['피부과',3],['치과 계열',3],['심장혈관흉부외과',2],['방사선종양학과',2]],
+ '한림대학교 성심병원':[['내과',59],['영상의학과',20],['소아청소년과',15],['마취통증의학과',13],['응급의학과',13],['정형외과',12],['외과',12],['신경과',10],['치과 계열',8],['가정의학과',7],['안과',6],['신경외과',6],['심장혈관흉부외과',6],['비뇨의학과',5],['정신건강의학과',5],['진단검사의학과',4],['산부인과',4],['이비인후과',4],['피부과',4],['성형외과',4],['핵의학과',3],['재활의학과',3],['방사선종양학과',2],['병리과',2]],
+ '인천성모병원':[['내과',63],['외과',28],['영상의학과',18],['신경외과',15],['소아청소년과',15],['응급의학과',15],['마취통증의학과',12],['가정의학과',11],['정형외과',11],['신경과',8],['병리과',7],['산부인과',6],['이비인후과',5],['안과',5],['정신건강의학과',5],['심장혈관흉부외과',5],['성형외과',4],['방사선종양학과',4],['재활의학과',4],['치과 계열',3],['비뇨의학과',3],['피부과',3],['진단검사의학과',3],['핵의학과',2]],
+ '원주세브란스기독병원':[['내과',58],['외과',21],['응급의학과',18],['영상의학과',13],['소아청소년과',12],['마취통증의학과',12],['정형외과',10],['신경과',9],['이비인후과',8],['치과 계열',7],['산부인과',6],['신경외과',6],['정신건강의학과',6],['진단검사의학과',6],['가정의학과',5],['피부과',5],['비뇨의학과',5],['재활의학과',4],['직업환경의학과',4],['심장혈관흉부외과',4],['병리과',4],['방사선종양학과',3],['성형외과',3],['안과',3],['핵의학과',1]],
+ '강릉아산병원':[['내과',40],['영상의학과',14],['외과',12],['정형외과',10],['응급의학과',10],['마취통증의학과',9],['소아청소년과',8],['산부인과',6],['심장혈관흉부외과',6],['가정의학과',5],['신경과',5],['신경외과',5],['비뇨의학과',4],['이비인후과',4],['진단검사의학과',3],['병리과',3],['방사선종양학과',3],['안과',3],['치과 계열',2],['정신건강의학과',2],['핵의학과',2],['재활의학과',2],['피부과',1],['성형외과',1]],
+ '충남대학교병원':[['내과',72],['소아청소년과',22],['외과',18],['마취통증의학과',15],['신경과',13],['응급의학과',13],['영상의학과',11],['산부인과',10],['신경외과',10],['심장혈관흉부외과',9],['정형외과',9],['안과',8],['재활의학과',6],['이비인후과',6],['병리과',5],['비뇨의학과',5],['진단검사의학과',4],['가정의학과',4],['정신건강의학과',4],['성형외과',4],['방사선종양학과',3],['피부과',3],['치과 계열',2],['핵의학과',2]],
+ '충북대학교병원':[['내과',44],['소아청소년과',20],['외과',11],['영상의학과',10],['마취통증의학과',9],['신경외과',9],['정형외과',9],['치과 계열',7],['산부인과',7],['신경과',7],['정신건강의학과',6],['응급의학과',6],['심장혈관흉부외과',6],['비뇨의학과',5],['안과',5],['이비인후과',5],['진단검사의학과',4],['병리과',4],['가정의학과',4],['직업환경의학과',3],['재활의학과',3],['방사선종양학과',3],['성형외과',2],['피부과',2],['핵의학과',2]],
+ '단국대학교병원':[['내과',56],['외과',25],['소아청소년과',12],['정형외과',11],['영상의학과',10],['응급의학과',10],['마취통증의학과',8],['이비인후과',8],['신경과',8],['신경외과',7],['심장혈관흉부외과',7],['가정의학과',7],['정신건강의학과',5],['안과',5],['재활의학과',4],['방사선종양학과',4],['산부인과',4],['성형외과',4],['직업환경의학과',3],['피부과',3],['병리과',3],['예방의학과',3],['진단검사의학과',3],['비뇨의학과',2],['핵의학과',2]],
+ '건양대학교병원':[['내과',42],['소아청소년과',16],['외과',15],['영상의학과',14],['마취통증의학과',9],['응급의학과',9],['안과',8],['정형외과',8],['심장혈관흉부외과',7],['신경과',6],['산부인과',6],['병리과',5],['정신건강의학과',5],['신경외과',5],['가정의학과',4],['이비인후과',4],['비뇨의학과',4],['재활의학과',3],['성형외과',3],['진단검사의학과',3],['방사선종양학과',2],['피부과',2],['치과 계열',1],['직업환경의학과',1],['핵의학과',1]],
+ '전남대학교병원':[['내과',77],['소아청소년과',23],['외과',21],['응급의학과',16],['신경과',15],['영상의학과',13],['정형외과',12],['마취통증의학과',11],['신경외과',11],['정신건강의학과',10],['안과',9],['이비인후과',8],['산부인과',8],['성형외과',6],['병리과',6],['비뇨의학과',6],['재활의학과',5],['진단검사의학과',5],['핵의학과',4],['심장혈관흉부외과',4],['치과 계열',4],['피부과',3],['방사선종양학과',1],['직업환경의학과',1],['가정의학과',1]],
+ '전북대학교병원':[['내과',66],['외과',17],['영상의학과',15],['마취통증의학과',13],['소아청소년과',13],['신경과',11],['정형외과',11],['산부인과',9],['병리과',8],['이비인후과',8],['안과',8],['응급의학과',7],['재활의학과',6],['신경외과',6],['정신건강의학과',6],['진단검사의학과',5],['핵의학과',4],['성형외과',4],['심장혈관흉부외과',4],['비뇨의학과',4],['피부과',4],['치과 계열',3],['방사선종양학과',2],['가정의학과',1]],
+ '조선대학교병원':[['내과',40],['마취통증의학과',12],['정형외과',11],['소아청소년과',11],['응급의학과',10],['외과',10],['신경외과',9],['영상의학과',8],['진단검사의학과',6],['신경과',5],['피부과',5],['비뇨의학과',5],['산부인과',5],['정신건강의학과',5],['안과',5],['성형외과',4],['이비인후과',4],['병리과',3],['가정의학과',2],['심장혈관흉부외과',2],['핵의학과',2],['방사선종양학과',2],['직업환경의학과',2],['치과 계열',1],['재활의학과',1]],
+ '원광대학교병원':[['내과',38],['외과',17],['응급의학과',13],['영상의학과',12],['소아청소년과',9],['정형외과',8],['신경과',8],['신경외과',7],['마취통증의학과',6],['정신건강의학과',6],['비뇨의학과',5],['산부인과',5],['진단검사의학과',4],['심장혈관흉부외과',4],['이비인후과',4],['재활의학과',3],['핵의학과',3],['병리과',3],['안과',3],['성형외과',3],['방사선종양학과',3],['피부과',3],['직업환경의학과',2],['가정의학과',2]],
+ '화순전남대학교병원':[['내과',49],['외과',18],['영상의학과',9],['정형외과',7],['비뇨의학과',6],['마취통증의학과',6],['신경외과',6],['이비인후과',5],['병리과',5],['핵의학과',5],['소아청소년과',5],['방사선종양학과',4],['진단검사의학과',4],['응급의학과',4],['산부인과',4],['가정의학과',3],['심장혈관흉부외과',3],['정신건강의학과',2],['직업환경의학과',2],['치과 계열',1],['신경과',1],['피부과',1],['재활의학과',1]],
+ '경북대학교병원':[['내과',62],['외과',15],['소아청소년과',12],['정형외과',12],['신경외과',11],['마취통증의학과',11],['영상의학과',11],['응급의학과',8],['심장혈관흉부외과',8],['신경과',8],['안과',7],['정신건강의학과',7],['산부인과',7],['병리과',6],['이비인후과',6],['진단검사의학과',5],['가정의학과',5],['비뇨의학과',5],['성형외과',4],['피부과',4],['핵의학과',3],['방사선종양학과',3],['치과 계열',1],['재활의학과',1]],
+ '계명대학교 동산병원':[['내과',65],['외과',20],['영상의학과',14],['응급의학과',14],['산부인과',10],['정형외과',9],['소아청소년과',8],['안과',8],['마취통증의학과',8],['심장혈관흉부외과',8],['신경과',8],['병리과',7],['성형외과',6],['비뇨의학과',6],['신경외과',6],['진단검사의학과',6],['방사선종양학과',5],['이비인후과',5],['정신건강의학과',5],['재활의학과',4],['치과 계열',3],['직업환경의학과',3],['피부과',3],['핵의학과',3],['가정의학과',3]],
+ '영남대학교병원':[['내과',60],['외과',19],['안과',12],['정형외과',10],['신경외과',10],['영상의학과',9],['마취통증의학과',8],['소아청소년과',7],['응급의학과',7],['정신건강의학과',7],['병리과',6],['신경과',6],['비뇨의학과',5],['성형외과',5],['산부인과',5],['핵의학과',4],['방사선종양학과',4],['심장혈관흉부외과',4],['이비인후과',4],['가정의학과',3],['치과 계열',3],['진단검사의학과',3],['재활의학과',3],['피부과',3],['직업환경의학과',2]],
+ '대구가톨릭대학교병원':[['내과',56],['소아청소년과',21],['외과',13],['영상의학과',9],['마취통증의학과',8],['산부인과',8],['안과',8],['신경과',7],['이비인후과',6],['응급의학과',6],['정형외과',6],['심장혈관흉부외과',6],['정신건강의학과',5],['병리과',5],['신경외과',5],['치과 계열',4],['재활의학과',4],['가정의학과',4],['진단검사의학과',4],['성형외과',4],['비뇨의학과',3],['피부과',3],['방사선종양학과',2],['핵의학과',2]],
+ '칠곡경북대학교병원':[['내과',44],['소아청소년과',34],['외과',29],['마취통증의학과',11],['산부인과',11],['신경과',9],['응급의학과',8],['영상의학과',8],['비뇨의학과',6],['정신건강의학과',6],['병리과',6],['방사선종양학과',5],['가정의학과',4],['이비인후과',4],['안과',4],['재활의학과',3],['핵의학과',3],['심장혈관흉부외과',3],['진단검사의학과',3],['성형외과',3],['신경외과',3],['치과 계열',2],['피부과',1]],
+ '부산대학교병원':[['내과',76],['외과',28],['영상의학과',17],['신경외과',15],['안과',15],['심장혈관흉부외과',13],['신경과',13],['마취통증의학과',12],['산부인과',12],['소아청소년과',12],['이비인후과',11],['응급의학과',9],['정형외과',9],['비뇨의학과',8],['재활의학과',6],['가정의학과',6],['진단검사의학과',6],['치과 계열',5],['정신건강의학과',5],['성형외과',4],['병리과',4],['피부과',3],['방사선종양학과',3],['핵의학과',3]],
+ '양산부산대학교병원':[['내과',75],['소아청소년과',39],['외과',21],['마취통증의학과',18],['영상의학과',16],['신경과',14],['심장혈관흉부외과',13],['이비인후과',11],['신경외과',9],['가정의학과',9],['응급의학과',9],['병리과',8],['비뇨의학과',7],['재활의학과',6],['안과',6],['산부인과',6],['정형외과',6],['직업환경의학과',5],['진단검사의학과',5],['정신건강의학과',5],['성형외과',3],['방사선종양학과',3],['피부과',3],['치과 계열',1],['핵의학과',1]],
+ '울산대학교병원':[['내과',56],['외과',22],['영상의학과',15],['마취통증의학과',15],['소아청소년과',13],['응급의학과',12],['가정의학과',8],['안과',7],['병리과',7],['이비인후과',7],['직업환경의학과',7],['신경외과',7],['정신건강의학과',7],['신경과',7],['치과 계열',6],['심장혈관흉부외과',6],['비뇨의학과',6],['산부인과',6],['정형외과',5],['진단검사의학과',3],['성형외과',3],['재활의학과',3],['예방의학과',3],['방사선종양학과',2],['피부과',2],['핵의학과',2]],
+ '인제대학교 부산백병원':[['내과',52],['외과',18],['마취통증의학과',14],['영상의학과',14],['응급의학과',13],['소아청소년과',10],['산부인과',9],['안과',9],['신경과',8],['신경외과',8],['정형외과',8],['이비인후과',6],['치과 계열',5],['가정의학과',5],['직업환경의학과',5],['심장혈관흉부외과',5],['진단검사의학과',5],['비뇨의학과',5],['정신건강의학과',4],['병리과',4],['성형외과',3],['피부과',3],['방사선종양학과',3],['재활의학과',3],['핵의학과',3]],
+ '동아대학교병원':[['내과',51],['영상의학과',15],['외과',14],['응급의학과',14],['신경과',13],['마취통증의학과',8],['안과',7],['이비인후과',6],['소아청소년과',6],['신경외과',6],['비뇨의학과',5],['정형외과',5],['가정의학과',5],['병리과',5],['산부인과',5],['진단검사의학과',4],['정신건강의학과',4],['성형외과',4],['심장혈관흉부외과',4],['치과 계열',3],['직업환경의학과',3],['방사선종양학과',3],['재활의학과',3],['핵의학과',3],['피부과',2]],
+ '경상국립대학교병원':[['내과',48],['외과',12],['응급의학과',11],['소아청소년과',9],['영상의학과',9],['신경과',9],['마취통증의학과',7],['안과',7],['심장혈관흉부외과',7],['이비인후과',6],['정형외과',6],['산부인과',6],['비뇨의학과',5],['병리과',5],['신경외과',5],['정신건강의학과',4],['재활의학과',4],['성형외과',3],['방사선종양학과',3],['피부과',1],['치과 계열',1],['가정의학과',1],['진단검사의학과',1],['핵의학과',1]],
+ '삼성창원병원':[['내과',48],['외과',17],['가정의학과',11],['영상의학과',11],['응급의학과',11],['소아청소년과',10],['마취통증의학과',10],['직업환경의학과',9],['신경외과',9],['병리과',8],['산부인과',7],['이비인후과',6],['정형외과',6],['심장혈관흉부외과',5],['정신건강의학과',4],['신경과',4],['재활의학과',3],['비뇨의학과',3],['진단검사의학과',3],['성형외과',2],['피부과',2],['방사선종양학과',2],['안과',2],['치과 계열',1],['핵의학과',1]],
+ '고신대학교 복음병원':[['내과',54],['외과',21],['영상의학과',11],['소아청소년과',8],['가정의학과',8],['마취통증의학과',7],['신경과',7],['산부인과',6],['이비인후과',6],['심장혈관흉부외과',6],['비뇨의학과',5],['병리과',5],['신경외과',5],['정형외과',5],['직업환경의학과',4],['응급의학과',4],['진단검사의학과',4],['안과',4],['피부과',4],['방사선종양학과',4],['성형외과',3],['재활의학과',3],['핵의학과',3],['정신건강의학과',2]]
+};
+const fmt=n=>n.toLocaleString('ko-KR');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const tree={name:'전국',type:'root',children:REG.map((R,ri)=>({name:R.n,en:R.en,type:'region',ri,color:R.c,children:R.h.map(h=>({name:h[0],org:h[1],gu:h[2],doc:h[3],tel:h[4],url:h[5],type:'hosp',ri,color:R.c,children:(()=>{const L0=DEPT[h[0]]||[], S=d3.sum(L0,x=>x[1])||1, mx=d3.max(L0,x=>x[1])||1; return L0.map(([n,c])=>({type:'dept',name:n,cnt:c,ri,t:Math.sqrt(c/mx),v:Math.sqrt(h[3])*c/S}));})()}))}))};
+const L=1000;
+const root=d3.pack().size([L,L]).padding(d=>d.depth===0?22:d.depth===1?8:5)(d3.hierarchy(tree).sum(d=>d.v||0).sort((a,b)=>b.value-a.value));
+root.eachAfter(n=>{ n.docs=n.data.type==='hosp'?n.data.doc:n.data.type==='dept'?0:d3.sum(n.children,c=>c.docs); });
+/* 권역 원 크기를 비슷하게 다시 배치: 작은 권역도 서울과 같은 글자 크기가 들어가도록 키움 */
+(function(){
+  const regs=root.children.map(r=>({node:r,lx:r.x,ly:r.y,lr:r.r,base:Math.pow(r.docs,.3)}));
+  regs.sort((a,b)=>b.base-a.base);
+  const gap=1.07; regs.forEach(c=>c.r=c.base*gap);
+  d3.packSiblings(regs);
+  const enc=d3.packEnclose(regs), s0=(L/2-6)/enc.r;
+  regs.forEach(c=>{
+    const nx=L/2+(c.x-enc.x)*s0, ny=L/2+(c.y-enc.y)*s0, s=(c.base*s0)/c.lr;
+    c.node.each(d=>{ d.x=nx+(d.x-c.lx)*s; d.y=ny+(d.y-c.ly)*s; d.r*=s; });
+  });
+})();
+const hosps=root.descendants().filter(d=>d.data.type==='hosp');
+[...hosps].sort((a,b)=>b.data.doc-a.data.doc).forEach((d,i)=>d.nat=i+1);
+root.children.forEach(r=>r.children.forEach((d,i)=>d.loc=i+1));
+
+/* 진료과 이름 줄나눔 */
+function dlines(n){ if(n==='심장혈관흉부외과') return ['심장혈관','흉부외과']; if(n.length>=6&&n.endsWith('의학과')) return [n.slice(0,-3),'의학과']; if(n.includes(' ')) return n.split(' '); return [n]; }
+/* 병원 이름 줄나눔: 띄어쓰기 기준, 없으면 '병원' 앞에서 */
+function lines(name){
+  if(name.includes(' ')) return name.split(' ');
+  if(name==='원주세브란스기독병원') return ['원주세브란스','기독병원'];
+  if(/.{2,}대학교병원$/.test(name)) return [name.slice(0,-5),'대학교병원'];
+  if(name.length>=7&&name.endsWith('병원')) return [name.slice(0,-2),'병원'];
+  return [name];
+}
+
+const stage=document.getElementById('stage'), panel=document.getElementById('panel'), tip=document.getElementById('tip');
+const svg=d3.select(stage).insert('svg',':first-child').attr('role','img').attr('aria-label','상급종합병원 원 지도');
+const defs=svg.append('defs');
+/* 한 가지 색 계열: 의사 수가 많을수록 진한 남색, 적을수록 옅은 청록 (입체 효과 없음) */
+const tone=d3.scaleSqrt().domain(d3.extent(hosps,d=>d.data.doc)).range([0,1]);
+const shade=d=>THEME==='grey'?'#d5dae2':d3.interpolateRgb('#bfe9e2','#16325c')(tone(d.data.doc));
+const glow=defs.append('filter').attr('id','glow').attr('x','-30%').attr('y','-30%').attr('width','160%').attr('height','160%');
+glow.append('feGaussianBlur').attr('stdDeviation','10');
+const G=svg.append('g');
+const halo=G.append('circle').attr('class','halo').attr('fill','rgba(94,234,212,.10)').attr('filter','url(#glow)');
+const rootC=G.append('circle').attr('fill','rgba(15,23,42,.015)').attr('stroke','rgba(15,23,42,.14)').attr('stroke-dasharray','2 6');
+const nodes=root.descendants().slice(1);
+const circ=G.selectAll('circle.n').data(nodes).join('circle')
+  .attr('class',d=>'n '+d.data.type)
+  .attr('fill',d=>d.data.type==='region'?d.data.color:d.data.type==='hosp'?shade(d):d3.interpolateRgb('#d4eee8','#16325c')(d.data.t))
+  .attr('fill-opacity',d=>d.data.type==='region'?.05:1)
+  .attr('stroke',d=>d.data.type==='region'?d.data.color:'rgba(255,255,255,.7)')
+  .attr('stroke-opacity',d=>d.data.type==='region'?.5:1)
+  .attr('stroke-width',1)
+    .attr('opacity',d=>d.data.type==='dept'?0:1);
+const lbData=nodes;
+const lb=G.selectAll('text.lb').data(lbData).join('text').attr('class',d=>'lb '+d.data.type+((THEME!=='grey'&&d.data.type==='hosp'&&tone(d.data.doc)>.42)||(d.data.type==='dept'&&d.data.t>.5)?' lt':''));
+lb.each(function(d){
+  const t=d3.select(this);
+  const ls=d.data.type==='hosp'?lines(d.data.name):d.data.type==='dept'?dlines(d.data.name):[d.data.name];
+  d.maxLen=Math.max(...ls.map(s=>s.length));
+  const n=ls.length; d.offA=-((n-1)*1.12+1.05)/2+0.38; d.offB=-((n-1)*1.12)/2+0.35;
+  ls.forEach((s,i)=>t.append('tspan').attr('x',0).attr('dy',(i===0?d.offA:1.12)+'em').text(s));
+  t.append('tspan').attr('class','s').attr('x',0).attr('dy','1.75em').style('font-size','.72em')
+   .text(d.data.type==='dept'?fmt(d.data.cnt)+'명':d.data.type==='hosp'?'의사 '+fmt(d.data.doc)+'명':d.children.length+'곳 · 의사 '+fmt(d.docs)+'명');
+});
+
+let size=stage.clientWidth||600, focus=root, view=[root.x,root.y,root.r*2+8];
+function place(v){
+  view=v; const k=size/v[2];
+  const tx=d=>(d.x-v[0])*k, ty=d=>(d.y-v[1])*k;
+  rootC.attr('cx',tx(root)).attr('cy',ty(root)).attr('r',root.r*k);
+  halo.attr('cx',tx(focus)).attr('cy',ty(focus)).attr('r',focus.r*k*1.02);
+  circ.attr('cx',tx).attr('cy',ty).attr('r',d=>Math.max(0,d.r*k));
+  /* 지금 보는 화면의 원들은 모두 같은 글자 크기 (가장 작은 원에 맞춤) */
+  const kids=focus.children&&focus.data.type!=='hosp'?focus.children:[];
+  const fit=c=>c.data.type==='region'?Math.min(26,1.6*c.r*k/c.maxLen,1.8*c.r*k/5.2):Math.min(19,c.r*k*.34,1.75*c.r*k/c.maxLen);
+  const common=kids.length?Math.max(kids[0].data.type==='region'?12:8,d3.min(kids,fit)):0;
+  lb.attr('transform',d=>`translate(${tx(d)},${ty(d)})`).each(function(d){
+    const fs=d.parent!==focus?0:d.data.type==='dept'?Math.min(16,d.r*k*.36,1.8*d.r*k/d.maxLen):common;
+    const show=fs>=8;
+    this.style.display=show?null:'none';
+    if(show){
+      this.setAttribute('font-size',fs.toFixed(1));
+      /* 원이 작으면 의사 수 줄은 빼고 이름만 가운데 표시 */
+      const sub=d.data.type!=='region'?fs<10.5:d.r*k<46;
+      this.lastChild.style.display=sub?'none':null;
+      this.firstChild.setAttribute('dy',(sub?d.offB:d.offA)+'em');
+    }
+  });
+}
+function layout(){
+  size=stage.clientWidth||600;
+  svg.attr('viewBox',`0 0 ${size} ${size}`);
+  G.attr('transform',`translate(${size/2},${size/2})`);
+  place(view);
+}
+
+let guard=false, skipPop=false, fromPop=false;
+window.addEventListener('popstate',()=>{
+  if(skipPop){ skipPop=false; return; }
+  if(guard){ guard=false; if(focus.parent){ fromPop=true; zoom(focus.parent); fromPop=false; } }
+});
+function zoom(d,instant){
+  if(!d||d.data.type==='dept') return;
+  focus=d;
+  /* 마우스 뒤로 버튼·휴대폰 뒤로가기: 안쪽을 보는 동안 기록 한 칸을 잡아 두고, 누르면 한 단계 위로 */
+  try{
+    if(focus!==root&&!guard){ history.pushState({drill:1},''); guard=true; }
+    else if(focus===root&&guard&&!fromPop){ guard=false; skipPop=true; history.back(); }
+  }catch(_){}
+  const fa=focus.ancestors();
+  circ.classed('sel',c=>c===focus).classed('hl',false);
+  /* 지금 보는 원과 그 안쪽만 보이게 하고, 옆 권역·옆 병원은 숨김 */
+  const op=c=>c.data.type==='dept'?(c.parent===focus?1:0):(focus===root||fa.includes(c)||c.ancestors().includes(focus))?1:0;
+  const fop=c=>(c!==focus&&fa.includes(c))?0:c.data.type==='region'?(c===focus?.05:.08):c.data.type==='hosp'?(c===focus?.16:1):1;
+  rootC.attr('fill',focus===root?'rgba(15,23,42,.015)':'none').attr('stroke-opacity',focus===root?1:0);
+  circ.style('pointer-events',c=>op(c)?null:'none');
+  const isH=focus.data.type==='hosp';
+  const target=[focus.x,focus.y,focus.r*2+(focus===root?8:focus.r*.12)];
+  const reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(instant||reduce){ place(target); circ.attr('opacity',op).attr('fill-opacity',fop); }
+  else{
+    const i=d3.interpolateZoom(view,target), dur=Math.min(1100,Math.max(650,i.duration*.7));
+    const tr=svg.transition().duration(dur).ease(d3.easeCubicInOut).tween('z',()=>t=>place(i(t)));
+    circ.transition(tr).attr('opacity',op).attr('fill-opacity',fop);
+  }
+  render();
+}
+
+circ.on('click',(e,d)=>{
+  e.stopPropagation();
+  if(d===focus){ zoom(focus.parent||root); return; }
+  if(d.data.type==='hosp'&&focus===root){ zoom(d.parent); return; }
+  zoom(d);
+});
+svg.on('click',()=>{ if(focus.parent) zoom(focus.parent); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&focus.parent) zoom(focus.parent); });
+/* 뒤로가기: 안쪽에서는 한 단계 위로, 전국 화면에서는 이전 페이지(없으면 목차)로 */
+document.getElementById('back').addEventListener('click',()=>{
+  if(focus.parent){ zoom(focus.parent); return; }
+  if(document.referrer&&history.length>1) history.back();
+  else location.href='%23%23%EB%AA%A9%EC%B0%A8.html';
+});
+
+/* 강조: 마우스를 올린 원(권역이면 그 안 병원까지)을 표시 — 회색 화면에서 청록으로 보임 */
+function hl(d,on){ if(!d) return; circ.filter(c=>c===d||(d.data.type==='region'&&c.parent===d)).classed('hl',on); }
+circ.filter(d=>d.data.type!=='dept').on('mouseenter.hl',(e,d)=>hl(d,true)).on('mouseleave.hl',(e,d)=>hl(d,false));
+panel.addEventListener('mouseover',e=>{const b=e.target.closest('.row'); if(b) hl(byId.get(+b.dataset.id),true);});
+panel.addEventListener('mouseout',e=>{const b=e.target.closest('.row'); if(b) hl(byId.get(+b.dataset.id),false);});
+/* 마우스 설명 */
+const fine=window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+if(fine){
+  circ.filter(d=>d.data.type!=='dept').on('mousemove',(e,d)=>{
+    const r=stage.getBoundingClientRect();
+    tip.innerHTML=d.data.type==='dept'?`<b>${esc(d.data.name)}</b><span>전문의 ${fmt(d.data.cnt)}명</span>`:d.data.type==='hosp'?`<b>${esc(d.data.name)}</b><span>의사 ${fmt(d.data.doc)}명</span>`:`<b>${esc(d.data.name)}</b><span>${d.children.length}곳 · 의사 ${fmt(d.docs)}명</span>`;
+    let x=e.clientX-r.left+14, y=e.clientY-r.top+14;
+    const w=tip.offsetWidth; if(x+w>r.width) x=e.clientX-r.left-w-14;
+    tip.style.left=x+'px'; tip.style.top=y+'px'; tip.style.opacity=1;
+  }).on('mouseleave',()=>tip.style.opacity=0);
+}
+
+/* 권역 버튼 */
+const legend=document.getElementById('legend');
+legend.innerHTML=`<button type="button" data-i="-1"><i style="background:#0b1324"></i>전국</button>`+root.children.map((r,i)=>`<button type="button" data-i="${i}"><i style="background:${r.data.color}"></i>${esc(r.data.name)}</button>`).join('');
+legend.addEventListener('click',e=>{const b=e.target.closest('button'); if(b) zoom(+b.dataset.i<0?root:root.children[+b.dataset.i]);});
+
+/* 병상 수: 심평원 '병원·약국 찾기' 시설 및 운영정보 (2026.11.27 조회). [입원 병상 합계, 일반입원실, 중환자실, 정신과, 격리병실, 무균치료실] */
+const BED={
+ '서울아산병원':[2452,2094,281,44,14,19],
+ '서울대학교병원':[1655,1393,170,63,7,22],
+ '세브란스병원':[2188,1823,245,56,44,20],
+ '삼성서울병원':[1777,1458,229,44,21,25],
+ '서울성모병원':[1268,1018,159,35,10,46],
+ '고려대학교 안암병원':[959,824,92,10,14,19],
+ '강남세브란스병원':[767,649,77,20,21,0],
+ '고려대학교 구로병원':[1007,825,118,30,8,26],
+ '경희대학교병원':[821,673,106,21,19,2],
+ '한양대학교병원':[801,649,89,33,20,10],
+ '이대목동병원':[666,554,90,10,9,3],
+ '건국대학교병원':[784,678,78,21,3,4],
+ '강북삼성병원':[666,560,76,18,12,0],
+ '중앙대학교병원':[738,577,78,34,47,2],
+ '분당서울대학교병원':[1244,1031,144,41,10,18],
+ '아주대학교병원':[1091,885,160,20,24,2],
+ '길병원':[1266,985,156,22,88,15],
+ '인하대학교병원':[860,709,122,20,7,2],
+ '고려대학교 안산병원':[778,639,87,30,14,8],
+ '성빈센트병원':[795,657,91,30,11,6],
+ '순천향대학교 부천병원':[822,680,108,0,25,9],
+ '한림대학교 성심병원':[812,670,104,20,14,4],
+ '인천성모병원':[725,594,92,20,9,10],
+ '원주세브란스기독병원':[825,646,111,24,40,4],
+ '강릉아산병원':[709,622,68,0,19,0],
+ '충남대학교병원':[1185,1003,123,26,14,19],
+ '충북대학교병원':[846,644,103,21,63,15],
+ '단국대학교병원':[921,794,92,20,15,0],
+ '건양대학교병원':[817,684,108,20,5,0],
+ '전남대학교병원':[1044,838,163,36,7,0],
+ '전북대학교병원':[1049,887,119,23,8,12],
+ '조선대학교병원':[817,680,99,26,9,3],
+ '원광대학교병원':[781,630,108,30,11,2],
+ '화순전남대학교병원':[653,603,33,0,5,12],
+ '경북대학교병원':[866,722,103,20,18,3],
+ '계명대학교 동산병원':[945,791,113,20,17,4],
+ '영남대학교병원':[859,729,99,20,7,4],
+ '대구가톨릭대학교병원':[837,702,104,20,9,2],
+ '칠곡경북대학교병원':[958,815,96,20,17,10],
+ '부산대학교병원':[1050,850,136,24,28,12],
+ '양산부산대학교병원':[1126,936,126,33,23,8],
+ '울산대학교병원':[950,792,123,20,5,10],
+ '인제대학교 부산백병원':[775,579,101,71,20,4],
+ '동아대학교병원':[908,758,119,20,4,7],
+ '경상국립대학교병원':[835,706,81,26,20,2],
+ '삼성창원병원':[730,626,94,0,10,0],
+ '고신대학교 복음병원':[839,710,95,20,10,4]
+};
+/* 하루 평균 환자수: 병원 홈페이지 공개값 (2026.11.24 조회). e=1년 합계로 계산한 값 */
+const PT={
+ '서울아산병원':{o:'11,377',i:'1,790',ie:1,y:'2025년',n:'외래는 병원 공개 일평균, 입원은 재원환자 654,536명÷365일',u:'https://www.amc.seoul.kr/asan/hospitalinfo/review/status.do'},
+ '삼성서울병원':{o:'8,559',i:null,iv:'기준 다름',y:'2024년',n:'외래는 병원 공개 일평균. 입원은 하루 새로 입원하는 환자 수(225명)만 공개해 비교에서 뺌. 연도 표기가 없어 직원 현황(’24.12) 기준으로 판단함',u:'http://www.samsunghospital.com/home/info/hosptStatus.do'},
+ '서울대학교병원':{o:'8,310',oe:1,i:'1,170',ie:1,y:'2025년',n:'본원·어린이·암병원 합계. 외래 2,077,479명÷250일, 입원 427,998명÷365일',u:'https://www.snuh.org/content/M005004002.do'},
+ '아주대학교병원':{o:'4,790',oe:1,i:null,iv:'미공개',y:'2025년',n:'외래 1,197,081명÷250일. 입원은 퇴원환자 수(46,998명)만 공개함',u:'http://hosp.ajoumc.or.kr/conts/107010000000000.do'},
+ '부산대학교병원':{o:'3,610',oe:1,i:'680',ie:1,y:'2025년',n:'외래 902,107명÷250일, 입원 248,692명÷365일',u:'https://www.pnuh.or.kr/pnuh/hospital/information/statistics.do'},
+ '양산부산대학교병원':{o:'3,060',oe:1,i:'840',ie:1,y:'2022년',n:'홈페이지 최신 자료가 2022년임. 외래(신환+재진) 765,350명÷250일, 입원 308,117명÷365일',u:'https://www.pnuyh.or.kr/pnuyh/hospital/information/statistics.do'},
+ '한양대학교병원':{o:'2,520',oe:1,i:'530',ie:1,y:'2026.2 기준',n:'집계 기간 표시가 없어 1년치로 보고 계산함. 외래 약 630,872명÷250일, 입원 약 195,152명÷365일',u:'https://seoul.hyumc.com/conts/106001005000000.do'},
+ '전남대학교병원':{o:'3,380',oe:1,i:'830',ie:1,y:'2023년',n:'홈페이지 최신 자료가 2023년임. 외래 846,219명÷250일, 입원 303,353명÷365일',u:'https://www.cnuh.com/sub.cs?m=60'},
+ '충남대학교병원':{o:'3,145',i:'730',ie:1,y:'2025년',n:'외래는 병원 공개 일평균, 입원은 재원환자 267,140명÷365일',u:'https://www.cnuh.co.kr/home/sub04_010204.do'},
+ '경북대학교병원':{o:'2,584',i:'541',y:'2025.10~26.3',n:'정보공개 주요진료통계의 6개월 일평균임',u:'https://www.knuh.kr/content/11government/02_0106.asp'},
+ '화순전남대학교병원':{o:'1,890',oe:1,i:null,iv:'확인 불가',y:'2025년',n:'외래 472,113명÷250일. 입원 그래프의 과거 수치가 광주 본원과 같아 사용하지 않음',u:'https://www.cnuhh.com/sub.cs?m=61'}
+};
+function ptCard(name){
+  const p=PT[name];
+  if(name==='전북대학교병원') return `<div class="ptc off"><div class="h"><b>하루 평균 환자수</b><span>기간 미확인</span></div><p>‘2026년 8월 기준’ 외래 536,278명·입원 181,555명을 공개했으나 1년치인지 1~8월치인지 표시가 없어 하루 평균을 계산하지 않음 · <a href="https://www.jbuh.co.kr/main/sub05_01_04.do" target="_blank" rel="noopener">출처 ↗</a></p></div>`;
+  if(!p) return `<div class="ptc off"><div class="h"><b>하루 평균 환자수</b><span>미공개</span></div><p>병원 홈페이지에 공개된 환자수 없음</p></div>`;
+  const v=(x,e)=>`${e?'<small>약</small>':''}${x}<small>명</small>`;
+  return `<div class="ptc"><div class="h"><b>하루 평균 환자수</b><span>${esc(p.y)}</span></div>
+  <div class="mini"><div><span>외래</span><b>${v(p.o,p.oe)}</b></div><div><span>입원 (재원)</span>${p.i?`<b>${v(p.i,p.ie)}</b>`:`<b class="na">${esc(p.iv)}</b>`}</div></div>
+  <p>${esc(p.n)} · <a href="${esc(p.u)}" target="_blank" rel="noopener">출처 ↗</a></p></div>`;
+}
+
+const bedRank=Object.keys(BED).sort((a,b)=>BED[b][0]-BED[a][0]);
+function bedCard(name){
+  const b=BED[name];
+  if(!b) return '';
+  const [tot,gen,icu,psy,iso,ster]=b;
+  const etc=[['정신과',psy],['격리',iso],['무균',ster]].filter(x=>x[1]>0).map(x=>`${x[0]} ${fmt(x[1])}`).join(' · ');
+  return `<div class="ptc bedc"><div class="h"><b>병상 수</b><span>전국 ${bedRank.indexOf(name)+1}위</span></div>
+  <div class="mini"><div><span>입원 병상 합계</span><b>${fmt(tot)}<small>병상</small></b></div><div><span>중환자실</span><b>${fmt(icu)}<small>병상</small></b></div></div>
+  <p class="bd">일반입원실 ${fmt(gen)}${etc?' · '+etc:''}</p>
+  <p>심평원 ‘병원·약국 찾기’ 기준 (2026.11.27 조회). 수술실·응급실·회복실 등은 뺌</p></div>`;
+}
+
+/* 정보판 */
+function rowHtml(d,max,sub){
+  return `<button type="button" class="row" data-id="${d.id}"><i class="dot" style="background:${d.data.color}"></i><span class="nm">${esc(d.data.name)}${sub?`<small>${esc(sub)}</small>`:''}</span><span class="v">${fmt(d.data.type==='hosp'?d.data.doc:d.docs)}명</span><span class="tr"><i style="width:${(100*(d.data.type==='hosp'?d.data.doc:d.docs)/max).toFixed(1)}%;background:${d.data.color}"></i></span></button>`;
+}
+root.descendants().forEach((d,i)=>d.id=i);
+const byId=new Map(root.descendants().map(d=>[d.id,d]));
+function render(){
+  const f=focus, t=f.data.type;
+  let h='';
+  if(t==='root'){
+    const max=d3.max(root.children,c=>c.docs);
+    h=`<div class="pe">NATIONWIDE</div><h2>전국 상급종합병원</h2><p class="ps">권역을 누르면 해당 권역의 병원으로 이동함.</p>
+    <div class="mini"><div><span>병원 수</span><b>${hosps.length}<small>곳</small></b></div><div><span>의사 수 합계</span><b>${fmt(root.docs)}<small>명</small></b></div></div>
+    <div class="list">${root.children.map(c=>rowHtml(c,max,c.children.length+'곳')).join('')}</div>`;
+  }else if(t==='region'){
+    const max=d3.max(f.children,c=>c.data.doc);
+    h=`<div class="pe">${esc(f.data.en)}</div><h2>${esc(f.data.name)}</h2><p class="ps">병원을 누르면 진료과별 전문의 수를 볼 수 있음.</p>
+    <div class="mini"><div><span>병원 수</span><b>${f.children.length}<small>곳</small></b></div><div><span>의사 수 합계</span><b>${fmt(f.docs)}<small>명</small></b></div></div>
+    <div class="list">${f.children.map(c=>rowHtml(c,max,c.data.gu)).join('')}</div>`;
+  }else{
+    const d=f.data, num=/^[\d-]+$/.test(d.tel);
+    h=`<div class="pe">${esc(f.parent.data.en)}</div><h2>${esc(d.name)}</h2>${d.org?`<div class="org">${esc(d.org)}</div>`:''}
+    <div class="big"><b>${fmt(d.doc)}</b><span>명 · 의사 수</span></div>
+    <div class="rank"><span>전국 ${f.nat}위</span><span class="g">${esc(f.parent.data.name)} ${f.loc}위</span><span class="g">${esc(d.gu)}</span></div>
+    <div class="acts">${num?`<a class="tel" href="tel:${d.tel.replace(/-/g,'')}">☎ ${esc(d.tel)}</a>`:`<span class="tel">☎ 홈페이지 참고</span>`}<a class="home" href="${esc(d.url)}" target="_blank" rel="noopener">홈페이지 ↗</a></div>
+    ${ptCard(d.name)}
+    ${bedCard(d.name)}
+    <div class="dept"><div class="h"><b>진료과별 전문의 수</b><span>2026.11.24 조회</span></div>
+    <div class="list dl">${(f.children||[]).map(c=>`<div class="row"><i class="dot" style="background:${d3.interpolateRgb('#d4eee8','#16325c')(c.data.t)}"></i><span class="nm">${esc(c.data.name)}</span><span class="v">${fmt(c.data.cnt)}명</span><span class="tr"><i style="width:${(100*c.data.t*c.data.t).toFixed(1)}%;background:#2b4f7e"></i></span></div>`).join('')}</div></div>`;
+  }
+  panel.innerHTML=h;
+  if(window.countIn) countIn(panel);
+  /* 위치 표시 */
+  const anc=f.ancestors().reverse();
+  document.getElementById('crumb').innerHTML=anc.map((a,i)=>(i?'<span class="sep">›</span>':'')+`<button type="button" data-id="${a.id}" class="${a===f?'cur':''}">${esc(a.data.name)}</button>`).join('');
+  document.getElementById('back').disabled=false;
+  legend.querySelectorAll('button').forEach(b=>{const i=+b.dataset.i; b.classList.toggle('on',i<0?f===root:anc.includes(root.children[i]));});
+}
+panel.addEventListener('click',e=>{const b=e.target.closest('.row'); if(b) zoom(byId.get(+b.dataset.id));});
+document.getElementById('crumb').addEventListener('click',e=>{const b=e.target.closest('button'); if(b&&!b.classList.contains('cur')) zoom(byId.get(+b.dataset.id));});
+
+layout(); zoom(root,true);
+if(window.ResizeObserver) new ResizeObserver(()=>{ if(Math.abs(stage.clientWidth-size)>1) layout(); }).observe(stage);
+else window.addEventListener('resize',layout);
+})();
+</script>
+</body>
+</html>
