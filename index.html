@@ -12,58 +12,77 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;background:#f4f6fa;color:#0f172a;word-break:keep-all;overflow-wrap:break-word;-webkit-text-size-adjust:100%}
-.wrap{max-width:720px;margin:0 auto;padding:0 18px 40px}
-header{background:linear-gradient(135deg,#0b1324,#16223d);color:#fff;padding:36px 0 28px;margin-bottom:22px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+header{background:linear-gradient(135deg,#0b1324,#16223d);color:#fff;padding:26px 0 22px;margin-bottom:18px}
+header .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 16px}
 header h1{font-size:clamp(22px,5vw,30px);font-weight:800;letter-spacing:-.02em}
-header p{color:#9fb0d6;font-size:14px;margin-top:6px}
-input{width:100%;padding:13px 15px;border:1px solid #e5e7ee;border-radius:12px;font:inherit;font-size:15px;margin-bottom:18px;background:#fff}
-.cat{font-size:13px;font-weight:700;color:#475569;margin:20px 0 8px;letter-spacing:.02em}
-a.card{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #e5e7ee;border-radius:14px;padding:16px;margin-bottom:10px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
-a.card:hover{border-color:#5eead4;transform:translateY(-1px)}
-.ic{flex:0 0 42px;height:42px;border-radius:11px;background:#e6fbf7;display:grid;place-items:center;font-size:20px}
-.t{font-weight:700;font-size:16px}
-.d{font-size:13px;color:#64748b;margin-top:2px}
-.ar{margin-left:auto;color:#94a3b8;font-size:18px}
+header p{color:#9fb0d6;font-size:13px}
+header p b{color:#5eead4}
+main{padding-bottom:36px}
+input{width:100%;padding:12px 15px;border:1px solid #e5e7ee;border-radius:12px;font:inherit;font-size:15px;margin-bottom:16px;background:#fff}
+/* 상자 배치: PC 3칸, 중간 화면 2칸, 휴대폰 1칸. 같은 줄의 상자는 높이가 같음 */
+#list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:979px){#list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:679px){#list{grid-template-columns:minmax(0,1fr);gap:12px}}
+.box{background:#fff;border:1px solid #e2e6ef;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.box h2{background:#111d3c;color:#fff;font-size:15px;font-weight:800;padding:13px 16px;display:flex;align-items:baseline;gap:8px}
+.box h2 i{font-style:normal;font-size:12px;color:#5eead4}
+a.row{display:flex;align-items:center;gap:10px;min-height:48px;padding:9px 16px;border-bottom:1px solid #edf0f5;text-decoration:none;color:inherit;transition:background .15s}
+a.row:hover{background:#effcf9}
+.tx{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0}
+.t{font-weight:700;font-size:14.5px;letter-spacing:-.01em}
+.d{font-size:12px;color:#64748b}
+.ar{margin-left:auto;color:#0f766e;font-size:18px}
+.soon{flex:1;display:grid;place-items:center;min-height:48px;padding:12px;color:#94a3b8;font-size:13px}
 .empty{color:#94a3b8;text-align:center;padding:30px 0;display:none}
-footer{text-align:center;color:#94a3b8;font-size:12px;margin-top:30px}
+footer{text-align:center;color:#94a3b8;font-size:12px;margin-top:22px}
 </style>
 </head>
 <body>
-<header><div class="wrap" style="padding-bottom:0">
+<header><div class="wrap">
   <h1>영업 목차</h1>
-  <p>필요한 자료를 골라 보세요</p>
+  <p>자료 <b id="count">3</b>건 · 이름을 누르면 해당 자료로 이동</p>
 </div></header>
 
-<div class="wrap">
+<main class="wrap">
   <input id="q" type="search" placeholder="자료 검색">
   <div id="list"></div>
+  <noscript><p style="text-align:center;color:#64748b;padding:30px 0">목록은 크롬 등 인터넷 브라우저에서 열면 보임</p></noscript>
   <div class="empty" id="empty">검색 결과가 없습니다</div>
-  <footer>업데이트: 2026-12-03</footer>
-</div>
+  <footer>업데이트: 2026-12-04</footer>
+</main>
 
 <script>
-/* ===== 자료를 추가할 때는 여기만 고치면 됩니다 =====
-   cat  : 분류 이름 (같은 분류끼리 묶여서 보임)
-   icon : 아이콘(이모지)
+/* ===== 1. 상자(분류) 목록 : 적힌 순서대로 왼쪽→오른쪽, 위→아래로 놓임 =====
+   이름을 바꾸거나 새로 넣으면 상자가 바뀜. 자료가 없는 상자는 "준비 중"으로 보임 */
+const cats = ["병원 정보", "참고 자료", "업무 자료"];
+
+/* ===== 2. 자료 목록 : 한 줄 복사 → 붙여넣기 → 내용만 바꾸면 끝 (줄 끝 쉼표 주의) =====
+   cat  : 위 상자 이름과 똑같이
    title: 제목
-   desc : 한 줄 설명
-   url  : 폴더 이름 + "/"  (예: "patent/")
-   한 줄 복사 → 붙여넣기 → 내용만 바꾸면 끝 (줄 끝 쉼표 주의) */
+   desc : 짧은 설명 (10자 안팎이면 한 줄로 보임)
+   url  : 폴더 이름 + "/"  (예: "patent/") */
 const items = [
-  { cat:"병원 정보", icon:"🏥", title:"상급종합병원", desc:"상급종합병원 현황", url:"hospitals/" },
-  { cat:"참고 자료", icon:"🖼️", title:"무료 이미지·아이콘 모음", desc:"무료 이미지·아이콘 사이트", url:"free-images/" },
-  { cat:"참고 자료", icon:"🌍", title:"세계 인구 지도", desc:"국가별 인구 지도", url:"world-population/" },
+  { cat:"병원 정보", title:"상급종합병원", desc:"상급종합병원 현황", url:"hospitals/" },
+  { cat:"참고 자료", title:"무료 이미지·아이콘 모음", desc:"사이트 바로가기", url:"free-images/" },
+  { cat:"참고 자료", title:"세계 인구 지도", desc:"국가별 인구 지도", url:"world-population/" },
 ];
 /* ================================================== */
 
 const list=document.getElementById('list'),q=document.getElementById('q'),empty=document.getElementById('empty');
+const names=[...new Set([...cats,...items.map(i=>i.cat)])];
+document.getElementById('count').textContent=items.length;
 function render(k){
   k=(k||'').trim().toLowerCase();
-  const f=items.filter(i=>!k||(i.title+i.desc+i.cat).toLowerCase().includes(k));
-  const g={};f.forEach(i=>(g[i.cat]=g[i.cat]||[]).push(i));
-  list.innerHTML=Object.keys(g).map(c=>'<div class="cat">'+c+'</div>'+g[c].map(i=>
-    '<a class="card" href="'+i.url+'"><div class="ic">'+i.icon+'</div><div><div class="t">'+i.title+'</div><div class="d">'+i.desc+'</div></div><div class="ar">›</div></a>').join('')).join('');
-  empty.style.display=f.length?'none':'block';
+  let n=0;
+  list.innerHTML=names.map(c=>{
+    const f=items.filter(i=>i.cat===c&&(!k||(i.title+i.desc+i.cat).toLowerCase().includes(k)));
+    if(k&&!f.length)return '';
+    n++;
+    return '<section class="box"><h2><i>'+String(n).padStart(2,'0')+'</i>'+c+'</h2>'+(f.length?f.map(i=>
+      '<a class="row" href="'+i.url+'"><span class="tx"><span class="t">'+i.title+'</span><span class="d">'+i.desc+'</span></span><span class="ar">›</span></a>').join(''):'<div class="soon">자료 준비 중</div>')+'</section>';
+  }).join('');
+  empty.style.display=n?'none':'block';
 }
 q.addEventListener('input',e=>render(e.target.value));
 render();
