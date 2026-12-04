@@ -33,6 +33,10 @@ a.row:hover{background:#effcf9}
 .t{font-weight:700;font-size:14.5px;letter-spacing:-.01em}
 .d{font-size:12px;color:#64748b}
 .ar{margin-left:auto;color:#0f766e;font-size:18px}
+/* 새 자료 빨간 깜박이 점 */
+.new{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-right:7px;vertical-align:2px;box-shadow:0 0 0 0 rgba(239,68,68,.6);animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(239,68,68,.55)}50%{opacity:.25;box-shadow:0 0 0 5px rgba(239,68,68,0)}}
+@media(prefers-reduced-motion:reduce){.new{animation:none}}
 .soon{flex:1;display:grid;place-items:center;min-height:48px;padding:12px;color:#94a3b8;font-size:13px}
 .empty{color:#94a3b8;text-align:center;padding:30px 0;display:none}
 footer{text-align:center;color:#94a3b8;font-size:12px;margin-top:22px}
@@ -61,13 +65,16 @@ const cats = ["병원 정보", "참고 자료", "업무 자료"];
    cat  : 위 상자 이름과 똑같이
    title: 제목
    desc : 짧은 설명 (10자 안팎이면 한 줄로 보임)
-   url  : 폴더 이름 + "/"  (예: "patent/") */
+   url  : 폴더 이름 + "/"  (예: "patent/")
+   date : 올린 날짜 (예: "2026-12-04") → 올린 뒤 14일 동안, 아직 안 열어본 사람에게 제목 앞 빨간 점이 깜박임
+          한 번 열어보면 그 사람 화면에서는 점이 사라짐. date를 빼면 점이 안 나옴 */
+const NEW_DAYS = 14;
 const items = [
   { cat:"병원 정보", title:"상급종합병원", desc:"상급종합병원 현황", url:"hospitals/" },
   { cat:"병원 정보", title:"개원 예정 병원 현황", desc:"100병상 이상 24곳", url:"new-hospitals/" },
   { cat:"업무 자료", title:"업무 사이트 바로가기", desc:"공식 사이트 30곳", url:"work-sites/" },
   { cat:"업무 자료", title:"학회 일정표", desc:"진료과·지역별 일정", url:"conference/" },
-  { cat:"업무 자료", title:"검체검사 가이드 (병의원)", desc:"2027.1 위·수탁 개편", url:"specimen-test/" },
+  { cat:"업무 자료", title:"검체검사 가이드 (병의원)", desc:"2027.1 위·수탁 개편", url:"specimen-test/", date:"2026-12-04" },
   { cat:"참고 자료", title:"무료 이미지·아이콘 모음", desc:"사이트 바로가기", url:"free-images/" },
   { cat:"참고 자료", title:"세계 인구 지도", desc:"국가별 인구 지도", url:"world-population/" },
   { cat:"참고 자료", title:"국내 인구 변화", desc:"2016~2050 시·도별", url:"population-change/" },
@@ -77,6 +84,18 @@ const items = [
 const list=document.getElementById('list'),q=document.getElementById('q'),empty=document.getElementById('empty');
 const names=[...new Set([...cats,...items.map(i=>i.cat)])];
 document.getElementById('count').textContent=items.length;
+/* 열어본 자료 기억(이 브라우저에만 저장) */
+function seen(u){try{return localStorage.getItem('seen:'+u)==='1'}catch(e){return false}}
+function isNew(i){
+  if(!i.date||seen(i.url))return false;
+  const d=new Date(i.date+'T00:00:00');
+  return !isNaN(d)&&(Date.now()-d.getTime())<NEW_DAYS*864e5;
+}
+list.addEventListener('click',e=>{
+  const a=e.target.closest('a.row');if(!a)return;
+  try{localStorage.setItem('seen:'+a.dataset.u,'1')}catch(_){}
+  const dot=a.querySelector('.new');if(dot)dot.remove();
+});
 function render(k){
   k=(k||'').trim().toLowerCase();
   let n=0;
@@ -85,7 +104,7 @@ function render(k){
     if(k&&!f.length)return '';
     n++;
     return '<section class="box"><h2><i>'+String(n).padStart(2,'0')+'</i>'+c+'</h2>'+(f.length?f.map(i=>
-      '<a class="row" href="'+i.url+'"><span class="tx"><span class="t">'+i.title+'</span><span class="d">'+i.desc+'</span></span><span class="ar">›</span></a>').join(''):'<div class="soon">자료 준비 중</div>')+'</section>';
+      '<a class="row" href="'+i.url+'" data-u="'+i.url+'"><span class="tx"><span class="t">'+(isNew(i)?'<span class="new" title="새 자료" aria-label="새 자료"></span>':'')+i.title+'</span><span class="d">'+i.desc+'</span></span><span class="ar">›</span></a>').join(''):'<div class="soon">자료 준비 중</div>')+'</section>';
   }).join('');
   empty.style.display=n?'none':'block';
 }
