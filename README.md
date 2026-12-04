@@ -8,6 +8,7 @@
 | 병원 정보 | [개원 예정 병원 현황](https://j-work1008.github.io/share/new-hospitals/) | 100병상 이상 24곳 |
 | 참고 자료 | [무료 이미지·아이콘 모음](https://j-work1008.github.io/share/free-images/) | 사이트 바로가기 |
 | 참고 자료 | [세계 인구 지도](https://j-work1008.github.io/share/world-population/) | 국가별 인구 지도 |
+| 참고 자료 | [국내 인구 변화](https://j-work1008.github.io/share/population-change/) | 2016~2050 시·도별 |
 | 업무 자료 | [업무 사이트 바로가기](https://j-work1008.github.io/share/work-sites/) | 공식 사이트 30곳 |
 
 업데이트: 2026-12-04

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인구 변화 2016~2050</title>
+<script>document.documentElement.className += " js";</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --bg:#f4f5f8; --card:#fff; --ink:#0f172a; --sub:#4f5b6d; --faint:#727d8f; --line:#e6e9ef;
+  --navy:#0b1324; --navy2:#16223d; --teal:#5eead4; --accent:#4f6bed; --est:#8b5cf6;
+  --c0:#b9381f; --c1:#e0703a; --c2:#f6c08a; --c3:#eef1f6; --c4:#a9c8f0; --c5:#3f6fd1;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;word-break:keep-all;overflow-wrap:break-word;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;touch-action:manipulation}
+html:not(.js) .nojs-hide{display:none!important}
+.nojs-note{display:none;margin:14px 0 0;background:#fff7e0;border:1px solid #f0d48a;color:#6b4e00;border-radius:12px;padding:12px 16px;font-size:15px}
+html:not(.js) .nojs-note{display:block}
+
+header{position:relative;overflow:hidden;background:radial-gradient(120% 140% at 85% 30%,var(--navy2) 0%,var(--navy) 60%);color:#fff;padding:44px 20px 80px}
+header .in{max-width:1120px;margin:0 auto;position:relative;z-index:1}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.12em;color:#9fb0d6}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(94,234,212,.18)}
+h1{font-size:clamp(26px,5vw,40px);font-weight:800;letter-spacing:-.035em;line-height:1.2;margin:12px 0 8px}
+.lead{font-size:16.5px;color:#c7d1e6;max-width:860px}
+.asof{display:inline-block;margin-top:16px;font-size:13px;color:#9fb0d6;border:1px solid rgba(159,176,214,.3);padding:5px 12px;border-radius:999px}
+
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 56px}
+.player{position:relative;z-index:2;margin-top:-48px;background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:22px}
+.ctrl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.play{width:52px;height:52px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center;flex:none}
+.play:hover{background:#1d2d52}
+.yrbox{min-width:150px}
+.yr{font-size:42px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
+.kind{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:800;border-radius:999px;padding:2px 10px}
+.kind.act{background:#e3f6f2;color:#0f7f6e}
+.kind.est{background:#f1ebff;color:#6d3fd9}
+.slider{flex:1;min-width:220px}
+.track{position:relative}
+.track .zone{position:absolute;top:11px;height:6px;border-radius:3px;background:repeating-linear-gradient(45deg,#d9ccfb 0 6px,#efe9fe 6px 12px);pointer-events:none}
+.slider input{position:relative;width:100%;accent-color:var(--accent);height:28px;background:transparent}
+.ticks{position:relative;height:18px;font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.ticks span:first-child{transform:none}
+.ticks span:last-child{transform:translateX(-100%)}
+.zl{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-top:2px}
+.zl .a{color:#0f7f6e} .zl .e{color:#6d3fd9}
+.speed{display:flex;gap:4px}
+.speed button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;cursor:pointer;color:var(--sub)}
+.speed button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.kp div{background:#f7f8fb;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.kp span{font-size:13px;color:var(--sub);font-weight:600}
+.kp b{display:block;font-size:26px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.25}
+.kp small{font-size:12px;color:var(--faint)}
+
+.body{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;margin-top:20px;align-items:start}
+.map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.t{position:relative;border-radius:12px;padding:10px 8px;min-height:80px;display:flex;flex-direction:column;justify-content:space-between;transition:background-color .45s ease,color .45s ease;background:var(--c3);color:var(--ink);overflow:hidden}
+.t .n{font-size:14px;font-weight:700}
+.t .v{display:block;white-space:nowrap;font-size:19px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
+.t .v small{font-size:11px;font-weight:700}
+.t .d{display:block;white-space:nowrap;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;opacity:.85}
+.t.c0{background:var(--c0);color:#fff} .t.c1{background:var(--c1);color:#fff} .t.c2{background:var(--c2)} .t.c3{background:var(--c3)} .t.c4{background:var(--c4)} .t.c5{background:var(--c5);color:#fff}
+.t.est::after{content:"";position:absolute;inset:0;border-radius:12px;border:2px dashed rgba(15,23,42,.35);pointer-events:none}
+.t.c0.est::after,.t.c1.est::after,.t.c5.est::after{border-color:rgba(255,255,255,.6)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:12px;font-size:12.5px;color:var(--sub)}
+.legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.legend .dash{border:2px dashed rgba(15,23,42,.45);background:#fff}
+.split{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px;font-size:13px;color:#4f5b6d;background:#f7f8fb;border:1px dashed #cfd6e4;border-radius:10px;padding:8px 12px}
+.split b{color:#0f172a}
+.split .tg{font-size:11.5px;font-weight:800;color:#6d3fd9;background:#f1ebff;border-radius:999px;padding:1px 8px}
+.mapnote{font-size:12px;color:var(--faint);margin-top:6px}
+
+.side h3{font-size:16px;font-weight:800;margin-bottom:8px}
+.spark{width:100%;height:auto;display:block}
+.spark .gl{stroke:var(--line)} .spark .tk{font-size:11px;fill:var(--faint);font-family:inherit}
+.spark .la{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}
+.spark .le{fill:none;stroke:var(--est);stroke-width:2.5;stroke-dasharray:6 5;stroke-linejoin:round}
+.spark .ghost{fill:none;stroke:#d8dce6;stroke-width:2;stroke-dasharray:4 4}
+.spark .div{stroke:#b8a6ee;stroke-width:1.5}
+.spark .divl{font-size:11px;fill:#6d3fd9;font-weight:700;font-family:inherit}
+.spark .dot{stroke:#fff;stroke-width:2}
+.spark .val{font-size:13px;font-weight:800;fill:#0f172a;font-family:inherit}
+.lists{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.lists h4{font-size:13.5px;font-weight:800;margin-bottom:6px}
+.lists ol{list-style:none;display:grid;gap:5px}
+.lists li{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.lists li b{font-variant-numeric:tabular-nums}
+.dn{color:#c2410c} .up{color:#2f5fc4}
+.msg{margin-top:14px;background:#f7f8fb;border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:14px;color:var(--sub)}
+.msg.est{border-left-color:var(--est)}
+
+section.card{margin-top:22px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:20px}
+.card h2{font-size:18px;font-weight:800;margin-bottom:10px}
+.method{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.method div{background:#f7f8fb;border:1px solid var(--line);border-radius:14px;padding:14px}
+.method b{display:block;font-size:14.5px;margin-bottom:4px}
+.method p{font-size:14px;color:var(--sub)}
+.formula{margin-top:12px;background:var(--navy);color:#e6ecf8;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.7}
+.formula em{font-style:normal;color:var(--teal);font-weight:700}
+.notes li{list-style:none;font-size:14.5px;color:var(--sub);margin:6px 0;padding-left:14px;position:relative}
+.notes li::before{content:"";position:absolute;left:0;top:10px;width:5px;height:5px;border-radius:50%;background:var(--faint)}
+.notes a{color:var(--accent)}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:8px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#fff}
+thead th{color:var(--sub);font-weight:700;background:#f7f8fb}
+thead th:first-child{background:#f7f8fb}
+th.e,td.e{color:#6d3fd9}
+details summary{cursor:pointer;font-weight:700;color:var(--sub);font-size:14.5px;padding:4px 0}
+
+@media (max-width:900px){ .body{grid-template-columns:1fr} .method{grid-template-columns:1fr} }
+@media (max-width:560px){
+  header{padding:36px 16px 74px}
+  .wrap{padding:0 16px 44px}
+  .player{padding:16px}
+  .yr{font-size:34px}
+  .yrbox{min-width:110px}
+  .kp{grid-template-columns:1fr;gap:8px}
+  .kp div{display:grid;grid-template-columns:1fr auto;grid-template-areas:"s b" "m b";align-items:center;text-align:left;padding:10px 14px;column-gap:10px}
+  .kp span{grid-area:s;font-size:13px}
+  .kp small{grid-area:m;white-space:nowrap}
+  .kp b{grid-area:b;font-size:22px;white-space:nowrap}
+  .ticks span.mn{display:none}
+  .ctrl{gap:10px}
+  .t{min-height:70px;padding:7px 6px;border-radius:10px}
+  .t.est::after{border-radius:10px}
+  .t .n{font-size:12.5px}
+  .t .v{font-size:15px}
+  .t .d{font-size:11px}
+  .map{gap:4px}
+  .lists{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){ .t{transition:none} }
+</style>
+</head>
+<body>
+<header>
+  <div class="in">
+    <span class="eyebrow"><i></i>시장·인구 · 타임랩스</span>
+    <h1>대한민국 인구 변화 2016~2050</h1>
+    <p class="lead">2027~2050년은 통계청 장래인구추계의 지역별 증감률을 적용한 추정치임.</p>
+    <span class="asof">실제: 행정안전부 2016~2026년 10월 말 · 추정: 통계청 장래인구추계 시도편(2024.5, 중위)</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="player">
+    <div class="ctrl">
+      <button class="play nojs-hide" id="play" type="button" aria-label="재생">▶</button>
+      <div class="yrbox"><div class="yr" id="yr">2050</div><span class="kind act" id="kind">추정치</span></div>
+      <div class="slider nojs-hide">
+        <div class="track"><span class="zone" id="zone"></span><input id="rng" type="range" min="2016" max="2050" step="1" value="2016" aria-label="연도 선택"></div>
+        <div class="ticks" id="ticks"></div>
+        <div class="zl"><span class="a">실제 2016~2026</span><span class="e">추정 2027~2050</span></div>
+      </div>
+    </div>
+    <div class="kp" id="kp"><div><span>전국 인구 (추정)</span><b>4,659만</b><small>약 46,586,745명</small></div><div><span>2016년 대비</span><b class="dn">-9.9%</b><small>2016년 5,168만 명</small></div><div><span>2016년보다 줄어든 시·도</span><b>12곳</b><small>16개 시·도 중</small></div></div>
+    <div class="nojs-note">휴대폰 미리보기 화면이라 재생 버튼이 동작하지 않음.<br>아래는 2050년(추정) 모습임.<br>크롬·엣지 같은 인터넷 앱으로 열면 2016년부터 2050년까지 자동으로 반복 재생됨.</div>
+
+    <div class="body">
+      <div>
+        <div class="map" id="map"><div class="t c1 est" data-k="서울" style="grid-area: 1 / 2;" title="서울 2050년 추정 8,079,017명 (2016년 대비 -18.8%)"><span class="n">서울</span><span><span class="v">808<small>만</small></span><span class="d">-18.8%</span></span></div><div class="t c2 est" data-k="강원" style="grid-area: 1 / 3;" title="강원 2050년 추정 1,450,040명 (2016년 대비 -6.5%)"><span class="n">강원</span><span><span class="v">145<small>만</small></span><span class="d">-6.5%</span></span></div><div class="t c3 est" data-k="인천" style="grid-area: 2 / 1;" title="인천 2050년 추정 3,009,139명 (2016년 대비 +2.3%)"><span class="n">인천</span><span><span class="v">301<small>만</small></span><span class="d">+2.3%</span></span></div><div class="t c4 est" data-k="경기" style="grid-area: 2 / 2;" title="경기 2050년 추정 13,761,086명 (2016년 대비 +8.5%)"><span class="n">경기</span><span><span class="v">1,376<small>만</small></span><span class="d">+8.5%</span></span></div><div class="t c2 est" data-k="충북" style="grid-area: 2 / 3;" title="충북 2050년 추정 1,536,598명 (2016년 대비 -3.3%)"><span class="n">충북</span><span><span class="v">154<small>만</small></span><span class="d">-3.3%</span></span></div><div class="t c0 est" data-k="경북" style="grid-area: 2 / 4;" title="경북 2050년 추정 2,145,959명 (2016년 대비 -20.5%)"><span class="n">경북</span><span><span class="v">215<small>만</small></span><span class="d">-20.5%</span></span></div><div class="t c3 est" data-k="충남" style="grid-area: 3 / 1;" title="충남 2050년 추정 2,118,243명 (2016년 대비 +1.3%)"><span class="n">충남</span><span><span class="v">212<small>만</small></span><span class="d">+1.3%</span></span></div><div class="t c5 est" data-k="세종" style="grid-area: 3 / 2;" title="세종 2050년 추정 510,587명 (2016년 대비 +114.1%)"><span class="n">세종</span><span><span class="v">51.1<small>만</small></span><span class="d">+114.1%</span></span></div><div class="t c1 est" data-k="대전" style="grid-area: 3 / 3;" title="대전 2050년 추정 1,261,908명 (2016년 대비 -16.7%)"><span class="n">대전</span><span><span class="v">126<small>만</small></span><span class="d">-16.7%</span></span></div><div class="t c0 est" data-k="대구" style="grid-area: 3 / 4;" title="대구 2050년 추정 1,870,070명 (2016년 대비 -24.8%)"><span class="n">대구</span><span><span class="v">187<small>만</small></span><span class="d">-24.8%</span></span></div><div class="t c0 est" data-k="전북" style="grid-area: 4 / 1;" title="전북 2050년 추정 1,463,032명 (2016년 대비 -21.5%)"><span class="n">전북</span><span><span class="v">146<small>만</small></span><span class="d">-21.5%</span></span></div><div class="t c0 est" data-k="경남" style="grid-area: 4 / 3;" title="경남 2050년 추정 2,645,093명 (2016년 대비 -21.5%)"><span class="n">경남</span><span><span class="v">265<small>만</small></span><span class="d">-21.5%</span></span></div><div class="t c0 est" data-k="울산" style="grid-area: 4 / 4;" title="울산 2050년 추정 852,912명 (2016년 대비 -27.3%)"><span class="n">울산</span><span><span class="v">85.3<small>만</small></span><span class="d">-27.3%</span></span></div><div class="t c1 est" data-k="전남광주" style="grid-area: 5 / 1;" title="전남광주 2050년 추정 2,712,051명 (2016년 대비 -19.6%)"><span class="n">전남광주</span><span><span class="v">271<small>만</small></span><span class="d">-19.6%</span></span></div><div class="t c0 est" data-k="부산" style="grid-area: 5 / 4;" title="부산 2050년 추정 2,533,343명 (2016년 대비 -27.7%)"><span class="n">부산</span><span><span class="v">253<small>만</small></span><span class="d">-27.7%</span></span></div><div class="t c3 est" data-k="제주" style="grid-area: 6 / 1;" title="제주 2050년 추정 637,667명 (2016년 대비 -0.3%)"><span class="n">제주</span><span><span class="v">63.8<small>만</small></span><span class="d">-0.3%</span></span></div></div>
+        <div class="legend">
+          <span><i style="background:var(--c0)"></i>-20% 이하</span><span><i style="background:var(--c1)"></i>-20~-10%</span><span><i style="background:var(--c2)"></i>-10~-3%</span>
+          <span><i style="background:var(--c3);border:1px solid #d5dae3"></i>-3~+3%</span><span><i style="background:var(--c4)"></i>+3~+10%</span><span><i style="background:var(--c5)"></i>+10% 이상</span>
+          <span><i class="dash"></i>추정치</span>
+        </div>
+        <p class="split" id="split"><span class="tg">추정</span><span>참고 · 전남광주 2050년</span><b>광주 116만</b><span>(-21.2%)</span><span>·</span><b>전남 155만</b><span>(-18.4%)</span><span>2016년 대비</span></p>
+        <p class="mapnote">색은 2016년 대비 인구 증감률임.<br>칸의 위치는 실제 지도를 단순하게 옮긴 대략적 배치임.</p>
+      </div>
+      <div class="side">
+        <h3>전국 인구 흐름</h3>
+        <div id="spark"><svg class="spark" viewBox="0 0 460 190" role="img" aria-label="전국 인구가 2016년 5,168만 명에서 2050년 약 4,659만 명으로 줄어드는 그래프"><line class="gl" x1="44" x2="444" y1="168" y2="168"></line><text class="tk" x="38" y="172" text-anchor="end">4,500만</text><line class="gl" x1="44" x2="444" y1="119.33333333333333" y2="119.33333333333333"></line><text class="tk" x="38" y="123.33333333333333" text-anchor="end">4,750만</text><line class="gl" x1="44" x2="444" y1="70.66666666666666" y2="70.66666666666666"></line><text class="tk" x="38" y="74.66666666666666" text-anchor="end">5,000만</text><line class="gl" x1="44" x2="444" y1="22" y2="22"></line><text class="tk" x="38" y="26" text-anchor="end">5,250만</text><text class="tk" x="44" y="185" text-anchor="start">2016</text><text class="tk" x="161.64705882352942" y="185" text-anchor="middle">2026</text><text class="tk" x="267.52941176470586" y="185" text-anchor="middle">2035</text><text class="tk" x="444" y="185" text-anchor="end">2050</text><line class="div" x1="161.64705882352942" x2="161.64705882352942" y1="22" y2="168"></line><text class="divl" x="166.64705882352942" y="24">추정 시작</text><polyline class="ghost" points="44.0,38.0 55.8,36.2 67.5,35.2 79.3,34.6 91.1,34.9 102.8,38.3 114.6,42.3 126.4,44.3 138.1,46.6 149.9,48.4 161.6,49.7 173.4,51.2 185.2,52.7 196.9,54.2 208.7,55.7 220.5,57.3 232.2,59.1 244.0,60.9 255.8,63.0 267.5,65.1 279.3,67.6 291.1,70.2 302.8,73.1 314.6,76.4 326.4,80.0 338.1,84.0 349.9,88.4 361.6,93.2 373.4,98.3 385.2,103.7 396.9,109.6 408.7,115.8 420.5,122.5 432.2,129.6 444.0,137.1"></polyline><polyline class="la" points="44.0,38.0 55.8,36.2 67.5,35.2 79.3,34.6 91.1,34.9 102.8,38.3 114.6,42.3 126.4,44.3 138.1,46.6 149.9,48.4 161.6,49.7"></polyline><polyline class="le" points="161.6,49.7 173.4,51.2 185.2,52.7 196.9,54.2 208.7,55.7 220.5,57.3 232.2,59.1 244.0,60.9 255.8,63.0 267.5,65.1 279.3,67.6 291.1,70.2 302.8,73.1 314.6,76.4 326.4,80.0 338.1,84.0 349.9,88.4 361.6,93.2 373.4,98.3 385.2,103.7 396.9,109.6 408.7,115.8 420.5,122.5 432.2,129.6 444.0,137.1"></polyline><circle class="dot" cx="444" cy="137.11136399999998" r="5.5" fill="#8b5cf6"></circle><text class="val" x="444" y="126.11136399999998" text-anchor="end">4,659만</text></svg></div>
+        <div class="lists">
+          <div><h4>2016년 대비 많이 줄어든 곳</h4><ol id="down"><li><span>부산</span><b class="dn">-27.7%</b></li><li><span>울산</span><b class="dn">-27.3%</b></li><li><span>대구</span><b class="dn">-24.8%</b></li><li><span>경남</span><b class="dn">-21.5%</b></li><li><span>전북</span><b class="dn">-21.5%</b></li></ol></div>
+          <div><h4>2016년 대비 늘어난 곳</h4><ol id="upl"><li><span>세종</span><b class="up">+114.1%</b></li><li><span>경기</span><b class="up">+8.5%</b></li><li><span>인천</span><b class="up">+2.3%</b></li><li><span>충남</span><b class="up">+1.3%</b></li></ol></div>
+        </div>
+        <p class="msg" id="msg">2050년 추정치임. 전국 인구는 2016년보다 9.9% 적은 약 4,659만 명으로 예상됨.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2>추정치 계산 방법</h2>
+    <div class="method">
+      <div><b>① 2016~2026년: 실제 값</b><p>행정안전부 주민등록 인구통계의 매년 10월 말 시·도별 인구를 그대로 씀.</p></div>
+      <div><b>② 지역별 가중치</b><p>통계청 장래인구추계(시도편, 중위 추계)에서 시·도마다 2026년 대비 해당 연도 인구 비율을 구함.</p></div>
+      <div><b>③ 2027~2050년: 추정 값</b><p>2026년 실제 인구에 ②의 비율을 곱해 해마다 추정함.<br>전국 값은 16개 시·도 추정치의 합계임.</p></div>
+    </div>
+    <p class="formula">추정 인구(지역, 연도)<br>= <em>2026년 10월 실제 인구</em> × (통계청 추계 해당 연도 ÷ 통계청 추계 2026년)<br><br>예) 부산 2040년<br>= 3,226,446명 × (2,854천 ÷ 3,212천) ≈ 286.7만 명</p>
+  </section>
+
+  <section class="card">
+    <h2>연도별 숫자 보기</h2>
+    <details>
+      <summary>주요 연도 표 펼치기 (단위: 만 명)</summary>
+      <div class="tw"><table id="tbl"><thead><tr><th>지역</th><th class="">2016</th><th class="">2021</th><th class="">2026</th><th class="e">2030 (추정)</th><th class="e">2035 (추정)</th><th class="e">2040 (추정)</th><th class="e">2045 (추정)</th><th class="e">2050 (추정)</th><th>2016→2050</th></tr></thead><tbody><tr><td>서울</td><td class="">995</td><td class="">953</td><td class="">927</td><td class="e">908</td><td class="e">889</td><td class="e">870</td><td class="e">843</td><td class="e">808</td><td class="dn">-18.8%</td></tr><tr><td>강원</td><td class="">155</td><td class="">154</td><td class="">151</td><td class="e">151</td><td class="e">151</td><td class="e">151</td><td class="e">149</td><td class="e">145</td><td class="dn">-6.5%</td></tr><tr><td>인천</td><td class="">294</td><td class="">295</td><td class="">307</td><td class="e">310</td><td class="e">313</td><td class="e">313</td><td class="e">309</td><td class="e">301</td><td class="up">+2.3%</td></tr><tr><td>경기</td><td class="">1,268</td><td class="">1,355</td><td class="">1,378</td><td class="e">1,403</td><td class="e">1,422</td><td class="e">1,425</td><td class="e">1,410</td><td class="e">1,376</td><td class="up">+8.5%</td></tr><tr><td>충북</td><td class="">159</td><td class="">160</td><td class="">160</td><td class="e">161</td><td class="e">161</td><td class="e">160</td><td class="e">158</td><td class="e">154</td><td class="dn">-3.3%</td></tr><tr><td>경북</td><td class="">270</td><td class="">263</td><td class="">249</td><td class="e">245</td><td class="e">239</td><td class="e">233</td><td class="e">225</td><td class="e">215</td><td class="dn">-20.5%</td></tr><tr><td>충남</td><td class="">209</td><td class="">212</td><td class="">214</td><td class="e">216</td><td class="e">218</td><td class="e">218</td><td class="e">216</td><td class="e">212</td><td class="up">+1.3%</td></tr><tr><td>세종</td><td class="">23.9</td><td class="">36.8</td><td class="">39.1</td><td class="e">41.8</td><td class="e">44.8</td><td class="e">47.3</td><td class="e">49.4</td><td class="e">51.1</td><td class="up">+114.1%</td></tr><tr><td>대전</td><td class="">152</td><td class="">145</td><td class="">144</td><td class="e">141</td><td class="e">139</td><td class="e">136</td><td class="e">131</td><td class="e">126</td><td class="dn">-16.7%</td></tr><tr><td>대구</td><td class="">249</td><td class="">239</td><td class="">235</td><td class="e">227</td><td class="e">219</td><td class="e">209</td><td class="e">199</td><td class="e">187</td><td class="dn">-24.8%</td></tr><tr><td>전북</td><td class="">186</td><td class="">179</td><td class="">172</td><td class="e">167</td><td class="e">163</td><td class="e">158</td><td class="e">153</td><td class="e">146</td><td class="dn">-21.5%</td></tr><tr><td>경남</td><td class="">337</td><td class="">332</td><td class="">319</td><td class="e">312</td><td class="e">302</td><td class="e">291</td><td class="e">279</td><td class="e">265</td><td class="dn">-21.5%</td></tr><tr><td>울산</td><td class="">117</td><td class="">112</td><td class="">109</td><td class="e">105</td><td class="e">101</td><td class="e">96.2</td><td class="e">91.1</td><td class="e">85.3</td><td class="dn">-27.3%</td></tr><tr><td>전남광주</td><td class="">337</td><td class="">328</td><td class="">315</td><td class="e">309</td><td class="e">301</td><td class="e">293</td><td class="e">283</td><td class="e">271</td><td class="dn">-19.6%</td></tr><tr><td>부산</td><td class="">350</td><td class="">336</td><td class="">323</td><td class="e">313</td><td class="e">300</td><td class="e">287</td><td class="e">271</td><td class="e">253</td><td class="dn">-27.7%</td></tr><tr><td>제주</td><td class="">63.9</td><td class="">67.7</td><td class="">66.2</td><td class="e">66.5</td><td class="e">66.4</td><td class="e">66.0</td><td class="e">65.2</td><td class="e">63.8</td><td class="dn">-0.3%</td></tr><tr><td>전국</td><td class="">5,168</td><td class="">5,166</td><td class="">5,108</td><td class="e">5,077</td><td class="e">5,028</td><td class="e">4,952</td><td class="e">4,830</td><td class="e">4,659</td><td class="dn">-9.9%</td></tr></tbody></table></div>
+    </details>
+  </section>
+
+  <section class="card notes">
+    <h2>읽을 때 참고</h2>
+    <ul>
+      <li>2027년 이후 값은 실제 통계가 아니라 추정치임.<br>출생·사망·이동이 추계 가정과 다르면 실제 값과 달라질 수 있음.</li>
+      <li>통계청 추계는 외국인을 포함한 '총인구'이고, 실제 값은 외국인이 빠진 '주민등록 인구'임.<br>그래서 인구 수 자체가 아니라 지역별 증감 비율만 가져와 적용함.</li>
+      <li>통계청 추계는 2024년 5월 발표 자료라, 그 뒤 나타난 출생아 증가 등은 반영되지 않음.</li>
+      <li>2026년부터 광주·전남이 '전남광주통합특별시' 한 곳으로 집계됨.<br>그래서 2025년까지 실제 값과 통계청 추계 모두 광주와 전남을 더한 값으로 맞춤.<br>지도 아래에 광주와 전남을 나눈 인구를 참고로 함께 표시함 (2027년 이후는 통계청 추계의 두 지역 비율로 나눈 추정치).</li>
+      <li>통계청 추계로 본 전국 인구는 2026→2050년 8.7% 감소이고, 이 툴의 추정은 8.8% 감소로 거의 같음.<br>차이는 지역별로 나눠 곱한 데서 생김.</li>
+      <li>출처: <a href="https://jumin.mois.go.kr/etcStatOldAge.do" target="_blank" rel="noopener noreferrer">행정안전부 주민등록 인구통계</a> (2026.11 조회) · <a href="https://www.korea.kr/briefing/pressReleaseView.do?newsId=156632809" target="_blank" rel="noopener noreferrer">통계청 장래인구추계 시도편: 2022~2052년</a> (2024.05)</li>
+    </ul>
+  </section>
+</div>
+
+<script type="application/json" id="data">{"series":{"서울":[{"y":2016,"v":9954791,"est":false},{"y":2017,"v":9882810,"est":false},{"y":2018,"v":9784112,"est":false},{"y":2019,"v":9736289,"est":false},{"y":2020,"v":9689159,"est":false},{"y":2021,"v":9532428,"est":false},{"y":2022,"v":9443722,"est":false},{"y":2023,"v":9400249,"est":false},{"y":2024,"v":9343304,"est":false},{"y":2025,"v":9313532,"est":false},{"y":2026,"v":9274392,"est":false},{"y":2027,"v":9223461,"est":true,"w":0.9945},{"y":2028,"v":9174528,"est":true,"w":0.9892},{"y":2029,"v":9128590,"est":true,"w":0.9843},{"y":2030,"v":9083651,"est":true,"w":0.9794},{"y":2031,"v":9041708,"est":true,"w":0.9749},{"y":2032,"v":9001763,"est":true,"w":0.9706},{"y":2033,"v":8962816,"est":true,"w":0.9664},{"y":2034,"v":8925866,"est":true,"w":0.9624},{"y":2035,"v":8889915,"est":true,"w":0.9585},{"y":2036,"v":8854962,"est":true,"w":0.9548},{"y":2037,"v":8819011,"est":true,"w":0.9509},{"y":2038,"v":8782061,"est":true,"w":0.9469},{"y":2039,"v":8742116,"est":true,"w":0.9426},{"y":2040,"v":8698175,"est":true,"w":0.9379},{"y":2041,"v":8651239,"est":true,"w":0.9328},{"y":2042,"v":8600308,"est":true,"w":0.9273},{"y":2043,"v":8546382,"est":true,"w":0.9215},{"y":2044,"v":8488460,"est":true,"w":0.9153},{"y":2045,"v":8427543,"est":true,"w":0.9087},{"y":2046,"v":8363630,"est":true,"w":0.9018},{"y":2047,"v":8295722,"est":true,"w":0.8945},{"y":2048,"v":8225817,"est":true,"w":0.8869},{"y":2049,"v":8153915,"est":true,"w":0.8792},{"y":2050,"v":8079017,"est":true,"w":0.8711}],"부산":[{"y":2016,"v":3503789,"est":false},{"y":2017,"v":3478109,"est":false},{"y":2018,"v":3446856,"est":false},{"y":2019,"v":3418871,"est":false},{"y":2020,"v":3397598,"est":false},{"y":2021,"v":3356311,"est":false},{"y":2022,"v":3322286,"est":false},{"y":2023,"v":3298213,"est":false},{"y":2024,"v":3271062,"est":false},{"y":2025,"v":3246304,"est":false},{"y":2026,"v":3226446,"est":false},{"y":2027,"v":3200329,"est":true,"w":0.9919},{"y":2028,"v":3175217,"est":true,"w":0.9841},{"y":2029,"v":3150104,"est":true,"w":0.9763},{"y":2030,"v":3125996,"est":true,"w":0.9689},{"y":2031,"v":3101888,"est":true,"w":0.9614},{"y":2032,"v":3077780,"est":true,"w":0.9539},{"y":2033,"v":3053672,"est":true,"w":0.9465},{"y":2034,"v":3029564,"est":true,"w":0.939},{"y":2035,"v":3004452,"est":true,"w":0.9312},{"y":2036,"v":2978335,"est":true,"w":0.9231},{"y":2037,"v":2952218,"est":true,"w":0.915},{"y":2038,"v":2925097,"est":true,"w":0.9066},{"y":2039,"v":2895966,"est":true,"w":0.8976},{"y":2040,"v":2866836,"est":true,"w":0.8885},{"y":2041,"v":2835696,"est":true,"w":0.8789},{"y":2042,"v":2804557,"est":true,"w":0.8692},{"y":2043,"v":2772413,"est":true,"w":0.8593},{"y":2044,"v":2739265,"est":true,"w":0.849},{"y":2045,"v":2706116,"est":true,"w":0.8387},{"y":2046,"v":2671963,"est":true,"w":0.8281},{"y":2047,"v":2637810,"est":true,"w":0.8176},{"y":2048,"v":2603658,"est":true,"w":0.807},{"y":2049,"v":2568500,"est":true,"w":0.7961},{"y":2050,"v":2533343,"est":true,"w":0.7852}],"대구":[{"y":2016,"v":2485484,"est":false},{"y":2017,"v":2477186,"est":false},{"y":2018,"v":2465145,"est":false},{"y":2019,"v":2443528,"est":false},{"y":2020,"v":2424171,"est":false},{"y":2021,"v":2390721,"est":false},{"y":2022,"v":2366852,"est":false},{"y":2023,"v":2376978,"est":false},{"y":2024,"v":2364892,"est":false},{"y":2025,"v":2355677,"est":false},{"y":2026,"v":2345185,"est":false},{"y":2027,"v":2326950,"est":true,"w":0.9922},{"y":2028,"v":2307703,"est":true,"w":0.984},{"y":2029,"v":2289468,"est":true,"w":0.9762},{"y":2030,"v":2272246,"est":true,"w":0.9689},{"y":2031,"v":2255025,"est":true,"w":0.9616},{"y":2032,"v":2236790,"est":true,"w":0.9538},{"y":2033,"v":2219568,"est":true,"w":0.9464},{"y":2034,"v":2202347,"est":true,"w":0.9391},{"y":2035,"v":2185125,"est":true,"w":0.9317},{"y":2036,"v":2166890,"est":true,"w":0.924},{"y":2037,"v":2149668,"est":true,"w":0.9166},{"y":2038,"v":2130421,"est":true,"w":0.9084},{"y":2039,"v":2111173,"est":true,"w":0.9002},{"y":2040,"v":2091925,"est":true,"w":0.892},{"y":2041,"v":2071665,"est":true,"w":0.8834},{"y":2042,"v":2051404,"est":true,"w":0.8747},{"y":2043,"v":2030130,"est":true,"w":0.8657},{"y":2044,"v":2007843,"est":true,"w":0.8562},{"y":2045,"v":1986569,"est":true,"w":0.8471},{"y":2046,"v":1964282,"est":true,"w":0.8376},{"y":2047,"v":1940982,"est":true,"w":0.8276},{"y":2048,"v":1917683,"est":true,"w":0.8177},{"y":2049,"v":1894383,"est":true,"w":0.8078},{"y":2050,"v":1870070,"est":true,"w":0.7974}],"인천":[{"y":2016,"v":2941793,"est":false},{"y":2017,"v":2948098,"est":false},{"y":2018,"v":2953333,"est":false},{"y":2019,"v":2956984,"est":false},{"y":2020,"v":2942233,"est":false},{"y":2021,"v":2945009,"est":false},{"y":2022,"v":2962388,"est":false},{"y":2023,"v":2990276,"est":false},{"y":2024,"v":3017928,"est":false},{"y":2025,"v":3049315,"est":false},{"y":2026,"v":3070203,"est":false},{"y":2027,"v":3078211,"est":true,"w":1.0026},{"y":2028,"v":3086220,"est":true,"w":1.0052},{"y":2029,"v":3093227,"est":true,"w":1.0075},{"y":2030,"v":3101235,"est":true,"w":1.0101},{"y":2031,"v":3107242,"est":true,"w":1.0121},{"y":2032,"v":3113248,"est":true,"w":1.014},{"y":2033,"v":3118253,"est":true,"w":1.0157},{"y":2034,"v":3123258,"est":true,"w":1.0173},{"y":2035,"v":3126261,"est":true,"w":1.0183},{"y":2036,"v":3128264,"est":true,"w":1.0189},{"y":2037,"v":3129265,"est":true,"w":1.0192},{"y":2038,"v":3129265,"est":true,"w":1.0192},{"y":2039,"v":3128264,"est":true,"w":1.0189},{"y":2040,"v":3125260,"est":true,"w":1.0179},{"y":2041,"v":3120255,"est":true,"w":1.0163},{"y":2042,"v":3114249,"est":true,"w":1.0143},{"y":2043,"v":3106241,"est":true,"w":1.0117},{"y":2044,"v":3097231,"est":true,"w":1.0088},{"y":2045,"v":3086220,"est":true,"w":1.0052},{"y":2046,"v":3074207,"est":true,"w":1.0013},{"y":2047,"v":3060193,"est":true,"w":0.9967},{"y":2048,"v":3045177,"est":true,"w":0.9918},{"y":2049,"v":3028159,"est":true,"w":0.9863},{"y":2050,"v":3009139,"est":true,"w":0.9801}],"전남광주":[{"y":2016,"v":3373933,"est":false},{"y":2017,"v":3361392,"est":false},{"y":2018,"v":3343324,"est":false},{"y":2019,"v":3324399,"est":false},{"y":2020,"v":3303674,"est":false},{"y":2021,"v":3277107,"est":false},{"y":2022,"v":3251808,"est":false},{"y":2023,"v":3227583,"est":false},{"y":2024,"v":3200969,"est":false},{"y":2025,"v":3175132,"est":false},{"y":2026,"v":3152970,"est":false},{"y":2027,"v":3136088,"est":true,"w":0.9946},{"y":2028,"v":3119206,"est":true,"w":0.9893},{"y":2029,"v":3104310,"est":true,"w":0.9846},{"y":2030,"v":3088421,"est":true,"w":0.9795},{"y":2031,"v":3073525,"est":true,"w":0.9748},{"y":2032,"v":3057636,"est":true,"w":0.9698},{"y":2033,"v":3041747,"est":true,"w":0.9647},{"y":2034,"v":3026851,"est":true,"w":0.96},{"y":2035,"v":3009969,"est":true,"w":0.9546},{"y":2036,"v":2994080,"est":true,"w":0.9496},{"y":2037,"v":2978191,"est":true,"w":0.9446},{"y":2038,"v":2961309,"est":true,"w":0.9392},{"y":2039,"v":2944427,"est":true,"w":0.9339},{"y":2040,"v":2927545,"est":true,"w":0.9285},{"y":2041,"v":2909670,"est":true,"w":0.9228},{"y":2042,"v":2890802,"est":true,"w":0.9169},{"y":2043,"v":2871934,"est":true,"w":0.9109},{"y":2044,"v":2851079,"est":true,"w":0.9043},{"y":2045,"v":2831218,"est":true,"w":0.898},{"y":2046,"v":2809371,"est":true,"w":0.891},{"y":2047,"v":2787523,"est":true,"w":0.8841},{"y":2048,"v":2763690,"est":true,"w":0.8765},{"y":2049,"v":2737870,"est":true,"w":0.8683},{"y":2050,"v":2712051,"est":true,"w":0.8602}],"대전":[{"y":2016,"v":1515787,"est":false},{"y":2017,"v":1505829,"est":false},{"y":2018,"v":1492589,"est":false},{"y":2019,"v":1478436,"est":false},{"y":2020,"v":1467556,"est":false},{"y":2021,"v":1454228,"est":false},{"y":2022,"v":1446863,"est":false},{"y":2023,"v":1443965,"est":false},{"y":2024,"v":1440094,"est":false},{"y":2025,"v":1442046,"est":false},{"y":2026,"v":1443171,"est":false},{"y":2027,"v":1435247,"est":true,"w":0.9945},{"y":2028,"v":1427323,"est":true,"w":0.989},{"y":2029,"v":1420389,"est":true,"w":0.9842},{"y":2030,"v":1413456,"est":true,"w":0.9794},{"y":2031,"v":1407513,"est":true,"w":0.9753},{"y":2032,"v":1401570,"est":true,"w":0.9712},{"y":2033,"v":1396617,"est":true,"w":0.9677},{"y":2034,"v":1390674,"est":true,"w":0.9636},{"y":2035,"v":1385722,"est":true,"w":0.9602},{"y":2036,"v":1380769,"est":true,"w":0.9568},{"y":2037,"v":1374826,"est":true,"w":0.9526},{"y":2038,"v":1368883,"est":true,"w":0.9485},{"y":2039,"v":1362940,"est":true,"w":0.9444},{"y":2040,"v":1356006,"est":true,"w":0.9396},{"y":2041,"v":1349073,"est":true,"w":0.9348},{"y":2042,"v":1341149,"est":true,"w":0.9293},{"y":2043,"v":1333225,"est":true,"w":0.9238},{"y":2044,"v":1324310,"est":true,"w":0.9176},{"y":2045,"v":1314405,"est":true,"w":0.9108},{"y":2046,"v":1305490,"est":true,"w":0.9046},{"y":2047,"v":1294595,"est":true,"w":0.897},{"y":2048,"v":1284690,"est":true,"w":0.8902},{"y":2049,"v":1272804,"est":true,"w":0.8819},{"y":2050,"v":1261908,"est":true,"w":0.8744}],"울산":[{"y":2016,"v":1173178,"est":false},{"y":2017,"v":1165528,"est":false},{"y":2018,"v":1156917,"est":false},{"y":2019,"v":1149409,"est":false},{"y":2020,"v":1138581,"est":false},{"y":2021,"v":1122566,"est":false},{"y":2022,"v":1111707,"est":false},{"y":2023,"v":1104031,"est":false},{"y":2024,"v":1098540,"est":false},{"y":2025,"v":1092797,"est":false},{"y":2026,"v":1085888,"est":false},{"y":2027,"v":1076889,"est":true,"w":0.9917},{"y":2028,"v":1068890,"est":true,"w":0.9843},{"y":2029,"v":1060891,"est":true,"w":0.977},{"y":2030,"v":1052891,"est":true,"w":0.9696},{"y":2031,"v":1043892,"est":true,"w":0.9613},{"y":2032,"v":1035893,"est":true,"w":0.954},{"y":2033,"v":1026894,"est":true,"w":0.9457},{"y":2034,"v":1017895,"est":true,"w":0.9374},{"y":2035,"v":1008896,"est":true,"w":0.9291},{"y":2036,"v":999897,"est":true,"w":0.9208},{"y":2037,"v":989898,"est":true,"w":0.9116},{"y":2038,"v":980899,"est":true,"w":0.9033},{"y":2039,"v":971900,"est":true,"w":0.895},{"y":2040,"v":961901,"est":true,"w":0.8858},{"y":2041,"v":951902,"est":true,"w":0.8766},{"y":2042,"v":941903,"est":true,"w":0.8674},{"y":2043,"v":931904,"est":true,"w":0.8582},{"y":2044,"v":920905,"est":true,"w":0.8481},{"y":2045,"v":910906,"est":true,"w":0.8389},{"y":2046,"v":899907,"est":true,"w":0.8287},{"y":2047,"v":888908,"est":true,"w":0.8186},{"y":2048,"v":876910,"est":true,"w":0.8076},{"y":2049,"v":864911,"est":true,"w":0.7965},{"y":2050,"v":852912,"est":true,"w":0.7855}],"세종":[{"y":2016,"v":238533,"est":false},{"y":2017,"v":274092,"est":false},{"y":2018,"v":310403,"est":false},{"y":2019,"v":336356,"est":false},{"y":2020,"v":351007,"est":false},{"y":2021,"v":368276,"est":false},{"y":2022,"v":382258,"est":false},{"y":2023,"v":386079,"est":false},{"y":2024,"v":389978,"est":false},{"y":2025,"v":392406,"est":false},{"y":2026,"v":390618,"est":false},{"y":2027,"v":397336,"est":true,"w":1.0172},{"y":2028,"v":405014,"est":true,"w":1.0369},{"y":2029,"v":411732,"est":true,"w":1.0541},{"y":2030,"v":418451,"est":true,"w":1.0713},{"y":2031,"v":425169,"est":true,"w":1.0885},{"y":2032,"v":430927,"est":true,"w":1.1032},{"y":2033,"v":437646,"est":true,"w":1.1204},{"y":2034,"v":443404,"est":true,"w":1.1351},{"y":2035,"v":448203,"est":true,"w":1.1474},{"y":2036,"v":453961,"est":true,"w":1.1622},{"y":2037,"v":458760,"est":true,"w":1.1744},{"y":2038,"v":463559,"est":true,"w":1.1867},{"y":2039,"v":468358,"est":true,"w":1.199},{"y":2040,"v":473156,"est":true,"w":1.2113},{"y":2041,"v":476995,"est":true,"w":1.2211},{"y":2042,"v":481794,"est":true,"w":1.2334},{"y":2043,"v":485633,"est":true,"w":1.2432},{"y":2044,"v":490432,"est":true,"w":1.2555},{"y":2045,"v":494271,"est":true,"w":1.2654},{"y":2046,"v":498110,"est":true,"w":1.2751999999999999},{"y":2047,"v":501949,"est":true,"w":1.285},{"y":2048,"v":504828,"est":true,"w":1.2924},{"y":2049,"v":507707,"est":true,"w":1.2998},{"y":2050,"v":510587,"est":true,"w":1.3071}],"경기":[{"y":2016,"v":12683730,"est":false},{"y":2017,"v":12841321,"est":false},{"y":2018,"v":13045223,"est":false},{"y":2019,"v":13218912,"est":false},{"y":2020,"v":13400615,"est":false},{"y":2021,"v":13549577,"est":false},{"y":2022,"v":13579508,"est":false},{"y":2023,"v":13627840,"est":false},{"y":2024,"v":13686731,"est":false},{"y":2025,"v":13724652,"est":false},{"y":2026,"v":13780735,"est":false},{"y":2027,"v":13852453,"est":true,"w":1.0052},{"y":2028,"v":13917295,"est":true,"w":1.0099},{"y":2029,"v":13978206,"est":true,"w":1.0143},{"y":2030,"v":14033223,"est":true,"w":1.0183},{"y":2031,"v":14082345,"est":true,"w":1.0219},{"y":2032,"v":14125573,"est":true,"w":1.025},{"y":2033,"v":14163888,"est":true,"w":1.0278},{"y":2034,"v":14195326,"est":true,"w":1.0301},{"y":2035,"v":14221852,"est":true,"w":1.032},{"y":2036,"v":14240519,"est":true,"w":1.0334},{"y":2037,"v":14254273,"est":true,"w":1.0344},{"y":2038,"v":14261150,"est":true,"w":1.0349},{"y":2039,"v":14260167,"est":true,"w":1.0348},{"y":2040,"v":14251325,"est":true,"w":1.0341},{"y":2041,"v":14234624,"est":true,"w":1.0329},{"y":2042,"v":14211045,"est":true,"w":1.0312},{"y":2043,"v":14180590,"est":true,"w":1.029},{"y":2044,"v":14143257,"est":true,"w":1.0263},{"y":2045,"v":14099047,"est":true,"w":1.0231},{"y":2046,"v":14046977,"est":true,"w":1.0193},{"y":2047,"v":13988031,"est":true,"w":1.015},{"y":2048,"v":13920242,"est":true,"w":1.0101},{"y":2049,"v":13845576,"est":true,"w":1.0047},{"y":2050,"v":13761086,"est":true,"w":0.9986}],"강원":[{"y":2016,"v":1550021,"est":false},{"y":2017,"v":1547999,"est":false},{"y":2018,"v":1543441,"est":false},{"y":2019,"v":1540897,"est":false},{"y":2020,"v":1541836,"est":false},{"y":2021,"v":1537717,"est":false},{"y":2022,"v":1537339,"est":false},{"y":2023,"v":1529500,"est":false},{"y":2024,"v":1519545,"est":false},{"y":2025,"v":1509064,"est":false},{"y":2026,"v":1506690,"est":false},{"y":2027,"v":1506690,"est":true,"w":1},{"y":2028,"v":1506690,"est":true,"w":1},{"y":2029,"v":1507684,"est":true,"w":1.0007},{"y":2030,"v":1507684,"est":true,"w":1.0007},{"y":2031,"v":1508678,"est":true,"w":1.0013},{"y":2032,"v":1509672,"est":true,"w":1.002},{"y":2033,"v":1510665,"est":true,"w":1.0026},{"y":2034,"v":1510665,"est":true,"w":1.0026},{"y":2035,"v":1511659,"est":true,"w":1.0033},{"y":2036,"v":1511659,"est":true,"w":1.0033},{"y":2037,"v":1510665,"est":true,"w":1.0026},{"y":2038,"v":1510665,"est":true,"w":1.0026},{"y":2039,"v":1508678,"est":true,"w":1.0013},{"y":2040,"v":1506690,"est":true,"w":1},{"y":2041,"v":1504702,"est":true,"w":0.9987},{"y":2042,"v":1500727,"est":true,"w":0.996},{"y":2043,"v":1496751,"est":true,"w":0.9934},{"y":2044,"v":1492776,"est":true,"w":0.9908},{"y":2045,"v":1487807,"est":true,"w":0.9875},{"y":2046,"v":1481844,"est":true,"w":0.9835},{"y":2047,"v":1474887,"est":true,"w":0.9789},{"y":2048,"v":1466936,"est":true,"w":0.9736},{"y":2049,"v":1458985,"est":true,"w":0.9683},{"y":2050,"v":1450040,"est":true,"w":0.9624}],"충북":[{"y":2016,"v":1589268,"est":false},{"y":2017,"v":1593577,"est":false},{"y":2018,"v":1597709,"est":false},{"y":2019,"v":1599499,"est":false},{"y":2020,"v":1599102,"est":false},{"y":2021,"v":1596948,"est":false},{"y":2022,"v":1595578,"est":false},{"y":2023,"v":1594211,"est":false},{"y":2024,"v":1590704,"est":false},{"y":2025,"v":1592916,"est":false},{"y":2026,"v":1602382,"est":false},{"y":2027,"v":1604346,"est":true,"w":1.0012},{"y":2028,"v":1605328,"est":true,"w":1.0018},{"y":2029,"v":1606309,"est":true,"w":1.0025},{"y":2030,"v":1608273,"est":true,"w":1.0037},{"y":2031,"v":1609255,"est":true,"w":1.0043},{"y":2032,"v":1610237,"est":true,"w":1.0049},{"y":2033,"v":1611219,"est":true,"w":1.0055},{"y":2034,"v":1611219,"est":true,"w":1.0055},{"y":2035,"v":1611219,"est":true,"w":1.0055},{"y":2036,"v":1610237,"est":true,"w":1.0049},{"y":2037,"v":1610237,"est":true,"w":1.0049},{"y":2038,"v":1608273,"est":true,"w":1.0037},{"y":2039,"v":1606309,"est":true,"w":1.0025},{"y":2040,"v":1604346,"est":true,"w":1.0012},{"y":2041,"v":1600418,"est":true,"w":0.9988},{"y":2042,"v":1596491,"est":true,"w":0.9963},{"y":2043,"v":1591582,"est":true,"w":0.9933},{"y":2044,"v":1586672,"est":true,"w":0.9902},{"y":2045,"v":1580781,"est":true,"w":0.9865},{"y":2046,"v":1573908,"est":true,"w":0.9822},{"y":2047,"v":1565072,"est":true,"w":0.9767},{"y":2048,"v":1557217,"est":true,"w":0.9718},{"y":2049,"v":1547398,"est":true,"w":0.9657},{"y":2050,"v":1536598,"est":true,"w":0.9589}],"충남":[{"y":2016,"v":2091626,"est":false},{"y":2017,"v":2114284,"est":false},{"y":2018,"v":2124524,"est":false},{"y":2019,"v":2124619,"est":false},{"y":2020,"v":2120347,"est":false},{"y":2021,"v":2118977,"est":false},{"y":2022,"v":2121333,"est":false},{"y":2023,"v":2128563,"est":false},{"y":2024,"v":2136010,"est":false},{"y":2025,"v":2136678,"est":false},{"y":2026,"v":2140278,"est":false},{"y":2027,"v":2145068,"est":true,"w":1.0022},{"y":2028,"v":2149858,"est":true,"w":1.0045},{"y":2029,"v":2154649,"est":true,"w":1.0067},{"y":2030,"v":2159439,"est":true,"w":1.009},{"y":2031,"v":2163271,"est":true,"w":1.0107},{"y":2032,"v":2167103,"est":true,"w":1.0125},{"y":2033,"v":2170936,"est":true,"w":1.0143},{"y":2034,"v":2173810,"est":true,"w":1.0157},{"y":2035,"v":2176684,"est":true,"w":1.017},{"y":2036,"v":2178600,"est":true,"w":1.0179},{"y":2037,"v":2179558,"est":true,"w":1.0184},{"y":2038,"v":2180516,"est":true,"w":1.0188},{"y":2039,"v":2180516,"est":true,"w":1.0188},{"y":2040,"v":2179558,"est":true,"w":1.0184},{"y":2041,"v":2177642,"est":true,"w":1.0175},{"y":2042,"v":2174768,"est":true,"w":1.0161},{"y":2043,"v":2171894,"est":true,"w":1.0148},{"y":2044,"v":2167103,"est":true,"w":1.0125},{"y":2045,"v":2162313,"est":true,"w":1.0103},{"y":2046,"v":2155607,"est":true,"w":1.0072},{"y":2047,"v":2147942,"est":true,"w":1.0036},{"y":2048,"v":2139320,"est":true,"w":0.9996},{"y":2049,"v":2129739,"est":true,"w":0.9951},{"y":2050,"v":2118243,"est":true,"w":0.9897}],"전북":[{"y":2016,"v":1864043,"est":false},{"y":2017,"v":1854688,"est":false},{"y":2018,"v":1839358,"est":false},{"y":2019,"v":1821813,"est":false},{"y":2020,"v":1805937,"est":false},{"y":2021,"v":1789770,"est":false},{"y":2022,"v":1771776,"est":false},{"y":2023,"v":1757295,"est":false},{"y":2024,"v":1740753,"est":false},{"y":2025,"v":1726914,"est":false},{"y":2026,"v":1715109,"est":false},{"y":2027,"v":1704235,"est":true,"w":0.9937},{"y":2028,"v":1694350,"est":true,"w":0.9879},{"y":2029,"v":1684464,"est":true,"w":0.9821},{"y":2030,"v":1674579,"est":true,"w":0.9764},{"y":2031,"v":1665682,"est":true,"w":0.9712},{"y":2032,"v":1656785,"est":true,"w":0.966},{"y":2033,"v":1646900,"est":true,"w":0.9602},{"y":2034,"v":1638003,"est":true,"w":0.955},{"y":2035,"v":1629106,"est":true,"w":0.9499},{"y":2036,"v":1620210,"est":true,"w":0.9447},{"y":2037,"v":1610324,"est":true,"w":0.9389},{"y":2038,"v":1601427,"est":true,"w":0.9337},{"y":2039,"v":1591542,"est":true,"w":0.928},{"y":2040,"v":1581657,"est":true,"w":0.9222},{"y":2041,"v":1570783,"est":true,"w":0.9159},{"y":2042,"v":1560897,"est":true,"w":0.9101},{"y":2043,"v":1550024,"est":true,"w":0.9037},{"y":2044,"v":1539150,"est":true,"w":0.8974},{"y":2045,"v":1527287,"est":true,"w":0.8905},{"y":2046,"v":1515425,"est":true,"w":0.8836},{"y":2047,"v":1503562,"est":true,"w":0.8767},{"y":2048,"v":1490711,"est":true,"w":0.8692},{"y":2049,"v":1476872,"est":true,"w":0.8611},{"y":2050,"v":1463032,"est":true,"w":0.853}],"경북":[{"y":2016,"v":2700957,"est":false},{"y":2017,"v":2691794,"est":false},{"y":2018,"v":2676904,"est":false},{"y":2019,"v":2666072,"est":false},{"y":2020,"v":2639763,"est":false},{"y":2021,"v":2627925,"est":false},{"y":2022,"v":2603389,"est":false},{"y":2023,"v":2558085,"est":false},{"y":2024,"v":2535971,"est":false},{"y":2025,"v":2510859,"est":false},{"y":2026,"v":2489894,"est":false},{"y":2027,"v":2478268,"est":true,"w":0.9953},{"y":2028,"v":2466642,"est":true,"w":0.9907},{"y":2029,"v":2455985,"est":true,"w":0.9864},{"y":2030,"v":2445328,"est":true,"w":0.9821},{"y":2031,"v":2434671,"est":true,"w":0.9778},{"y":2032,"v":2424014,"est":true,"w":0.9735},{"y":2033,"v":2413356,"est":true,"w":0.9693},{"y":2034,"v":2401730,"est":true,"w":0.9646},{"y":2035,"v":2390104,"est":true,"w":0.9599},{"y":2036,"v":2378479,"est":true,"w":0.9553},{"y":2037,"v":2365884,"est":true,"w":0.9502},{"y":2038,"v":2353289,"est":true,"w":0.9451},{"y":2039,"v":2339725,"est":true,"w":0.9397},{"y":2040,"v":2325193,"est":true,"w":0.9339},{"y":2041,"v":2310660,"est":true,"w":0.928},{"y":2042,"v":2295159,"est":true,"w":0.9218},{"y":2043,"v":2279658,"est":true,"w":0.9156},{"y":2044,"v":2263188,"est":true,"w":0.9089},{"y":2045,"v":2246718,"est":true,"w":0.9023},{"y":2046,"v":2228310,"est":true,"w":0.8949},{"y":2047,"v":2208933,"est":true,"w":0.8872},{"y":2048,"v":2189557,"est":true,"w":0.8794},{"y":2049,"v":2168242,"est":true,"w":0.8708},{"y":2050,"v":2145959,"est":true,"w":0.8619}],"경남":[{"y":2016,"v":3370815,"est":false},{"y":2017,"v":3377635,"est":false},{"y":2018,"v":3375357,"est":false},{"y":2019,"v":3363883,"est":false},{"y":2020,"v":3342831,"est":false},{"y":2021,"v":3318161,"est":false},{"y":2022,"v":3284495,"est":false},{"y":2023,"v":3255239,"est":false},{"y":2024,"v":3231132,"est":false},{"y":2025,"v":3209853,"est":false},{"y":2026,"v":3189204,"est":false},{"y":2027,"v":3171332,"est":true,"w":0.9944},{"y":2028,"v":3154452,"est":true,"w":0.9891},{"y":2029,"v":3136580,"est":true,"w":0.9835},{"y":2030,"v":3118708,"est":true,"w":0.9779},{"y":2031,"v":3099843,"est":true,"w":0.972},{"y":2032,"v":3080978,"est":true,"w":0.9661},{"y":2033,"v":3062112,"est":true,"w":0.9601},{"y":2034,"v":3041261,"est":true,"w":0.9536},{"y":2035,"v":3021403,"est":true,"w":0.9474},{"y":2036,"v":2999560,"est":true,"w":0.9405},{"y":2037,"v":2978709,"est":true,"w":0.934},{"y":2038,"v":2956865,"est":true,"w":0.9271},{"y":2039,"v":2934028,"est":true,"w":0.92},{"y":2040,"v":2911191,"est":true,"w":0.9128},{"y":2041,"v":2888354,"est":true,"w":0.9057},{"y":2042,"v":2864525,"est":true,"w":0.8982},{"y":2043,"v":2840695,"est":true,"w":0.8907},{"y":2044,"v":2815873,"est":true,"w":0.8829},{"y":2045,"v":2790057,"est":true,"w":0.8748},{"y":2046,"v":2763249,"est":true,"w":0.8664},{"y":2047,"v":2735447,"est":true,"w":0.8577},{"y":2048,"v":2706653,"est":true,"w":0.8487},{"y":2049,"v":2676866,"est":true,"w":0.8394},{"y":2050,"v":2645093,"est":true,"w":0.8294}],"제주":[{"y":2016,"v":639306,"est":false},{"y":2017,"v":654750,"est":false},{"y":2018,"v":666686,"est":false},{"y":2019,"v":670738,"est":false},{"y":2020,"v":673606,"est":false},{"y":2021,"v":676569,"est":false},{"y":2022,"v":678324,"est":false},{"y":2023,"v":676119,"est":false},{"y":2024,"v":670837,"est":false},{"y":2025,"v":665276,"est":false},{"y":2026,"v":662117,"est":false},{"y":2027,"v":663095,"est":true,"w":1.0015},{"y":2028,"v":664073,"est":true,"w":1.003},{"y":2029,"v":664073,"est":true,"w":1.003},{"y":2030,"v":665051,"est":true,"w":1.0044},{"y":2031,"v":665051,"est":true,"w":1.0044},{"y":2032,"v":665051,"est":true,"w":1.0044},{"y":2033,"v":665051,"est":true,"w":1.0044},{"y":2034,"v":664073,"est":true,"w":1.003},{"y":2035,"v":664073,"est":true,"w":1.003},{"y":2036,"v":663095,"est":true,"w":1.0015},{"y":2037,"v":663095,"est":true,"w":1.0015},{"y":2038,"v":662117,"est":true,"w":1},{"y":2039,"v":661139,"est":true,"w":0.9985},{"y":2040,"v":660161,"est":true,"w":0.997},{"y":2041,"v":659183,"est":true,"w":0.9956},{"y":2042,"v":657227,"est":true,"w":0.9926},{"y":2043,"v":655271,"est":true,"w":0.9897},{"y":2044,"v":654293,"est":true,"w":0.9882},{"y":2045,"v":652337,"est":true,"w":0.9852},{"y":2046,"v":649403,"est":true,"w":0.9808},{"y":2047,"v":647447,"est":true,"w":0.9778},{"y":2048,"v":644513,"est":true,"w":0.9734},{"y":2049,"v":640601,"est":true,"w":0.9675},{"y":2050,"v":637667,"est":true,"w":0.9631}],"전국":[{"y":2016,"v":51677054,"est":false},{"y":2017,"v":51769092,"est":false},{"y":2018,"v":51821881,"est":false},{"y":2019,"v":51850705,"est":false},{"y":2020,"v":51838016,"est":false},{"y":2021,"v":51662290,"est":false},{"y":2022,"v":51459626,"est":false},{"y":2023,"v":51354226,"est":false},{"y":2024,"v":51238450,"est":false},{"y":2025,"v":51143421,"est":false},{"y":2026,"v":51075282,"est":false},{"y":2027,"v":50999998,"est":true},{"y":2028,"v":50922789,"est":true},{"y":2029,"v":50846661,"est":true},{"y":2030,"v":50768632,"est":true},{"y":2031,"v":50684758,"est":true},{"y":2032,"v":50595020,"est":true},{"y":2033,"v":50501340,"est":true},{"y":2034,"v":50395946,"est":true},{"y":2035,"v":50284643,"est":true},{"y":2036,"v":50159517,"est":true},{"y":2037,"v":50024582,"est":true},{"y":2038,"v":49875796,"est":true},{"y":2039,"v":49707248,"est":true},{"y":2040,"v":49520925,"est":true},{"y":2041,"v":49312861,"est":true},{"y":2042,"v":49087005,"est":true},{"y":2043,"v":48844327,"est":true},{"y":2044,"v":48581837,"est":true},{"y":2045,"v":48303595,"est":true},{"y":2046,"v":48001683,"est":true},{"y":2047,"v":47679003,"est":true},{"y":2048,"v":47337602,"est":true},{"y":2049,"v":46972528,"est":true},{"y":2050,"v":46586745,"est":true}]},"projNational":{"2026":51609,"2030":51306,"2040":50059,"2050":47107}}</script>
+<script type="application/json" id="split-data">{"2016":{"gj":{"pop":1471911,"old":171587},"jn":{"pop":1902022,"old":397534},"est":false},"2017":{"gj":{"pop":1466716,"old":179747},"jn":{"pop":1894676,"old":407383},"est":false},"2018":{"gj":{"pop":1461904,"old":186185},"jn":{"pop":1881420,"old":412322},"est":false},"2019":{"gj":{"pop":1459360,"old":193969},"jn":{"pop":1865039,"old":420778},"est":false},"2020":{"gj":{"pop":1452994,"old":204318},"jn":{"pop":1850680,"old":434060},"est":false},"2021":{"gj":{"pop":1442454,"old":211850},"jn":{"pop":1834653,"old":443705},"est":false},"2022":{"gj":{"pop":1432651,"old":221277},"jn":{"pop":1819157,"old":455685},"est":false},"2023":{"gj":{"pop":1421760,"old":231959},"jn":{"pop":1805823,"old":468698},"est":false},"2024":{"gj":{"pop":1410548,"old":244636},"jn":{"pop":1790421,"old":483845},"est":false},"2025":{"gj":{"pop":1395869,"old":259269},"jn":{"pop":1779263,"old":503220},"est":false},"2026":{"gj":{"pop":1382316,"old":271755},"jn":{"pop":1770654,"old":522579},"est":false},"2027":{"gj":{"pop":1373658},"jn":{"pop":1762504},"est":true},"2028":{"gj":{"pop":1365001},"jn":{"pop":1754353},"est":true},"2029":{"gj":{"pop":1357305},"jn":{"pop":1747222},"est":true},"2030":{"gj":{"pop":1349610},"jn":{"pop":1739072},"est":true},"2031":{"gj":{"pop":1341914},"jn":{"pop":1731940},"est":true},"2032":{"gj":{"pop":1334219},"jn":{"pop":1723790},"est":true},"2033":{"gj":{"pop":1326523},"jn":{"pop":1715639},"est":true},"2034":{"gj":{"pop":1318828},"jn":{"pop":1708508},"est":true},"2035":{"gj":{"pop":1310170},"jn":{"pop":1700358},"est":true},"2036":{"gj":{"pop":1302475},"jn":{"pop":1692207},"est":true},"2037":{"gj":{"pop":1294779},"jn":{"pop":1684057},"est":true},"2038":{"gj":{"pop":1286121},"jn":{"pop":1675907},"est":true},"2039":{"gj":{"pop":1277464},"jn":{"pop":1667756},"est":true},"2040":{"gj":{"pop":1268806},"jn":{"pop":1659606},"est":true},"2041":{"gj":{"pop":1259187},"jn":{"pop":1651456},"est":true},"2042":{"gj":{"pop":1249567},"jn":{"pop":1642287},"est":true},"2043":{"gj":{"pop":1239948},"jn":{"pop":1633118},"est":true},"2044":{"gj":{"pop":1229367},"jn":{"pop":1622930},"est":true},"2045":{"gj":{"pop":1218785},"jn":{"pop":1613761},"est":true},"2046":{"gj":{"pop":1208204},"jn":{"pop":1602554},"est":true},"2047":{"gj":{"pop":1197622},"jn":{"pop":1591347},"est":true},"2048":{"gj":{"pop":1186079},"jn":{"pop":1579122},"est":true},"2049":{"gj":{"pop":1173574},"jn":{"pop":1565878},"est":true},"2050":{"gj":{"pop":1161068},"jn":{"pop":1552633},"est":true}}</script>
+<script>
+(function () {
+  "use strict";
+  const D = JSON.parse(document.getElementById("data").textContent).series;
+  const $ = id => document.getElementById(id);
+  const POS = { "서울": [2, 1], "강원": [3, 1], "인천": [1, 2], "경기": [2, 2], "충북": [3, 2], "경북": [4, 2], "충남": [1, 3], "세종": [2, 3], "대전": [3, 3], "대구": [4, 3], "전북": [1, 4], "경남": [3, 4], "울산": [4, 4], "전남광주": [1, 5], "부산": [4, 5], "제주": [1, 6] };
+  const names = Object.keys(POS);
+  const at = (k, y) => D[k].find(d => d.y === y);
+  const chg = (k, y) => (at(k, y).v / at(k, 2016).v - 1) * 100;
+  const lvl = c => c <= -20 ? 0 : c <= -10 ? 1 : c <= -3 ? 2 : c < 3 ? 3 : c < 10 ? 4 : 5;
+  const man = v => { const m = v / 10000; return (m >= 100 ? Math.round(m).toLocaleString("ko-KR") : m.toFixed(1)); };
+  const sgn = c => (c > 0 ? "+" : "") + c.toFixed(1) + "%";
+  // 참고 표시: 전남광주 안의 광주·전남 인구 (추정 연도는 화면의 전남광주 값에 맞춰 비율로 나눔)
+  const SPL = JSON.parse(document.getElementById("split-data").textContent);
+  function splitNote(yr) {
+    const s = SPL[String(yr)], b = SPL["2016"]; if (!s) return;
+    let g = s.gj.pop, j = s.jn.pop;
+    if (s.est) { const tot = at("전남광주", yr).v, sh = g / (g + j); g = tot * sh; j = tot - g; }
+    const pc = (v, v0) => { const c = (v / v0 - 1) * 100; return (c > 0 ? "+" : "") + c.toFixed(1) + "%"; };
+    $("split").innerHTML = (s.est ? '<span class="tg">추정</span>' : "") + "<span>참고 · 전남광주 " + yr + "년</span><b>광주 " + man(g) + "만</b>" + (yr > 2016 ? "<span>(" + pc(g, b.gj.pop) + ")</span>" : "") + "<span>·</span><b>전남 " + man(j) + "만</b>" + (yr > 2016 ? "<span>(" + pc(j, b.jn.pop) + ")</span>" : "") + (yr > 2016 ? "<span>2016년 대비</span>" : "");
+  }
+  let year = 2016, timer = null; const SPEED = 900; // 느리게 고정 (1년에 0.9초)
+
+  // 눈금·추정 구간 표시
+  const pct = y => (y - 2016) / (2050 - 2016) * 100;
+  $("ticks").innerHTML = [2016, 2020, 2026, 2030, 2035, 2040, 2045, 2050].map(y => '<span class="' + ([2020, 2030, 2040, 2045].includes(y) ? "mn" : "") + '" style="left:' + pct(y) + '%">' + y + "</span>").join("");
+  $("zone").style.left = "calc(" + pct(2026.5) + "% + 0px)"; $("zone").style.right = "0";
+
+  $("map").innerHTML = names.map(k => '<div class="t" data-k="' + k + '"><span class="n">' + k + '</span><span><span class="v"></span><span class="d"></span></span></div>').join("");
+  $("map").querySelectorAll(".t").forEach(el => { const p = POS[el.dataset.k]; el.style.gridColumn = p[0]; el.style.gridRow = p[1]; });
+
+  function spark(y) {
+    const W = 460, H = 190, m = { l: 44, r: 16, t: 22, b: 22 }, s0 = D["전국"];
+    const lo = 4500, hi = 5250;
+    const x = v => m.l + (v - 2016) / 34 * (W - m.l - m.r), yy = v => m.t + (hi - v / 10000) / (hi - lo) * (H - m.t - m.b);
+    let s = '<svg class="spark" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="전국 인구가 2016년 ' + man(s0[0].v) + '만 명에서 2050년 약 ' + man(s0[34].v) + '만 명으로 줄어드는 그래프">';
+    [4500, 4750, 5000, 5250].forEach(v => { s += '<line class="gl" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + yy(v * 10000) + '" y2="' + yy(v * 10000) + '"/><text class="tk" x="' + (m.l - 6) + '" y="' + (yy(v * 10000) + 4) + '" text-anchor="end">' + v.toLocaleString("ko-KR") + "만</text>"; });
+    [2016, 2026, 2035, 2050].forEach(v => { s += '<text class="tk" x="' + x(v) + '" y="' + (H - 5) + '" text-anchor="' + (v === 2050 ? "end" : v === 2016 ? "start" : "middle") + '">' + v + "</text>"; });
+    s += '<line class="div" x1="' + x(2026) + '" x2="' + x(2026) + '" y1="' + m.t + '" y2="' + (H - m.b) + '"/><text class="divl" x="' + (x(2026) + 5) + '" y="' + (m.t + 2) + '">추정 시작</text>';
+    const P = d => x(d.y).toFixed(1) + "," + yy(d.v).toFixed(1);
+    s += '<polyline class="ghost" points="' + s0.map(P).join(" ") + '"/>';
+    s += '<polyline class="la" points="' + s0.filter(d => d.y <= Math.min(y, 2026)).map(P).join(" ") + '"/>';
+    if (y > 2026) s += '<polyline class="le" points="' + s0.filter(d => d.y >= 2026 && d.y <= y).map(P).join(" ") + '"/>';
+    const c = at("전국", y);
+    s += '<circle class="dot" cx="' + x(y) + '" cy="' + yy(c.v) + '" r="5.5" fill="' + (y > 2026 ? "#8b5cf6" : "#4f6bed") + '"/>';
+    s += '<text class="val" x="' + x(y) + '" y="' + (yy(c.v) - 11) + '" text-anchor="' + (y >= 2044 ? "end" : y <= 2019 ? "start" : "middle") + '">' + man(c.v) + "만</text>";
+    $("spark").innerHTML = s + "</svg>";
+  }
+
+  function render(y) {
+    year = y;
+    const est = y > 2026;
+    $("yr").textContent = y;
+    $("kind").className = "kind " + (est ? "est" : "act");
+    $("kind").textContent = est ? "추정치" : "실제 · 10월 말";
+    $("rng").value = y;
+    $("map").querySelectorAll(".t").forEach(el => {
+      const k = el.dataset.k, d = at(k, y), c = chg(k, y);
+      el.className = "t c" + lvl(c) + (est ? " est" : "");
+      el.querySelector(".v").innerHTML = man(d.v) + "<small>만</small>";
+      el.querySelector(".d").textContent = y === 2016 ? "기준 연도" : sgn(c);
+      el.title = k + " " + y + "년 " + (est ? "추정 " : "") + d.v.toLocaleString("ko-KR") + "명 (2016년 대비 " + sgn(c) + ")";
+    });
+    const nat = at("전국", y), nc = chg("전국", y), downN = names.filter(k => chg(k, y) < 0).length;
+    $("kp").innerHTML = '<div><span>전국 인구' + (est ? " (추정)" : "") + '</span><b>' + man(nat.v) + '만</b><small>' + (est ? "약 " : "") + nat.v.toLocaleString("ko-KR") + "명</small></div>" +
+      '<div><span>2016년 대비</span><b class="' + (nc < 0 ? "dn" : "up") + '">' + (y === 2016 ? "기준" : sgn(nc)) + '</b><small>2016년 ' + man(at("전국", 2016).v) + "만 명</small></div>" +
+      '<div><span>2016년보다 줄어든 시·도</span><b>' + downN + '곳</b><small>16개 시·도 중</small></div>';
+    const arr = names.map(k => ({ k, c: chg(k, y) })).sort((a, b) => a.c - b.c);
+    $("down").innerHTML = y === 2016 ? "<li>기준 연도</li>" : arr.filter(a => a.c < 0).slice(0, 5).map(a => '<li><span>' + a.k + '</span><b class="dn">' + sgn(a.c) + "</b></li>").join("") || "<li>없음</li>";
+    $("upl").innerHTML = y === 2016 ? "<li>기준 연도</li>" : arr.filter(a => a.c > 0).reverse().slice(0, 5).map(a => '<li><span>' + a.k + '</span><b class="up">' + sgn(a.c) + "</b></li>").join("") || "<li>없음</li>";
+    const m = $("msg"); m.className = "msg" + (est ? " est" : "");
+    m.textContent = est ? y + "년 추정치임. 전국 인구는 2016년보다 " + Math.abs(nc).toFixed(1) + "% 적은 약 " + man(nat.v) + "만 명으로 예상됨." : (y === 2016 ? "2016년 10월 말 실제 인구임. 이 해를 기준으로 증감을 계산함." : y + "년 10월 말 실제 인구임. 2016년보다 " + Math.abs(nc).toFixed(1) + "% " + (nc < 0 ? "줄었음." : "늘었음."));
+    spark(y);
+    splitNote(y);
+  }
+
+  // 주요 연도 표
+  const YS = [2016, 2021, 2026, 2030, 2035, 2040, 2045, 2050];
+  $("tbl").innerHTML = "<thead><tr><th>지역</th>" + YS.map(y => '<th class="' + (y > 2026 ? "e" : "") + '">' + y + (y > 2026 ? " (추정)" : "") + "</th>").join("") + "<th>2016→2050</th></tr></thead><tbody>" +
+    names.concat(["전국"]).map(k => "<tr><td>" + k + "</td>" + YS.map(y => '<td class="' + (y > 2026 ? "e" : "") + '">' + man(at(k, y).v) + "</td>").join("") + '<td class="' + (chg(k, 2050) < 0 ? "dn" : "up") + '">' + sgn(chg(k, 2050)) + "</td></tr>").join("") + "</tbody>";
+
+  function stop() { clearInterval(timer); timer = null; $("play").textContent = "▶"; $("play").setAttribute("aria-label", "재생"); }
+  // 2050년에 닿으면 약 2.7초(3박자) 머문 뒤 2016년부터 자동으로 다시 재생
+  let hold = 0;
+  function start() {
+    clearInterval(timer); hold = 0;
+    $("play").textContent = "❚❚"; $("play").setAttribute("aria-label", "일시정지");
+    timer = setInterval(() => {
+      if (year >= 2050) { if (++hold >= 3) { hold = 0; render(2016); } return; }
+      render(year + 1);
+    }, SPEED);
+  }
+  $("play").addEventListener("click", () => { if (timer) stop(); else start(); });
+  $("rng").addEventListener("input", e => { stop(); render(+e.target.value); });
+  // 화면을 열면 2016년부터 순서대로 자동 재생 (2050년에서 멈춤)
+  render(2016);
+  setTimeout(start, 1200);
+})();
+</script>
+</body>
+</html>
