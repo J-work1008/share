@@ -66,8 +66,9 @@ const cats = ["병원 정보", "참고 자료", "업무 자료"];
    title: 제목
    desc : 짧은 설명 (10자 안팎이면 한 줄로 보임)
    url  : 폴더 이름 + "/"  (예: "patent/")
-   date : 올린 날짜 (예: "2026-12-04") → 올린 뒤 14일 동안, 아직 안 열어본 사람에게 제목 앞 빨간 점이 깜박임
-          한 번 열어보면 그 사람 화면에서는 점이 사라짐. date를 빼면 점이 안 나옴 */
+   date : 올리거나 고친 날짜 (예: "2026-12-04") → 그 뒤 14일 동안, 아직 안 열어본 사람에게 제목 앞 빨간 점이 깜박임
+          한 번 열어보면 그 사람 화면에서는 점이 사라짐. 파일을 고치면 날짜만 바꾸면 모두에게 다시 점이 켜짐
+          date를 빼면 점이 안 나옴 */
 const NEW_DAYS = 14;
 const items = [
   { cat:"병원 정보", title:"상급종합병원", desc:"상급종합병원 현황", url:"hospitals/" },
@@ -85,15 +86,16 @@ const list=document.getElementById('list'),q=document.getElementById('q'),empty=
 const names=[...new Set([...cats,...items.map(i=>i.cat)])];
 document.getElementById('count').textContent=items.length;
 /* 열어본 자료 기억(이 브라우저에만 저장) */
-function seen(u){try{return localStorage.getItem('seen:'+u)==='1'}catch(e){return false}}
+/* 열어본 날짜 버전을 기억 → 날짜가 바뀌면(파일 업데이트) 다시 점이 켜짐 */
+function seen(i){try{return localStorage.getItem('seen:'+i.url)===i.date}catch(e){return false}}
 function isNew(i){
-  if(!i.date||seen(i.url))return false;
+  if(!i.date||seen(i))return false;
   const d=new Date(i.date+'T00:00:00');
   return !isNaN(d)&&(Date.now()-d.getTime())<NEW_DAYS*864e5;
 }
 list.addEventListener('click',e=>{
   const a=e.target.closest('a.row');if(!a)return;
-  try{localStorage.setItem('seen:'+a.dataset.u,'1')}catch(_){}
+  try{localStorage.setItem('seen:'+a.dataset.u,a.dataset.d||'')}catch(_){}
   const dot=a.querySelector('.new');if(dot)dot.remove();
 });
 function render(k){
@@ -104,7 +106,7 @@ function render(k){
     if(k&&!f.length)return '';
     n++;
     return '<section class="box"><h2><i>'+String(n).padStart(2,'0')+'</i>'+c+'</h2>'+(f.length?f.map(i=>
-      '<a class="row" href="'+i.url+'" data-u="'+i.url+'"><span class="tx"><span class="t">'+(isNew(i)?'<span class="new" title="새 자료" aria-label="새 자료"></span>':'')+i.title+'</span><span class="d">'+i.desc+'</span></span><span class="ar">›</span></a>').join(''):'<div class="soon">자료 준비 중</div>')+'</section>';
+      '<a class="row" href="'+i.url+'" data-u="'+i.url+'" data-d="'+(i.date||'')+'"><span class="tx"><span class="t">'+(isNew(i)?'<span class="new" title="새 자료" aria-label="새 자료"></span>':'')+i.title+'</span><span class="d">'+i.desc+'</span></span><span class="ar">›</span></a>').join(''):'<div class="soon">자료 준비 중</div>')+'</section>';
   }).join('');
   empty.style.display=n?'none':'block';
 }
