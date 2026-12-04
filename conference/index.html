@@ -1,0 +1,2673 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>document.documentElement.className += " js";</script>
+<title>학회 일정표</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    --main: #0b5ea8; --main-light: #e8f1fb; --bg: #f4f6f9; --card: #ffffff;
+    --text: #1f2933; --sub: #5f6c7b; --line: #e4e7eb;
+    --warn: #9a5b00; --warn-light: #fdf3e0; --no-light: #eef0f3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+    background: var(--bg); color: var(--text); padding: 28px 16px 56px;
+    word-break: keep-all; overflow-wrap: break-word; line-height: 1.5;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  button, input, select, textarea { font-family: inherit; font-size: 16px; color: var(--text); }
+
+  .header {
+    position: relative; overflow: hidden;
+    background: radial-gradient(120% 140% at 85% 30%, #16223d 0%, #0b1324 60%); color: #fff;
+    border-radius: 20px; padding: 26px 24px; margin-bottom: 14px;
+  }
+  /* 오른쪽 레이더 장식 (개원 예정 병원 현황과 같은 색) */
+  .header::after {
+    content: ""; position: absolute; right: -70px; top: 50%; width: 260px; height: 260px; transform: translateY(-50%);
+    border-radius: 50%; pointer-events: none; opacity: .55;
+    background:
+      radial-gradient(circle, rgba(94,234,212,.16) 0, rgba(94,234,212,0) 70%),
+      repeating-radial-gradient(circle, transparent 0 42px, rgba(159,176,214,.28) 42px 43px);
+  }
+  .header > * { position: relative; z-index: 1; }
+  .header .eyebrow { display: flex; align-items: center; gap: 8px; font-size: 15px; color: #9fb0d6; font-weight: 600; margin-bottom: 4px; }
+  .header .eyebrow::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: #5eead4; box-shadow: 0 0 0 4px rgba(94,234,212,.18); }
+  .header h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
+  .header p { font-size: 16px; color: #c7d1e6; margin-top: 6px; }
+
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+  .stat { background: var(--card); border-radius: 14px; padding: 14px 8px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.04); }
+  .stat .num { font-size: 26px; font-weight: 800; color: var(--main); }
+  .stat .label { font-size: 14px; color: var(--sub); }
+
+  .panel { background: var(--card); border-radius: 16px; padding: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.04); margin-bottom: 14px; }
+  .filters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .filters label { display: block; font-size: 14px; font-weight: 600; color: var(--sub); }
+  .filters select, .search input, .form input, .form select {
+    width: 100%; margin-top: 4px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fafbfc;
+  }
+  .search { display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  .search input { flex: 1 1 240px; min-width: 0; margin-top: 0; }
+  .check { display: inline-flex; gap: 8px; align-items: center; font-size: 15px; color: var(--sub); white-space: nowrap; min-height: 40px; cursor: pointer; } .check input { width: 20px; height: 20px; }
+  .result-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin: 2px 2px 10px; font-size: 15px; color: var(--sub); }
+  .btn { border: 1px solid var(--main); background: var(--card); color: var(--main); font-weight: 700; padding: 8px 14px; border-radius: 10px; cursor: pointer; white-space: nowrap; }
+  .btn.solid { background: var(--main); color: #fff; }
+  #csvBtn { border-width: 2.5px; }
+
+  /* 월 제목: 기본 남색, 이번 달(.now)만 빨간색 */
+  .month { --mc: #1e3a8a; --mc-line: #c3cfe8; --mc-bg: #eef3fc; --mc-tap: rgba(30,58,138,.08);
+    font-size: 20px; font-weight: 800; color: var(--mc); margin: 18px 2px 8px; }
+  .month.now { --mc: #e00000; --mc-line: #f3c7c7; --mc-bg: #fff5f5; --mc-tap: rgba(224,0,0,.08); }
+  .month span { font-size: 15px; font-weight: 700; margin-left: 4px; }
+  /* 월 단위 접기·펼치기 */
+  .mgroup { margin-top: 10px; }
+  .mgroup > summary.month {
+    list-style: none; cursor: pointer; display: flex; align-items: center; gap: 4px;
+    margin: 0; padding: 12px 16px; min-height: 52px; background: #fff; border: 2px solid var(--mc-line); border-radius: 14px;
+    -webkit-tap-highlight-color: var(--mc-tap); user-select: none;
+  }
+  .mgroup > summary.month::-webkit-details-marker { display: none; }
+  .mgroup > summary.month::after {
+    content: ""; margin-left: auto; width: 10px; height: 10px; flex-shrink: 0;
+    border-right: 2.5px solid var(--mc); border-bottom: 2.5px solid var(--mc); transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s;
+  }
+  .mgroup[open] > summary.month { background: var(--mc-bg); border-color: var(--mc); margin-bottom: 8px; }
+  .mgroup[open] > summary.month::after { transform: rotate(-135deg) translate(-2px, -2px); }
+  .mgroup > summary.month:hover { border-color: var(--mc); }
+
+  .event { display: grid; grid-template-columns: 78px 1fr; gap: 14px; background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.04); }
+  .event.past { opacity: .62; }
+  .date { text-align: center; background: var(--main-light); color: var(--main); border-radius: 12px; padding: 8px 2px; align-self: start; }
+  .date .d { font-size: 22px; font-weight: 800; line-height: 1.2; }
+  .date .w { font-size: 13px; font-weight: 600; }
+  .date .dd { font-size: 13px; font-weight: 800; margin-top: 2px; }
+  .body { min-width: 0; }
+  .title { font-size: 17px; font-weight: 700; line-height: 1.4; }
+  .meta { font-size: 15px; color: var(--sub); margin-top: 3px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .tag { font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--no-light); color: #4a5563; white-space: nowrap; }
+  .tag.dept { background: var(--main-light); color: var(--main); }
+  .tag.warn { background: var(--warn-light); color: var(--warn); }
+  .tag.cme { background: #e6f4ea; color: #1e6b3a; }
+  .watch-panel > summary { margin: 0; padding: 0; word-break: keep-all; }
+  .watch-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 14px; margin-top: 10px; }
+  .watch-item { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; padding: 6px 0; border-bottom: 1px solid var(--no-light); word-break: keep-all; }
+  .watch-item b { font-weight: 700; }
+  .watch-item span { color: var(--main); font-weight: 600; text-align: right; }
+  .watch-item.none span { color: var(--warn); }
+  .watch-hint { font-size: 13px; color: var(--sub); margin-top: 8px; word-break: keep-all; }
+  @media (max-width: 600px) { .watch-list { grid-template-columns: 1fr; } }
+  .note { font-size: 14px; color: var(--warn); background: var(--warn-light); padding: 6px 9px; border-radius: 8px; margin-top: 8px; }
+  details { margin-top: 9px; }
+  summary { font-size: 15px; font-weight: 700; color: var(--main); cursor: pointer; padding: 9px 0; }
+  .foot-row { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-top: 8px; font-size: 14px; }
+  .foot-row a { color: var(--sub); }
+  .del { border: 0; background: none; color: var(--sub); text-decoration: underline; cursor: pointer; font-size: 14px; }
+  .empty { text-align: center; color: var(--sub); padding: 36px 16px; background: var(--card); border-radius: 14px; }
+
+  .form { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .form label { font-size: 14px; font-weight: 600; color: var(--sub); }
+  .form .wide { grid-column: span 2; }
+  .form .action { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+
+  .info { font-size: 15px; color: var(--sub); }
+  .info h2 { font-size: 17px; color: var(--text); margin-bottom: 8px; }
+  .info ul { padding-left: 18px; }
+  .info li { margin-bottom: 5px; }
+  .info a { color: var(--main); }
+
+  @media (max-width: 640px) {
+    body { padding: 16px 16px 44px; }
+    .header { padding: 22px 20px; }
+    .header h1 { font-size: 25px; }
+    .filters, .form { grid-template-columns: repeat(2, 1fr); }
+    .event { grid-template-columns: 66px 1fr; gap: 10px; padding: 12px; }
+    .date .d { font-size: 19px; }
+  }
+
+  /* ── 휴대폰·PC 공통 점검 (2026-11-11) ── */
+  button, summary, a, label, select { touch-action: manipulation; }
+  html:not(.js) .nojs-hide { display: none !important; }
+  .nojs-note { display: none; margin: 0 0 4px; background: #fff7e0; border: 1px solid #f0d48a; color: #6b4e00; border-radius: 12px; padding: 12px 16px; font-size: 15px; line-height: 1.55; word-break: keep-all; }
+  html:not(.js) .nojs-note { display: block; }</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="header">
+    <div class="eyebrow">영업기획팀 · 2026년 12월 4일 기준 일정</div>
+    <h1>학회 일정표</h1>
+    <p>진료과와 지역별로 행사를 확인하세요.</p>
+  </header>
+  <div class="nojs-note">휴대폰 미리보기 화면이라 검색·버튼이 동작하지 않아요. 아래 내용은 그대로 볼 수 있고, <b>크롬·사파리 같은 인터넷 앱</b>으로 열면 모든 기능을 쓸 수 있어요.</div>
+
+  <section class="stats">
+    <div class="stat"><div class="num" id="sUpcoming">157</div><div class="label">남은 행사</div></div>
+    <div class="stat"><div class="num" id="sWeek">43</div><div class="label">7일 안의 행사</div></div>
+  </section>
+
+  <details class="panel watch-panel">
+    <summary id="watchSum">주요 학회 점검 · 24곳 중 일정 미발표 4곳</summary>
+    <div class="watch-list" id="watch"><div class="watch-item none"><b>대한내과학회</b><span>등록 3건 중 예정 0건 · 일정 미발표</span></div><div class="watch-item"><b>대한당뇨병학회</b><span>등록 7건 중 2건 예정 · 가장 빠른 일정 5/27 ~ 5/29</span></div><div class="watch-item"><b>대한고혈압학회</b><span>등록 3건 중 2건 예정 · 가장 빠른 일정 12/5</span></div><div class="watch-item"><b>대한심장학회</b><span>등록 6건 중 3건 예정 · 가장 빠른 일정 12/5</span></div><div class="watch-item"><b>대한지질·동맥경화학회</b><span>등록 4건 중 3건 예정 · 가장 빠른 일정 12/17</span></div><div class="watch-item"><b>대한내분비학회</b><span>등록 3건 중 1건 예정 · 가장 빠른 일정 12/15</span></div><div class="watch-item none"><b>대한비만학회</b><span>등록 2건 중 예정 0건 · 일정 미발표</span></div><div class="watch-item none"><b>대한노인병학회</b><span>등록 2건 중 예정 0건 · 일정 미발표</span></div><div class="watch-item"><b>대한가정의학회</b><span>등록 3건 중 2건 예정 · 가장 빠른 일정 12/12</span></div><div class="watch-item"><b>대한소화기학회</b><span>등록 2건 중 1건 예정 · 가장 빠른 일정 12/18</span></div><div class="watch-item"><b>대한소화기내시경학회</b><span>등록 4건 중 1건 예정 · 가장 빠른 일정 12/12</span></div><div class="watch-item"><b>대한간학회</b><span>등록 11건 중 9건 예정 · 가장 빠른 일정 12/5</span></div><div class="watch-item"><b>대한천식알레르기학회</b><span>등록 10건 중 9건 예정 · 가장 빠른 일정 12/12</span></div><div class="watch-item"><b>대한결핵및호흡기학회</b><span>등록 8건 중 6건 예정 · 가장 빠른 일정 12/5</span></div><div class="watch-item"><b>대한신장학회</b><span>등록 11건 중 5건 예정 · 가장 빠른 일정 12/12</span></div><div class="watch-item"><b>대한류마티스학회</b><span>등록 4건 중 3건 예정 · 가장 빠른 일정 12/11</span></div><div class="watch-item"><b>대한감염학회</b><span>등록 3건 중 2건 예정 · 가장 빠른 일정 12/5</span></div><div class="watch-item"><b>대한골다공증(골대사)학회</b><span>등록 5건 중 2건 예정 · 가장 빠른 일정 1/31</span></div><div class="watch-item"><b>대한종양내과학회</b><span>등록 5건 중 1건 예정 · 가장 빠른 일정 12/12</span></div><div class="watch-item"><b>대한혈액학회</b><span>등록 4건 중 2건 예정 · 가장 빠른 일정 12/19</span></div><div class="watch-item"><b>대한이비인후과학회</b><span>등록 3건 중 2건 예정 · 가장 빠른 일정 12/1 ~ 12/31</span></div><div class="watch-item"><b>대한산부인과학회</b><span>등록 3건 중 1건 예정 · 가장 빠른 일정 4/9 ~ 4/10</span></div><div class="watch-item none"><b>대한정형외과학회</b><span>등록 0건 중 예정 0건 · 일정 미발표</span></div><div class="watch-item"><b>대한신경과학회</b><span>등록 4건 중 3건 예정 · 가장 빠른 일정 12/5</span></div></div>
+    <div class="watch-hint">‘등록 N건 중 M건 예정’은 일정표에 올라 있는 해당 학회·지회 행사 N건 중 아직 안 끝난 M건이라는 뜻이에요(학회가 1년에 여는 전체 횟수가 아니에요). 위 학회가 일정표에 없으면 ‘일정 미발표’로 표시돼요. 학회가 아직 날짜를 올리지 않았거나 확인하지 못한 경우예요. 학회 사이트에서 직접 확인해 주세요.</div>
+  </details>
+
+  <section class="panel nojs-hide">
+    <div class="filters">
+      <label>진료과<select id="fDept"></select></label>
+      <label>지역<select id="fRegion"></select></label>
+      <label>월<select id="fMonth"></select></label>
+      <label>행사 종류<select id="fType"></select></label>
+    </div>
+    <div class="search">
+      <input id="fText" type="search" placeholder="행사명, 주최, 장소 검색" aria-label="검색">
+      <label class="check"><input id="fPast" type="checkbox"> 지난 행사 포함</label>
+    </div>
+  </section>
+
+  <div class="result-bar">
+    <span id="count">검색 결과 157건</span>
+    <button class="btn nojs-hide" id="csvBtn" type="button">일정 내려받기</button>
+  </div>
+
+  <main id="list"><details class="mgroup" data-m="2026-12"><summary class="month now">2026년 12월<span>88건</span></summary><article class="event" data-id="2026-12-01|부울경지부 12월 학술대회 (예정)">
+      <div class="date"><div class="d">12/1</div><div class="w">~ 12/31</div><div class="dd">진행 중</div></div>
+      <div class="body">
+        <div class="title">부울경지부 12월 학술대회 (예정)</div>
+        <div class="meta">대한이비인후과학회 부울경지부 · 장소 미표기, 공지 확인 필요</div>
+        <div class="tags"><span class="tag dept">이비인후과</span><span class="tag">부산·울산·경남</span><span class="tag">지회·의사회</span></div>
+        <div class="note">정확한 날짜가 아직 없어요. 12월 내내 예정으로만 표시돼 있어요.</div>
+        <div class="foot-row">
+          <span>출처: <a href="https://www.korl.or.kr/conference/calendar_list.php?year=2026&amp;month=11" target="_blank" rel="noopener">대한이비인후과학회 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-02|11th LEFT MAIN SUMMIT - COMPLEX PCI 2026">
+      <div class="date"><div class="d">12/2</div><div class="w">~ 12/4</div><div class="dd">진행 중</div></div>
+      <div class="body">
+        <div class="title">11th LEFT MAIN SUMMIT - COMPLEX PCI 2026</div>
+        <div class="meta">심장혈관연구재단 · 소피텔 앰배서더 서울</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.circulation.or.kr/bbs/?code=meeting" target="_blank" rel="noopener">대한심장학회 학술행사</a> · <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-04|대한근골격종양학회 제36차 추계학술대회">
+      <div class="date"><div class="d">12/4</div><div class="w">금요일</div><div class="dd">진행 중</div></div>
+      <div class="body">
+        <div class="title">대한근골격종양학회 제36차 추계학술대회</div>
+        <div class="meta">대한근골격종양학회 · 서울대학교병원 이건희홀 1층 대강당</div>
+        <div class="tags"><span class="tag dept">정형·통증</span><span class="tag dept">종양·혈액</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 4점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.koa.or.kr/schedule/" target="_blank" rel="noopener">대한정형외과학회 학회 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-04|한국정신신체의학회 추계학술대회 및 연수교육">
+      <div class="date"><div class="d">12/4</div><div class="w">금요일</div><div class="dd">진행 중</div></div>
+      <div class="body">
+        <div class="title">한국정신신체의학회 추계학술대회 및 연수교육</div>
+        <div class="meta">한국정신신체의학회 · 백범김구기념관 컨벤션홀</div>
+        <div class="tags"><span class="tag dept">신경·정신</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 6점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="http://www.healthmedia.co.kr/news/articleView.html?idxno=107411" target="_blank" rel="noopener">메디칼허브 12월 학술일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-04|KSRM 2026 (대한생식의학회 학술대회)">
+      <div class="date"><div class="d">12/4</div><div class="w">~ 12/6</div><div class="dd">진행 중</div></div>
+      <div class="body">
+        <div class="title">KSRM 2026 (대한생식의학회 학술대회)</div>
+        <div class="meta">대한생식의학회 · 서울드래곤시티</div>
+        <div class="tags"><span class="tag dept">산부인과</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        <div class="note">대한의학회 일정에는 12/5~6로 적혀 있음. 참석 전 공지 확인이 필요함.</div>
+        <div class="foot-row">
+          <span>출처: <a href="https://ksog.org/bbs/?code=koreano&amp;mode=calendar" target="_blank" rel="noopener">대한산부인과학회 학술행사 달력</a> · <a href="https://www.kams.or.kr/bbs/?code=ws" target="_blank" rel="noopener">대한의학회 학술대회 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-05|가톨릭의대 신장내과 제10차 노인·비만 및 당뇨병 연수강좌 (온라인)">
+      <div class="date"><div class="d">12/5</div><div class="w">토요일</div><div class="dd">D-1</div></div>
+      <div class="body">
+        <div class="title">가톨릭의대 신장내과 제10차 노인·비만 및 당뇨병 연수강좌 (온라인)</div>
+        <div class="meta">가톨릭의대 내과학교실 신장내과 · 온라인</div>
+        <div class="tags"><span class="tag dept">신장</span><span class="tag dept">내분비·당뇨</span><span class="tag">온라인</span><span class="tag">병원 연수강좌</span><span class="tag cme">연수평점 4점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-05|개원의를 위한 내과 질환에 대한 고찰">
+      <div class="date"><div class="d">12/5</div><div class="w">토요일</div><div class="dd">D-1</div></div>
+      <div class="body">
+        <div class="title">개원의를 위한 내과 질환에 대한 고찰</div>
+        <div class="meta">내과학회 평생교육 등록 행사 · 장소 미표기, 공지 확인 필요</div>
+        <div class="tags"><span class="tag dept">내과</span><span class="tag warn">지역 미확인</span><span class="tag">병원 연수강좌</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-05|대한간학회 대전세종충청지회 집담회">
+      <div class="date"><div class="d">12/5</div><div class="w">토요일</div><div class="dd">D-1</div></div>
+      <div class="body">
+        <div class="title">대한간학회 대전세종충청지회 집담회</div>
+        <div class="meta">대한간학회 대전세종충청지회 · 세종충남대학교병원 4층 도담홀</div>
+        <div class="tags"><span class="tag dept">소화기</span><span class="tag">대전·충청</span><span class="tag">지회·의사회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kasl.org/event/index.php?ecode=plenary" target="_blank" rel="noopener">대한간학회 학술행사</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-05|대한고혈압학회 뇌질환연구 동계 심포지엄">
+      <div class="date"><div class="d">12/5</div><div class="w">토요일</div><div class="dd">D-1</div></div>
+      <div class="body">
+        <div class="title">대한고혈압학회 뇌질환연구 동계 심포지엄</div>
+        <div class="meta">대한고혈압학회 · 오크우드 프리미어 코엑스 센터</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag dept">신경·정신</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="http://www.healthmedia.co.kr/news/articleView.html?idxno=107411" target="_blank" rel="noopener">메디칼허브 12월 학술일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-05|대한근골격종양학회 연수강좌">
+      <div class="date"><div class="d">12/5</div><div class="w">토요일</div><div class="dd">D-1</div></div>
+      <div class="body">
+        <div class="title">대한근골격종양학회 연수강좌</div>
+        <div class="meta">대한근골격종양학회 · 세브란스병원 본관 6층 은명대강당</div>
+        <div class="tags"><span class="tag dept">정형·통증</span><span class="tag dept">종양·혈액</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 5점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.koa.or.kr/schedule/" target="_blank" rel="noopener">대한정형외과학회 학회 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-05|대한신경과학회 영호남지회 추계학술대회">
+      <div class="date"><div class="d">12/5</div><div class="w">토요일</div><div class="dd">D-1</div></div>
+      <div class="body">
+        <div class="title">대한신경과학회 영호남지회 추계학술대회</div>
+        <div class="meta">대한신경과학회 영호남지회 · 김해 롯데호텔앤리조트</div>
+        <div class="tags"><span class="tag dept">신경·정신</span><span class="tag">부산·울산·경남</span><span class="tag">지회·의사회</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="http://www.healthmedia.co.kr/news/articleView.html?idxno=107411" target="_blank" rel="noopener">메디칼허브 12월 학술일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-05|이비인후과 전공의를 위한 청각검사 워크샵">
+      <div class="date"><div class="d">12/5</div><div class="w">토요일</div><div class="dd">D-1</div></div>
+      <div class="body">
+        <div class="title">이비인후과 전공의를 위한 청각검사 워크샵</div>
+        <div class="meta">대한청각학회 · 서울대병원 의생명연구원 우덕 윤덕병홀</div>
+        <div class="tags"><span class="tag dept">이비인후과</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.korl.or.kr/conference/calendar_list.php?year=2026&amp;month=11" target="_blank" rel="noopener">대한이비인후과학회 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-05|제148차 대한심장학회 호남지회 연수강좌">
+      <div class="date"><div class="d">12/5</div><div class="w">토요일</div><div class="dd">D-1</div></div>
+      <div class="body">
+        <div class="title">제148차 대한심장학회 호남지회 연수강좌</div>
+        <div class="meta">대한심장학회 호남지회 · 전남대학교병원 명확회관</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag">광주·전라</span><span class="tag">지회·의사회</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a> · <a href="http://www.healthmedia.co.kr/news/articleView.html?idxno=107411" target="_blank" rel="noopener">메디칼허브 12월 학술일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-05|제5회 대한소화기암연구학회 부산울산경남지회 세미나">
+      <div class="date"><div class="d">12/5</div><div class="w">토요일</div><div class="dd">D-1</div></div>
+      <div class="body">
+        <div class="title">제5회 대한소화기암연구학회 부산울산경남지회 세미나</div>
+        <div class="meta">대한소화기암연구학회 부울경지회 · 부산 ASTI 호텔 22층 그랜드볼룸</div>
+        <div class="tags"><span class="tag dept">소화기</span><span class="tag">부산·울산·경남</span><span class="tag">지회·의사회</span><span class="tag cme">연수평점 4점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a> · <a href="http://www.healthmedia.co.kr/news/articleView.html?idxno=107411" target="_blank" rel="noopener">메디칼허브 12월 학술일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-05|제9회 감염관리 최신지견-감염관리 전문과정 (온라인)">
+      <div class="date"><div class="d">12/5</div><div class="w">토요일</div><div class="dd">D-1</div></div>
+      <div class="body">
+        <div class="title">제9회 감염관리 최신지견-감염관리 전문과정 (온라인)</div>
+        <div class="meta">대한감염학회 · 온라인</div>
+        <div class="tags"><span class="tag dept">감염</span><span class="tag">온라인</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 6점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-05|COPD Korea: Year in Review 2026">
+      <div class="date"><div class="d">12/5</div><div class="w">토요일</div><div class="dd">D-1</div></div>
+      <div class="body">
+        <div class="title">COPD Korea: Year in Review 2026</div>
+        <div class="meta">대한결핵 및 호흡기학회 · 건국대학교병원 지하 3층 대강당</div>
+        <div class="tags"><span class="tag dept">호흡기·알레르기</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a> · <a href="http://www.healthmedia.co.kr/news/articleView.html?idxno=107411" target="_blank" rel="noopener">메디칼허브 12월 학술일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-05|Seoul International Gastric Cancer Forum 2026">
+      <div class="date"><div class="d">12/5</div><div class="w">토요일</div><div class="dd">D-1</div></div>
+      <div class="body">
+        <div class="title">Seoul International Gastric Cancer Forum 2026</div>
+        <div class="meta">대한위암학회 · 서울대학교 암연구소 2층 이건희홀</div>
+        <div class="tags"><span class="tag dept">외과</span><span class="tag dept">소화기</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 6점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="http://www.healthmedia.co.kr/news/articleView.html?idxno=107411" target="_blank" rel="noopener">메디칼허브 12월 학술일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-05|대한임상초음파학회 정기학술대회 및 국제학술대회">
+      <div class="date"><div class="d">12/5</div><div class="w">~ 12/6</div><div class="dd">D-1</div></div>
+      <div class="body">
+        <div class="title">대한임상초음파학회 정기학술대회 및 국제학술대회</div>
+        <div class="meta">대한임상초음파학회 · 코엑스 마곡 4층 르웨스트홀</div>
+        <div class="tags"><span class="tag dept">내과</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="http://www.healthmedia.co.kr/news/articleView.html?idxno=107411" target="_blank" rel="noopener">메디칼허브 12월 학술일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-05|KSE 2026 (제61회 추계학술대회)">
+      <div class="date"><div class="d">12/5</div><div class="w">~ 12/6</div><div class="dd">D-1</div></div>
+      <div class="body">
+        <div class="title">KSE 2026 (제61회 추계학술대회)</div>
+        <div class="meta">한국심초음파학회 · 그랜드 워커힐 서울</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.circulation.or.kr/bbs/?code=meeting" target="_blank" rel="noopener">대한심장학회 학술행사</a> · <a href="https://www.ksecho.org/academic_event/annual_schedule_all.php" target="_blank" rel="noopener">한국심초음파학회 연간일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-06|2026 서울아산병원 산부인과 연수강좌">
+      <div class="date"><div class="d">12/6</div><div class="w">일요일</div><div class="dd">D-2</div></div>
+      <div class="body">
+        <div class="title">2026 서울아산병원 산부인과 연수강좌</div>
+        <div class="meta">서울아산병원 산부인과 · 서울아산병원 동관 6층 대강당</div>
+        <div class="tags"><span class="tag dept">산부인과</span><span class="tag">서울</span><span class="tag">병원 연수강좌</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.medifonews.com/news/article.html?no=218787" target="_blank" rel="noopener">메디포뉴스 서울아산병원 산부인과 연수강좌 안내</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-06|강동경희대학교병원 류마티스내과 개원의 연수강좌">
+      <div class="date"><div class="d">12/6</div><div class="w">일요일</div><div class="dd">D-2</div></div>
+      <div class="body">
+        <div class="title">강동경희대학교병원 류마티스내과 개원의 연수강좌</div>
+        <div class="meta">강동경희대학교병원 · 강동경희대병원 별관 4층 차후영홀</div>
+        <div class="tags"><span class="tag dept">류마티스</span><span class="tag">서울</span><span class="tag">병원 연수강좌</span><span class="tag cme">연수평점 5점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-06|대한수면의학회 연수교육">
+      <div class="date"><div class="d">12/6</div><div class="w">일요일</div><div class="dd">D-2</div></div>
+      <div class="body">
+        <div class="title">대한수면의학회 연수교육</div>
+        <div class="meta">대한수면의학회 · 백범김구기념관 컨벤션홀</div>
+        <div class="tags"><span class="tag dept">신경·정신</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 6점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="http://www.healthmedia.co.kr/news/articleView.html?idxno=107411" target="_blank" rel="noopener">메디칼허브 12월 학술일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-06|대한신경과의사회 그랜드 심포지엄">
+      <div class="date"><div class="d">12/6</div><div class="w">일요일</div><div class="dd">D-2</div></div>
+      <div class="body">
+        <div class="title">대한신경과의사회 그랜드 심포지엄</div>
+        <div class="meta">대한신경과의사회 · 윈덤그랜드부산 2층 그랜드볼룸</div>
+        <div class="tags"><span class="tag dept">신경·정신</span><span class="tag">부산·울산·경남</span><span class="tag">지회·의사회</span><span class="tag cme">연수평점 5점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="http://www.healthmedia.co.kr/news/articleView.html?idxno=107411" target="_blank" rel="noopener">메디칼허브 12월 학술일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-06|대한족부족관절학회 추계학술대회 연수강좌">
+      <div class="date"><div class="d">12/6</div><div class="w">일요일</div><div class="dd">D-2</div></div>
+      <div class="body">
+        <div class="title">대한족부족관절학회 추계학술대회 연수강좌</div>
+        <div class="meta">대한족부족관절학회 · 고려대학교 유광사홀</div>
+        <div class="tags"><span class="tag dept">정형·통증</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 6점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.koa.or.kr/schedule/" target="_blank" rel="noopener">대한정형외과학회 학회 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-06|대한평형의학회 제51차 추계학술대회 및 제18차 교육강좌">
+      <div class="date"><div class="d">12/6</div><div class="w">일요일</div><div class="dd">D-2</div></div>
+      <div class="body">
+        <div class="title">대한평형의학회 제51차 추계학술대회 및 제18차 교육강좌</div>
+        <div class="meta">대한평형의학회 · 서울 강남 삼정호텔</div>
+        <div class="tags"><span class="tag dept">이비인후과</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 6점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kams.or.kr/bbs/?code=ws" target="_blank" rel="noopener">대한의학회 학술대회 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-06|성균관의대 삼성서울병원 산부인과 연수강좌">
+      <div class="date"><div class="d">12/6</div><div class="w">일요일</div><div class="dd">D-2</div></div>
+      <div class="body">
+        <div class="title">성균관의대 삼성서울병원 산부인과 연수강좌</div>
+        <div class="meta">삼성서울병원 산부인과 · 삼성서울병원 암병원 지하 1층 강당</div>
+        <div class="tags"><span class="tag dept">산부인과</span><span class="tag">서울</span><span class="tag">병원 연수강좌</span><span class="tag cme">연수평점 6점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.samsunghospital.com/home/info/scienceView.do?seq=23243" target="_blank" rel="noopener">삼성서울병원 산부인과 연수강좌 안내</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-06|제23회 계명대학교 동산병원 심전도와 부정맥 연수강좌">
+      <div class="date"><div class="d">12/6</div><div class="w">일요일</div><div class="dd">D-2</div></div>
+      <div class="body">
+        <div class="title">제23회 계명대학교 동산병원 심전도와 부정맥 연수강좌</div>
+        <div class="meta">계명대학교 동산병원 · 계명대학교 의과대학 1층 존슨홀</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag">대구·경북</span><span class="tag">병원 연수강좌</span><span class="tag cme">연수평점 4점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-06|제31회 세브란스병원 당뇨병 연수강좌">
+      <div class="date"><div class="d">12/6</div><div class="w">일요일</div><div class="dd">D-2</div></div>
+      <div class="body">
+        <div class="title">제31회 세브란스병원 당뇨병 연수강좌</div>
+        <div class="meta">세브란스병원 · 세브란스병원 본관 6층 은명대강당</div>
+        <div class="tags"><span class="tag dept">내분비·당뇨</span><span class="tag">서울</span><span class="tag">병원 연수강좌</span><span class="tag cme">연수평점 5점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a> · <a href="http://www.healthmedia.co.kr/news/articleView.html?idxno=107411" target="_blank" rel="noopener">메디칼허브 12월 학술일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-06|중앙의대 소화기내과 심포지엄">
+      <div class="date"><div class="d">12/6</div><div class="w">일요일</div><div class="dd">D-2</div></div>
+      <div class="body">
+        <div class="title">중앙의대 소화기내과 심포지엄</div>
+        <div class="meta">중앙대학교병원 · 중앙대학교병원 4층 송봉홀</div>
+        <div class="tags"><span class="tag dept">소화기</span><span class="tag">서울</span><span class="tag">병원 연수강좌</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-06|해운대백병원 신장내과 연수강좌">
+      <div class="date"><div class="d">12/6</div><div class="w">일요일</div><div class="dd">D-2</div></div>
+      <div class="body">
+        <div class="title">해운대백병원 신장내과 연수강좌</div>
+        <div class="meta">해운대백병원 · 해운대백병원 5층 대강당</div>
+        <div class="tags"><span class="tag dept">신장</span><span class="tag">부산·울산·경남</span><span class="tag">병원 연수강좌</span><span class="tag cme">연수평점 4점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-06|Basic Echo Review Course">
+      <div class="date"><div class="d">12/6</div><div class="w">일요일</div><div class="dd">D-2</div></div>
+      <div class="body">
+        <div class="title">Basic Echo Review Course</div>
+        <div class="meta">한국심초음파학회 · 장소 미표기, 공지 확인 필요</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag warn">지역 미확인</span><span class="tag">전국 학회</span></div>
+        <div class="note">내과학회 일정에 ‘접수’ 상태로 올라와 있어요.</div>
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-06|Comprehensive CKD Care in 2026">
+      <div class="date"><div class="d">12/6</div><div class="w">일요일</div><div class="dd">D-2</div></div>
+      <div class="body">
+        <div class="title">Comprehensive CKD Care in 2026</div>
+        <div class="meta">계명대학교 동산의료원 신장내과 · 계명대학교 동산병원 5층 시온실</div>
+        <div class="tags"><span class="tag dept">신장</span><span class="tag">대구·경북</span><span class="tag">병원 연수강좌</span><span class="tag cme">연수평점 5점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-08|대한결핵 및 호흡기학회 대전충청지회 12월 집담회">
+      <div class="date"><div class="d">12/8</div><div class="w">화요일</div><div class="dd">D-4</div></div>
+      <div class="body">
+        <div class="title">대한결핵 및 호흡기학회 대전충청지회 12월 집담회</div>
+        <div class="meta">대한결핵 및 호흡기학회 · 순천향대학교 천안병원 6층 2강당</div>
+        <div class="tags"><span class="tag dept">호흡기·알레르기</span><span class="tag">대전·충청</span><span class="tag">지회·의사회</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-09|대한간학회 지방간연구회 집담회">
+      <div class="date"><div class="d">12/9</div><div class="w">수요일</div><div class="dd">D-5</div></div>
+      <div class="body">
+        <div class="title">대한간학회 지방간연구회 집담회</div>
+        <div class="meta">대한간학회 지방간연구회 · 대웅제약 신관 베어홀</div>
+        <div class="tags"><span class="tag dept">소화기</span><span class="tag warn">지역 미확인</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kasl.org/event/index.php?ecode=plenary" target="_blank" rel="noopener">대한간학회 학술행사</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-09|대한감염학회 영남지회 12월 집담회">
+      <div class="date"><div class="d">12/9</div><div class="w">수요일</div><div class="dd">D-5</div></div>
+      <div class="body">
+        <div class="title">대한감염학회 영남지회 12월 집담회</div>
+        <div class="meta">대한감염학회 영남지회 · 장소 미표기, 공지 확인 필요</div>
+        <div class="tags"><span class="tag dept">감염</span><span class="tag warn">지역 미확인</span><span class="tag">지회·의사회</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-09|대한비과학회 하반기 비대면 연수강좌">
+      <div class="date"><div class="d">12/9</div><div class="w">수요일</div><div class="dd">D-5</div></div>
+      <div class="body">
+        <div class="title">대한비과학회 하반기 비대면 연수강좌</div>
+        <div class="meta">대한비과학회 · 비대면</div>
+        <div class="tags"><span class="tag dept">이비인후과</span><span class="tag">온라인</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.korl.or.kr/conference/calendar_list.php?year=2026&amp;month=11" target="_blank" rel="noopener">대한이비인후과학회 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-11|대한인지중재치료학회 추계학술대회">
+      <div class="date"><div class="d">12/11</div><div class="w">금요일</div><div class="dd">D-7</div></div>
+      <div class="body">
+        <div class="title">대한인지중재치료학회 추계학술대회</div>
+        <div class="meta">대한인지중재치료학회 · 백범김구기념관</div>
+        <div class="tags"><span class="tag dept">신경·정신</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 5점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="http://www.healthmedia.co.kr/news/articleView.html?idxno=107411" target="_blank" rel="noopener">메디칼허브 12월 학술일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-11|대한파킨슨병및이상운동질환학회 특별심포지엄">
+      <div class="date"><div class="d">12/11</div><div class="w">금요일</div><div class="dd">D-7</div></div>
+      <div class="body">
+        <div class="title">대한파킨슨병및이상운동질환학회 특별심포지엄</div>
+        <div class="meta">대한파킨슨병및이상운동질환학회 · 서울성모병원 지하 1층 대강당</div>
+        <div class="tags"><span class="tag dept">신경·정신</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="http://www.healthmedia.co.kr/news/articleView.html?idxno=107411" target="_blank" rel="noopener">메디칼허브 12월 학술일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-11|제16회 뇌신경계질환연구회 심포지엄">
+      <div class="date"><div class="d">12/11</div><div class="w">금요일</div><div class="dd">D-7</div></div>
+      <div class="body">
+        <div class="title">제16회 뇌신경계질환연구회 심포지엄</div>
+        <div class="meta">대한신경과학회 · 한양대병원 본관 3층 이음홀</div>
+        <div class="tags"><span class="tag dept">신경·정신</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="http://www.healthmedia.co.kr/news/articleView.html?idxno=107411" target="_blank" rel="noopener">메디칼허브 12월 학술일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-11|제21차 내과전공의를 위한 심초음파 핸즈온 교육">
+      <div class="date"><div class="d">12/11</div><div class="w">금요일</div><div class="dd">D-7</div></div>
+      <div class="body">
+        <div class="title">제21차 내과전공의를 위한 심초음파 핸즈온 교육</div>
+        <div class="meta">한국심초음파학회 · 영남대학교병원</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag">대구·경북</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.ksecho.org/academic_event/annual_schedule_all.php" target="_blank" rel="noopener">한국심초음파학회 연간일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-11|제66회 순천향대학교 부천병원 이비인후과 개원의 연수강좌">
+      <div class="date"><div class="d">12/11</div><div class="w">금요일</div><div class="dd">D-7</div></div>
+      <div class="body">
+        <div class="title">제66회 순천향대학교 부천병원 이비인후과 개원의 연수강좌</div>
+        <div class="meta">순천향대학교 부천병원 · 순천향대 부천병원 별관 지하 1층 순의홀</div>
+        <div class="tags"><span class="tag dept">이비인후과</span><span class="tag">경기·인천</span><span class="tag">병원 연수강좌</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.korl.or.kr/conference/calendar_list.php?year=2026&amp;month=11" target="_blank" rel="noopener">대한이비인후과학회 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-11|통풍연구회 추계학술대회">
+      <div class="date"><div class="d">12/11</div><div class="w">금요일</div><div class="dd">D-7</div></div>
+      <div class="body">
+        <div class="title">통풍연구회 추계학술대회</div>
+        <div class="meta">대한류마티스학회 · 장소 미표기, 공지 확인 필요</div>
+        <div class="tags"><span class="tag dept">류마티스</span><span class="tag warn">지역 미확인</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-11|제27차 심혈관중재시술 국제학술대회">
+      <div class="date"><div class="d">12/11</div><div class="w">~ 12/12</div><div class="dd">D-7</div></div>
+      <div class="body">
+        <div class="title">제27차 심혈관중재시술 국제학술대회</div>
+        <div class="meta">순환기연구재단 · 부산 벡스코 컨벤션홀</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag">부산·울산·경남</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="http://www.healthmedia.co.kr/news/articleView.html?idxno=107411" target="_blank" rel="noopener">메디칼허브 12월 학술일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-12|65th Consensus Conference [위암]">
+      <div class="date"><div class="d">12/12</div><div class="w">토요일</div><div class="dd">D-8</div></div>
+      <div class="body">
+        <div class="title">65th Consensus Conference [위암]</div>
+        <div class="meta">대한종양내과학회 · 장소 미표기, 공지 확인 필요</div>
+        <div class="tags"><span class="tag dept">종양·혈액</span><span class="tag warn">지역 미확인</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-12|6th Seoul IBD Research Network Symposium">
+      <div class="date"><div class="d">12/12</div><div class="w">토요일</div><div class="dd">D-8</div></div>
+      <div class="body">
+        <div class="title">6th Seoul IBD Research Network Symposium</div>
+        <div class="meta">서울대학교병원 소화기내과 · 서울대학교 의과대학 암연구소 2층 이건희홀</div>
+        <div class="tags"><span class="tag dept">소화기</span><span class="tag">서울</span><span class="tag">병원 연수강좌</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-12|가천대 길병원 심장내과 연수강좌">
+      <div class="date"><div class="d">12/12</div><div class="w">토요일</div><div class="dd">D-8</div></div>
+      <div class="body">
+        <div class="title">가천대 길병원 심장내과 연수강좌</div>
+        <div class="meta">가천대 길병원 심장내과 · 가천대 길병원 응급센터 11층 가천홀</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag">경기·인천</span><span class="tag">병원 연수강좌</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-12|계명대학교 동산병원 내과 동계 심포지엄">
+      <div class="date"><div class="d">12/12</div><div class="w">토요일</div><div class="dd">D-8</div></div>
+      <div class="body">
+        <div class="title">계명대학교 동산병원 내과 동계 심포지엄</div>
+        <div class="meta">계명대학교 동산병원 · 대구 메리어트 호텔 3층 그랜드볼룸</div>
+        <div class="tags"><span class="tag dept">내과</span><span class="tag">대구·경북</span><span class="tag">병원 연수강좌</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-12|대한가정의학회 비만·생애말기돌봄 연수강좌">
+      <div class="date"><div class="d">12/12</div><div class="w">토요일</div><div class="dd">D-8</div></div>
+      <div class="body">
+        <div class="title">대한가정의학회 비만·생애말기돌봄 연수강좌</div>
+        <div class="meta">대한가정의학회 · 건국대병원 지하 3층 대강당</div>
+        <div class="tags"><span class="tag dept">가정·노인</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 6점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="http://www.healthmedia.co.kr/news/articleView.html?idxno=107411" target="_blank" rel="noopener">메디칼허브 12월 학술일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-12|대한소화기내시경학회 부산울산경남지회 싱글토픽 심포지엄">
+      <div class="date"><div class="d">12/12</div><div class="w">토요일</div><div class="dd">D-8</div></div>
+      <div class="body">
+        <div class="title">대한소화기내시경학회 부산울산경남지회 싱글토픽 심포지엄</div>
+        <div class="meta">대한소화기내시경학회 부울경지회 · 부산 아스티호텔 22층 그랜드볼룸</div>
+        <div class="tags"><span class="tag dept">소화기</span><span class="tag">부산·울산·경남</span><span class="tag">지회·의사회</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-12|대한신경과학회 추계 전공의 통합교육">
+      <div class="date"><div class="d">12/12</div><div class="w">토요일</div><div class="dd">D-8</div></div>
+      <div class="body">
+        <div class="title">대한신경과학회 추계 전공의 통합교육</div>
+        <div class="meta">대한신경과학회 · 백범김구기념관 컨벤션홀</div>
+        <div class="tags"><span class="tag dept">신경·정신</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 4점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="http://www.healthmedia.co.kr/news/articleView.html?idxno=107411" target="_blank" rel="noopener">메디칼허브 12월 학술일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-12|대한척추외과학회 연수강좌">
+      <div class="date"><div class="d">12/12</div><div class="w">토요일</div><div class="dd">D-8</div></div>
+      <div class="body">
+        <div class="title">대한척추외과학회 연수강좌</div>
+        <div class="meta">대한척추외과학회 · 신촌세브란스병원 6층 은명대강당</div>
+        <div class="tags"><span class="tag dept">정형·통증</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 6점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.koa.or.kr/schedule/" target="_blank" rel="noopener">대한정형외과학회 학회 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-12|대한혈관학회 동계학술대회">
+      <div class="date"><div class="d">12/12</div><div class="w">토요일</div><div class="dd">D-8</div></div>
+      <div class="body">
+        <div class="title">대한혈관학회 동계학술대회</div>
+        <div class="meta">대한혈관학회 · 그랜드 인터컨티넨탈 서울 파르나스</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 5점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.circulation.or.kr/bbs/?code=meeting" target="_blank" rel="noopener">대한심장학회 학술행사</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-12|동계 내과개원의 연수강좌">
+      <div class="date"><div class="d">12/12</div><div class="w">토요일</div><div class="dd">D-8</div></div>
+      <div class="body">
+        <div class="title">동계 내과개원의 연수강좌</div>
+        <div class="meta">내과학회 평생교육 등록 행사 · 경희의료원 의생명연구동 지하 1층 제1세미나실</div>
+        <div class="tags"><span class="tag dept">내과</span><span class="tag">서울</span><span class="tag">지회·의사회</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-12|아산이과포럼 (Asan Forum on Otology-Neurotology)">
+      <div class="date"><div class="d">12/12</div><div class="w">토요일</div><div class="dd">D-8</div></div>
+      <div class="body">
+        <div class="title">아산이과포럼 (Asan Forum on Otology-Neurotology)</div>
+        <div class="meta">서울아산병원 · 아산생명과학연구원 소강당</div>
+        <div class="tags"><span class="tag dept">이비인후과</span><span class="tag">서울</span><span class="tag">병원 연수강좌</span><span class="tag cme">연수평점 6점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.korl.or.kr/conference/calendar_list.php?year=2026&amp;month=11" target="_blank" rel="noopener">대한이비인후과학회 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-12|영남심초음파 동계 워크샵">
+      <div class="date"><div class="d">12/12</div><div class="w">토요일</div><div class="dd">D-8</div></div>
+      <div class="body">
+        <div class="title">영남심초음파 동계 워크샵</div>
+        <div class="meta">한국심초음파학회 영남지회 · 계명대학교 의과대학 1층 존슨홀</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag">대구·경북</span><span class="tag">지회·의사회</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a> · <a href="https://www.ksecho.org/academic_event/annual_schedule_all.php" target="_blank" rel="noopener">한국심초음파학회 연간일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-12|제15회 대한임상뇌전증연구학회 학술대회">
+      <div class="date"><div class="d">12/12</div><div class="w">토요일</div><div class="dd">D-8</div></div>
+      <div class="body">
+        <div class="title">제15회 대한임상뇌전증연구학회 학술대회</div>
+        <div class="meta">대한임상뇌전증연구학회 · 서울대 연건캠퍼스 융합관 박희택홀</div>
+        <div class="tags"><span class="tag dept">신경·정신</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 6점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="http://www.healthmedia.co.kr/news/articleView.html?idxno=107411" target="_blank" rel="noopener">메디칼허브 12월 학술일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-12|제2차 대한항균요법학회 항생제 적정사용관리(ASP) 보수교육">
+      <div class="date"><div class="d">12/12</div><div class="w">토요일</div><div class="dd">D-8</div></div>
+      <div class="body">
+        <div class="title">제2차 대한항균요법학회 항생제 적정사용관리(ASP) 보수교육</div>
+        <div class="meta">대한항균요법학회 · 순천향대학교 서울병원 동은대강당</div>
+        <div class="tags"><span class="tag dept">감염</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 6점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-12|제31차 영남 내과계 신이식연구회 심포지엄">
+      <div class="date"><div class="d">12/12</div><div class="w">토요일</div><div class="dd">D-8</div></div>
+      <div class="body">
+        <div class="title">제31차 영남 내과계 신이식연구회 심포지엄</div>
+        <div class="meta">영남내과계 신이식연구회 · 계명대학교 동산병원 5층 시온실</div>
+        <div class="tags"><span class="tag dept">신장</span><span class="tag">대구·경북</span><span class="tag">지회·의사회</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-12|제6회 아산·세브란스 폐고혈압 공동 심포지엄 (PH Academy 2026)">
+      <div class="date"><div class="d">12/12</div><div class="w">토요일</div><div class="dd">D-8</div></div>
+      <div class="body">
+        <div class="title">제6회 아산·세브란스 폐고혈압 공동 심포지엄 (PH Academy 2026)</div>
+        <div class="meta">서울아산병원·세브란스병원 · 서울아산병원 동관 6층 소강당</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag dept">호흡기·알레르기</span><span class="tag">서울</span><span class="tag">병원 연수강좌</span><span class="tag cme">연수평점 6점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.ksecho.org/academic_event/annual_schedule_all.php" target="_blank" rel="noopener">한국심초음파학회 연간일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-12|제7회 노인신장학연구회 연수강좌">
+      <div class="date"><div class="d">12/12</div><div class="w">토요일</div><div class="dd">D-8</div></div>
+      <div class="body">
+        <div class="title">제7회 노인신장학연구회 연수강좌</div>
+        <div class="meta">대한신장학회 노인신장학연구회 · 양재 aT센터 4층 창조룸</div>
+        <div class="tags"><span class="tag dept">신장</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 4점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a> · <a href="http://www.healthmedia.co.kr/news/articleView.html?idxno=107411" target="_blank" rel="noopener">메디칼허브 12월 학술일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-12|중증천식 심포지엄">
+      <div class="date"><div class="d">12/12</div><div class="w">토요일</div><div class="dd">D-8</div></div>
+      <div class="body">
+        <div class="title">중증천식 심포지엄</div>
+        <div class="meta">대한천식알레르기학회 · aT센터</div>
+        <div class="tags"><span class="tag dept">호흡기·알레르기</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-12|VT Symposium 2026">
+      <div class="date"><div class="d">12/12</div><div class="w">토요일</div><div class="dd">D-8</div></div>
+      <div class="body">
+        <div class="title">VT Symposium 2026</div>
+        <div class="meta">대한부정맥학회 · 삼성서울병원 지하 1층 대강당</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 5점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="http://www.healthmedia.co.kr/news/articleView.html?idxno=107411" target="_blank" rel="noopener">메디칼허브 12월 학술일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-13|10th Daegu Advanced Heart Failure Symposium">
+      <div class="date"><div class="d">12/13</div><div class="w">일요일</div><div class="dd">D-9</div></div>
+      <div class="body">
+        <div class="title">10th Daegu Advanced Heart Failure Symposium</div>
+        <div class="meta">계명대학교 동산병원 · 계명대학교 동산병원 5층 시온실</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag">대구·경북</span><span class="tag">병원 연수강좌</span><span class="tag cme">연수평점 4점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-13|대한노인여성의학회 제38차 추계학술대회 및 연수강좌">
+      <div class="date"><div class="d">12/13</div><div class="w">일요일</div><div class="dd">D-9</div></div>
+      <div class="body">
+        <div class="title">대한노인여성의학회 제38차 추계학술대회 및 연수강좌</div>
+        <div class="meta">대한노인여성의학회 · 건국대학교병원 대강당</div>
+        <div class="tags"><span class="tag dept">산부인과</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 6점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://ksog.org/bbs/?code=koreano&amp;mode=calendar" target="_blank" rel="noopener">대한산부인과학회 학술행사 달력</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-13|대한중재신장학연구회 연수강좌">
+      <div class="date"><div class="d">12/13</div><div class="w">일요일</div><div class="dd">D-9</div></div>
+      <div class="body">
+        <div class="title">대한중재신장학연구회 연수강좌</div>
+        <div class="meta">대한중재신장학연구회 · 서울성모병원 본관 지하 1층 대강당</div>
+        <div class="tags"><span class="tag dept">신장</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 6점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a> · <a href="http://www.healthmedia.co.kr/news/articleView.html?idxno=107411" target="_blank" rel="noopener">메디칼허브 12월 학술일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-13|삼성서울병원 제13회 모아집중치료센터 심포지엄 (온라인)">
+      <div class="date"><div class="d">12/13</div><div class="w">일요일</div><div class="dd">D-9</div></div>
+      <div class="body">
+        <div class="title">삼성서울병원 제13회 모아집중치료센터 심포지엄 (온라인)</div>
+        <div class="meta">삼성서울병원 · 온라인</div>
+        <div class="tags"><span class="tag dept">산부인과</span><span class="tag">온라인</span><span class="tag">병원 연수강좌</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://ksog.org/bbs/?code=koreano&amp;mode=calendar" target="_blank" rel="noopener">대한산부인과학회 학술행사 달력</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-13|제13회 Cadaver Workshop">
+      <div class="date"><div class="d">12/13</div><div class="w">일요일</div><div class="dd">D-9</div></div>
+      <div class="body">
+        <div class="title">제13회 Cadaver Workshop</div>
+        <div class="meta">대한정형통증의학회·대한정형외과초음파학회 · 고려대학교 의과대학 5층 실용해부센터</div>
+        <div class="tags"><span class="tag dept">정형·통증</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 4점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.koa.or.kr/schedule/" target="_blank" rel="noopener">대한정형외과학회 학회 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-13|제16회 부산대학교 의과대학 산부인과학교실 연수강좌">
+      <div class="date"><div class="d">12/13</div><div class="w">일요일</div><div class="dd">D-9</div></div>
+      <div class="body">
+        <div class="title">제16회 부산대학교 의과대학 산부인과학교실 연수강좌</div>
+        <div class="meta">부산대학교 의과대학 산부인과 · 부산 벡스코 제2전시장</div>
+        <div class="tags"><span class="tag dept">산부인과</span><span class="tag">부산·울산·경남</span><span class="tag">병원 연수강좌</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://ksog.org/bbs/?code=koreano&amp;mode=calendar" target="_blank" rel="noopener">대한산부인과학회 학술행사 달력</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-13|제22회 정형외과 기초과학 연수강좌">
+      <div class="date"><div class="d">12/13</div><div class="w">일요일</div><div class="dd">D-9</div></div>
+      <div class="body">
+        <div class="title">제22회 정형외과 기초과학 연수강좌</div>
+        <div class="meta">대한정형외과연구학회 · 고려대학교 안암병원 유광사홀</div>
+        <div class="tags"><span class="tag dept">정형·통증</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 6점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.koa.or.kr/schedule/" target="_blank" rel="noopener">대한정형외과학회 학회 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-13|제26회 전정 워크숍">
+      <div class="date"><div class="d">12/13</div><div class="w">일요일</div><div class="dd">D-9</div></div>
+      <div class="body">
+        <div class="title">제26회 전정 워크숍</div>
+        <div class="meta">전정 워크숍 · 장소 미표기, 공지 확인 필요</div>
+        <div class="tags"><span class="tag dept">이비인후과</span><span class="tag warn">지역 미확인</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.korl.or.kr/conference/calendar_list.php?year=2026&amp;month=11" target="_blank" rel="noopener">대한이비인후과학회 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-15|대한내분비학회 부울경지회 12월 정기집담회">
+      <div class="date"><div class="d">12/15</div><div class="w">화요일</div><div class="dd">D-11</div></div>
+      <div class="body">
+        <div class="title">대한내분비학회 부울경지회 12월 정기집담회</div>
+        <div class="meta">대한내분비학회 부울경지회 · 롯데호텔 부산 3층 펄룸</div>
+        <div class="tags"><span class="tag dept">내분비·당뇨</span><span class="tag">부산·울산·경남</span><span class="tag">지회·의사회</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-16|대한신장학회 대전세종충청지회 신장병 연수강좌">
+      <div class="date"><div class="d">12/16</div><div class="w">수요일</div><div class="dd">D-12</div></div>
+      <div class="body">
+        <div class="title">대한신장학회 대전세종충청지회 신장병 연수강좌</div>
+        <div class="meta">대한신장학회 대전세종충청지회 · 롯데시티호텔 크리스탈볼룸</div>
+        <div class="tags"><span class="tag dept">신장</span><span class="tag">대전·충청</span><span class="tag">지회·의사회</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-17|제51회 DAWAS 웨비나 (온라인)">
+      <div class="date"><div class="d">12/17</div><div class="w">목요일</div><div class="dd">D-13</div></div>
+      <div class="body">
+        <div class="title">제51회 DAWAS 웨비나 (온라인)</div>
+        <div class="meta">한국지질·동맥경화학회 · 온라인</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag dept">내분비·당뇨</span><span class="tag">온라인</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.lipid.or.kr/conferences_journals/schedule_list.php" target="_blank" rel="noopener">한국지질·동맥경화학회 학술일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-18|대한간암학회 제75차 Single Topic Conference">
+      <div class="date"><div class="d">12/18</div><div class="w">금요일</div><div class="dd">D-14</div></div>
+      <div class="body">
+        <div class="title">대한간암학회 제75차 Single Topic Conference</div>
+        <div class="meta">대한간암학회 · 건국대학교병원 대강당(지하 3층)</div>
+        <div class="tags"><span class="tag dept">소화기</span><span class="tag dept">종양·혈액</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-18|대한결핵 및 호흡기학회 12월 전북지회">
+      <div class="date"><div class="d">12/18</div><div class="w">금요일</div><div class="dd">D-14</div></div>
+      <div class="body">
+        <div class="title">대한결핵 및 호흡기학회 12월 전북지회</div>
+        <div class="meta">대한결핵 및 호흡기학회 · 원광대학교병원 교수연구동 5층 은혜홀</div>
+        <div class="tags"><span class="tag dept">호흡기·알레르기</span><span class="tag">광주·전라</span><span class="tag">지회·의사회</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-18|대한소화기학회 줄기세포 연구 심포지움">
+      <div class="date"><div class="d">12/18</div><div class="w">금요일</div><div class="dd">D-14</div></div>
+      <div class="body">
+        <div class="title">대한소화기학회 줄기세포 연구 심포지움</div>
+        <div class="meta">대한소화기학회 · 서울성모병원 의생명산업연구원 2층 대강당</div>
+        <div class="tags"><span class="tag dept">소화기</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="http://www.healthmedia.co.kr/news/articleView.html?idxno=107411" target="_blank" rel="noopener">메디칼허브 12월 학술일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-18|대한신경중재치료의학회 국제학술대회 및 정기학술대회">
+      <div class="date"><div class="d">12/18</div><div class="w">~ 12/19</div><div class="dd">D-14</div></div>
+      <div class="body">
+        <div class="title">대한신경중재치료의학회 국제학술대회 및 정기학술대회</div>
+        <div class="meta">대한신경중재치료의학회 · 코엑스 마곡</div>
+        <div class="tags"><span class="tag dept">신경·정신</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kams.or.kr/bbs/?code=ws" target="_blank" rel="noopener">대한의학회 학술대회 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-18|제28회 심근경색연구회 동계 심포지엄">
+      <div class="date"><div class="d">12/18</div><div class="w">~ 12/19</div><div class="dd">D-14</div></div>
+      <div class="body">
+        <div class="title">제28회 심근경색연구회 동계 심포지엄</div>
+        <div class="meta">심근경색연구회 · 서울</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.circulation.or.kr/bbs/?code=meeting" target="_blank" rel="noopener">대한심장학회 학술행사</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-19|2nd Lymphoid Malignancy Symposium">
+      <div class="date"><div class="d">12/19</div><div class="w">토요일</div><div class="dd">D-15</div></div>
+      <div class="body">
+        <div class="title">2nd Lymphoid Malignancy Symposium</div>
+        <div class="meta">대한혈액학회 · 여수엑스포 컨벤션센터 컨퍼런스홀 1층</div>
+        <div class="tags"><span class="tag dept">종양·혈액</span><span class="tag">광주·전라</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-19|대한고관절학회 제28회 연수강좌">
+      <div class="date"><div class="d">12/19</div><div class="w">토요일</div><div class="dd">D-15</div></div>
+      <div class="body">
+        <div class="title">대한고관절학회 제28회 연수강좌</div>
+        <div class="meta">대한고관절학회 · 이화여자대학교 의과대학 계림홀</div>
+        <div class="tags"><span class="tag dept">정형·통증</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 6점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.koa.or.kr/schedule/" target="_blank" rel="noopener">대한정형외과학회 학회 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-19|대한심장학회 심장종양학연구회 동계심포지움">
+      <div class="date"><div class="d">12/19</div><div class="w">토요일</div><div class="dd">D-15</div></div>
+      <div class="body">
+        <div class="title">대한심장학회 심장종양학연구회 동계심포지움</div>
+        <div class="meta">대한심장학회 심장종양학연구회 · 서울성모병원 대강당</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag dept">종양·혈액</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 5점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a> · <a href="http://www.healthmedia.co.kr/news/articleView.html?idxno=107411" target="_blank" rel="noopener">메디칼허브 12월 학술일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-19|바이러스간염 연구회 심포지움">
+      <div class="date"><div class="d">12/19</div><div class="w">토요일</div><div class="dd">D-15</div></div>
+      <div class="body">
+        <div class="title">바이러스간염 연구회 심포지움</div>
+        <div class="meta">대한간학회 바이러스간염연구회 · 고려대학교 의과대학 2층 유광사홀</div>
+        <div class="tags"><span class="tag dept">소화기</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-19|부산울산경남 뇌졸중학회 추계 심포지움">
+      <div class="date"><div class="d">12/19</div><div class="w">토요일</div><div class="dd">D-15</div></div>
+      <div class="body">
+        <div class="title">부산울산경남 뇌졸중학회 추계 심포지움</div>
+        <div class="meta">대한뇌졸중학회 · 해운대백병원 대강당</div>
+        <div class="tags"><span class="tag dept">신경·정신</span><span class="tag">부산·울산·경남</span><span class="tag">지회·의사회</span><span class="tag cme">연수평점 4점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="http://www.healthmedia.co.kr/news/articleView.html?idxno=107411" target="_blank" rel="noopener">메디칼허브 12월 학술일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-20|대한견·주관절의학회 제24차 연수강좌">
+      <div class="date"><div class="d">12/20</div><div class="w">일요일</div><div class="dd">D-16</div></div>
+      <div class="body">
+        <div class="title">대한견·주관절의학회 제24차 연수강좌</div>
+        <div class="meta">대한견·주관절의학회 · 한림대성심병원 제2별관 5층 일송문화홀</div>
+        <div class="tags"><span class="tag dept">정형·통증</span><span class="tag warn">지역 미확인</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 6점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.koa.or.kr/schedule/" target="_blank" rel="noopener">대한정형외과학회 학회 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-20|대한고혈압학회 제91회 서울 개원의 및 전공의 연수강좌">
+      <div class="date"><div class="d">12/20</div><div class="w">일요일</div><div class="dd">D-16</div></div>
+      <div class="body">
+        <div class="title">대한고혈압학회 제91회 서울 개원의 및 전공의 연수강좌</div>
+        <div class="meta">대한고혈압학회 · 콘래드 호텔 서울 5층 파크볼룸</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 6점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.koreanhypertension.org/news/notice?mode=read&amp;idno=10480" target="_blank" rel="noopener">대한고혈압학회 공지·학술행사</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-20|서울성모병원 권역모자의료 심포지엄">
+      <div class="date"><div class="d">12/20</div><div class="w">일요일</div><div class="dd">D-16</div></div>
+      <div class="body">
+        <div class="title">서울성모병원 권역모자의료 심포지엄</div>
+        <div class="meta">서울성모병원 권역모자의료센터 · 가톨릭대학교 옴니버스파크 플랜티컨벤션</div>
+        <div class="tags"><span class="tag dept">산부인과</span><span class="tag warn">지역 미확인</span><span class="tag">병원 연수강좌</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://ksog.org/bbs/?code=koreano&amp;mode=calendar" target="_blank" rel="noopener">대한산부인과학회 학술행사 달력</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-21|대한결핵 및 호흡기학회 제113차 광주전남지회">
+      <div class="date"><div class="d">12/21</div><div class="w">월요일</div><div class="dd">D-17</div></div>
+      <div class="body">
+        <div class="title">대한결핵 및 호흡기학회 제113차 광주전남지회</div>
+        <div class="meta">대한결핵 및 호흡기학회 · 조선대학교병원 의성관 5층 김동국홀</div>
+        <div class="tags"><span class="tag dept">호흡기·알레르기</span><span class="tag">광주·전라</span><span class="tag">지회·의사회</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2026-12-26|제31회 류마티스임상진료연구회 심포지엄 (온라인)">
+      <div class="date"><div class="d">12/26</div><div class="w">토요일</div><div class="dd">D-22</div></div>
+      <div class="body">
+        <div class="title">제31회 류마티스임상진료연구회 심포지엄 (온라인)</div>
+        <div class="meta">대한류마티스학회 · 온라인</div>
+        <div class="tags"><span class="tag dept">류마티스</span><span class="tag">온라인</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></span>
+          
+        </div>
+      </div>
+    </article></details><details class="mgroup" data-m="2027-01"><summary class="month">2027년 1월<span>17건</span></summary><article class="event" data-id="2027-01-03|2027년 산부인과 전공의 연수강좌">
+      <div class="date"><div class="d">1/3</div><div class="w">일요일</div><div class="dd">D-30</div></div>
+      <div class="body">
+        <div class="title">2027년 산부인과 전공의 연수강좌</div>
+        <div class="meta">고려대학교 유광사홀</div>
+        <div class="tags"><span class="tag dept">산부인과</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://ksog.org/bbs/?code=koreano&amp;mode=calendar" target="_blank" rel="noopener">대한산부인과학회 학술행사 달력</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-01-07|KSIC 2027 (대한심혈관중재학회 제23회 동계국제학술대회)">
+      <div class="date"><div class="d">1/7</div><div class="w">~ 1/9</div><div class="dd">D-34</div></div>
+      <div class="body">
+        <div class="title">KSIC 2027 (대한심혈관중재학회 제23회 동계국제학술대회)</div>
+        <div class="meta">대한심혈관중재학회 · 서울 신라호텔</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.ksecho.org/academic_event/annual_schedule_all.php" target="_blank" rel="noopener">한국심초음파학회 연간일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-01-09|대한간학회 간경변증연구회 동계 심포지엄">
+      <div class="date"><div class="d">1/9</div><div class="w">토요일</div><div class="dd">D-36</div></div>
+      <div class="body">
+        <div class="title">대한간학회 간경변증연구회 동계 심포지엄</div>
+        <div class="meta">대한간학회 간경변증연구회 · 건국대학교병원 대강당</div>
+        <div class="tags"><span class="tag dept">소화기</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kasl.org/event/index.php?ecode=plenary" target="_blank" rel="noopener">대한간학회 학술행사</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-01-10|연세 코수술·비부비동종양·코성형 해부실습">
+      <div class="date"><div class="d">1/10</div><div class="w">~ 1/17</div><div class="dd">D-37</div></div>
+      <div class="body">
+        <div class="title">연세 코수술·비부비동종양·코성형 해부실습</div>
+        <div class="meta">연세대학교 의과대학 · 연세대 의대 수술해부교육센터</div>
+        <div class="tags"><span class="tag dept">이비인후과</span><span class="tag">서울</span><span class="tag">병원 연수강좌</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.korl.or.kr/conference/calendar_list.php?year=2026&amp;month=11" target="_blank" rel="noopener">대한이비인후과학회 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-01-15|3rd Asian Bone Marrow Failure Syndromes Symposium">
+      <div class="date"><div class="d">1/15</div><div class="w">~ 1/17</div><div class="dd">D-42</div></div>
+      <div class="body">
+        <div class="title">3rd Asian Bone Marrow Failure Syndromes Symposium</div>
+        <div class="meta">대한혈액학회 · 그랜드 워커힐 서울</div>
+        <div class="tags"><span class="tag dept">종양·혈액</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kams.or.kr/bbs/?code=ws" target="_blank" rel="noopener">대한의학회 학술대회 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-01-16|2027년 기초과학연구회 동계심포지엄">
+      <div class="date"><div class="d">1/16</div><div class="w">토요일</div><div class="dd">D-43</div></div>
+      <div class="body">
+        <div class="title">2027년 기초과학연구회 동계심포지엄</div>
+        <div class="meta">대한심장학회 기초과학연구회 · 마곡 대웅제약연구소 베어홀</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag">서울</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 4점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.circulation.or.kr/bbs/?code=meeting" target="_blank" rel="noopener">대한심장학회 학술행사</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-01-16|대한부인종양학회 제8회 동계학술대회">
+      <div class="date"><div class="d">1/16</div><div class="w">토요일</div><div class="dd">D-43</div></div>
+      <div class="body">
+        <div class="title">대한부인종양학회 제8회 동계학술대회</div>
+        <div class="meta">대한부인종양학회 · 미정</div>
+        <div class="tags"><span class="tag dept">산부인과</span><span class="tag warn">지역 미확인</span><span class="tag">전국 학회</span></div>
+        <div class="note">장소는 학회 공지로 확인해 주세요.</div>
+        <div class="foot-row">
+          <span>출처: <a href="https://ksog.org/bbs/?code=koreano&amp;mode=calendar" target="_blank" rel="noopener">대한산부인과학회 학술행사 달력</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-01-16|여성심장질환연구회 동계심포지엄">
+      <div class="date"><div class="d">1/16</div><div class="w">토요일</div><div class="dd">D-43</div></div>
+      <div class="body">
+        <div class="title">여성심장질환연구회 동계심포지엄</div>
+        <div class="meta">여성심장질환연구회 · 미정</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag warn">지역 미확인</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.circulation.or.kr/bbs/?code=meeting" target="_blank" rel="noopener">대한심장학회 학술행사</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-01-16|제52회 한국심초음파학회 워크샵">
+      <div class="date"><div class="d">1/16</div><div class="w">토요일</div><div class="dd">D-43</div></div>
+      <div class="body">
+        <div class="title">제52회 한국심초음파학회 워크샵</div>
+        <div class="meta">한국심초음파학회 · 아주대학교병원 (수원)</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag">경기·인천</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.ksecho.org/academic_event/annual_schedule_all.php" target="_blank" rel="noopener">한국심초음파학회 연간일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-01-17|제17회 개원의를 위한 가톨릭 이비인후과 심포지엄">
+      <div class="date"><div class="d">1/17</div><div class="w">일요일</div><div class="dd">D-44</div></div>
+      <div class="body">
+        <div class="title">제17회 개원의를 위한 가톨릭 이비인후과 심포지엄</div>
+        <div class="meta">가톨릭 이비인후과 · 서울성모병원 본관 지하 1층 대강당</div>
+        <div class="tags"><span class="tag dept">이비인후과</span><span class="tag">서울</span><span class="tag">병원 연수강좌</span><span class="tag cme">연수평점 5점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.korl.or.kr/conference/calendar_list.php?year=2026&amp;month=11" target="_blank" rel="noopener">대한이비인후과학회 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-01-22|유전체 및 정밀의료연구회 동계심포지움">
+      <div class="date"><div class="d">1/22</div><div class="w">금요일</div><div class="dd">D-49</div></div>
+      <div class="body">
+        <div class="title">유전체 및 정밀의료연구회 동계심포지움</div>
+        <div class="meta">유전체 및 정밀의료연구회 · 미정</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag warn">지역 미확인</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.circulation.or.kr/bbs/?code=meeting" target="_blank" rel="noopener">대한심장학회 학술행사</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-01-23|제12회 AMC Surgical Critical Care Symposium">
+      <div class="date"><div class="d">1/23</div><div class="w">토요일</div><div class="dd">D-50</div></div>
+      <div class="body">
+        <div class="title">제12회 AMC Surgical Critical Care Symposium</div>
+        <div class="meta">서울아산병원 중환자외상외과 · 서울아산병원 동관 대강당</div>
+        <div class="tags"><span class="tag dept">외과</span><span class="tag">서울</span><span class="tag">병원 연수강좌</span><span class="tag cme">연수평점 3점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.amc.seoul.kr/asan/academy/event/eventDetail.do?eventId=1646" target="_blank" rel="noopener">서울아산병원 학술행사 안내 (Surgical Critical Care Symposium)</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-01-30|제18회 대한간학회 부산울산경남지회 간질환 연수강좌">
+      <div class="date"><div class="d">1/30</div><div class="w">토요일</div><div class="dd">D-57</div></div>
+      <div class="body">
+        <div class="title">제18회 대한간학회 부산울산경남지회 간질환 연수강좌</div>
+        <div class="meta">대한간학회 부산울산경남지회 · 인제대학교 해운대백병원 5층 대강당</div>
+        <div class="tags"><span class="tag dept">소화기</span><span class="tag">부산·울산·경남</span><span class="tag">지회·의사회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kasl.org/event/index.php?ecode=plenary" target="_blank" rel="noopener">대한간학회 학술행사</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-01-31|대한간학회 대구경북지회 연수강좌">
+      <div class="date"><div class="d">1/31</div><div class="w">일요일</div><div class="dd">D-58</div></div>
+      <div class="body">
+        <div class="title">대한간학회 대구경북지회 연수강좌</div>
+        <div class="meta">대한간학회 대구경북지회 · 장소 미정</div>
+        <div class="tags"><span class="tag dept">소화기</span><span class="tag">대구·경북</span><span class="tag">지회·의사회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kasl.org/event/index.php?ecode=plenary" target="_blank" rel="noopener">대한간학회 학술행사</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-01-31|대한골다공증학회 경인지역 연수강좌">
+      <div class="date"><div class="d">1/31</div><div class="w">일요일</div><div class="dd">D-58</div></div>
+      <div class="body">
+        <div class="title">대한골다공증학회 경인지역 연수강좌</div>
+        <div class="meta">대한골다공증학회 · 차바이오컴플렉스 (분당)</div>
+        <div class="tags"><span class="tag dept">내분비·당뇨</span><span class="tag dept">정형·통증</span><span class="tag">경기·인천</span><span class="tag">전국 학회</span><span class="tag cme">연수평점 6점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.koreanosteoporosis.or.kr/" target="_blank" rel="noopener">대한골다공증학회 행사일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-01-31|제20회 가톨릭대학교 의과대학 내과 연수강좌 (온라인)">
+      <div class="date"><div class="d">1/31</div><div class="w">일요일</div><div class="dd">D-58</div></div>
+      <div class="body">
+        <div class="title">제20회 가톨릭대학교 의과대학 내과 연수강좌 (온라인)</div>
+        <div class="meta">가톨릭대학교 의과대학 · 온라인 (VOD 송출)</div>
+        <div class="tags"><span class="tag dept">내과</span><span class="tag">온라인</span><span class="tag">병원 연수강좌</span><span class="tag cme">연수평점 6점</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.ksecho.org/academic_event/annual_schedule_all.php" target="_blank" rel="noopener">한국심초음파학회 연간일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-01-31|제29회 개원의·전공의를 위한 산부인과 최신지견">
+      <div class="date"><div class="d">1/31</div><div class="w">일요일</div><div class="dd">D-58</div></div>
+      <div class="body">
+        <div class="title">제29회 개원의·전공의를 위한 산부인과 최신지견</div>
+        <div class="meta">가톨릭대학교 산부인과학교실·한국여성암연구재단 · 가톨릭대학교 성의회관 마리아홀</div>
+        <div class="tags"><span class="tag dept">산부인과</span><span class="tag">서울</span><span class="tag">병원 연수강좌</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://ksog.org/bbs/?code=koreano&amp;mode=calendar" target="_blank" rel="noopener">대한산부인과학회 학술행사 달력</a></span>
+          
+        </div>
+      </div>
+    </article></details><details class="mgroup" data-m="2027-02"><summary class="month">2027년 2월<span>3건</span></summary><article class="event" data-id="2027-02-14|대한보조생식학회 제48차 학술대회">
+      <div class="date"><div class="d">2/14</div><div class="w">일요일</div><div class="dd">D-72</div></div>
+      <div class="body">
+        <div class="title">대한보조생식학회 제48차 학술대회</div>
+        <div class="meta">대한보조생식학회 · 분당서울대학교병원 헬스케어혁신파크 대강당</div>
+        <div class="tags"><span class="tag dept">산부인과</span><span class="tag">경기·인천</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://ksog.org/bbs/?code=koreano&amp;mode=calendar" target="_blank" rel="noopener">대한산부인과학회 학술행사 달력</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-02-26|스마트헬스연구회 동계심포지엄">
+      <div class="date"><div class="d">2/26</div><div class="w">금요일</div><div class="dd">D-84</div></div>
+      <div class="body">
+        <div class="title">스마트헬스연구회 동계심포지엄</div>
+        <div class="meta">스마트헬스연구회 · 서울아산병원 연구원 지하 대강당</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.circulation.or.kr/bbs/?code=meeting" target="_blank" rel="noopener">대한심장학회 학술행사</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-02-27|KSN-BRC 2027 (제20회 Board Review Course)">
+      <div class="date"><div class="d">2/27</div><div class="w">~ 2/28</div><div class="dd">D-85</div></div>
+      <div class="body">
+        <div class="title">KSN-BRC 2027 (제20회 Board Review Course)</div>
+        <div class="meta">대한신장학회 · 가톨릭대학교 성의회관 마리아홀</div>
+        <div class="tags"><span class="tag dept">신장</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://ksn.or.kr/bbs/?code=schedule" target="_blank" rel="noopener">대한신장학회 학술행사 일정</a></span>
+          
+        </div>
+      </div>
+    </article></details><details class="mgroup" data-m="2027-03"><summary class="month">2027년 3월<span>7건</span></summary><article class="event" data-id="2027-03-05|대한간암학회 제21차 정기학술대회">
+      <div class="date"><div class="d">3/5</div><div class="w">금요일</div><div class="dd">D-91</div></div>
+      <div class="body">
+        <div class="title">대한간암학회 제21차 정기학술대회</div>
+        <div class="meta">대한간암학회 · 롯데호텔 서울</div>
+        <div class="tags"><span class="tag dept">소화기</span><span class="tag dept">종양·혈액</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kasl.org/event/index.php?ecode=plenary" target="_blank" rel="noopener">대한간학회 학술행사</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-03-06|비염·면역요법/알레르겐 심포지엄">
+      <div class="date"><div class="d">3/6</div><div class="w">토요일</div><div class="dd">D-92</div></div>
+      <div class="body">
+        <div class="title">비염·면역요법/알레르겐 심포지엄</div>
+        <div class="meta">대한천식알레르기학회 · aT센터 3층 세계로룸</div>
+        <div class="tags"><span class="tag dept">호흡기·알레르기</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.allergy.or.kr/board/event-schedule" target="_blank" rel="noopener">대한천식알레르기학회 행사일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-03-13|대한간학회 제45회 춘계 Single Topic Symposium">
+      <div class="date"><div class="d">3/13</div><div class="w">토요일</div><div class="dd">D-99</div></div>
+      <div class="body">
+        <div class="title">대한간학회 제45회 춘계 Single Topic Symposium</div>
+        <div class="meta">대한간학회 · 강릉컨벤션센터</div>
+        <div class="tags"><span class="tag dept">소화기</span><span class="tag">강원</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kasl.org/event/index.php?ecode=plenary" target="_blank" rel="noopener">대한간학회 학술행사</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-03-13|제73차 대한비과학회 춘계학술대회">
+      <div class="date"><div class="d">3/13</div><div class="w">~ 3/14</div><div class="dd">D-99</div></div>
+      <div class="body">
+        <div class="title">제73차 대한비과학회 춘계학술대회</div>
+        <div class="meta">대한비과학회 · 미정</div>
+        <div class="tags"><span class="tag dept">이비인후과</span><span class="tag warn">지역 미확인</span><span class="tag">전국 학회</span></div>
+        <div class="note">이비인후과학회 달력에 날짜만 올라와 있어요. 장소는 학회 공지로 확인해 주세요.</div>
+        <div class="foot-row">
+          <span>출처: <a href="https://www.korl.or.kr/conference/calendar_list.php?year=2026&amp;month=11" target="_blank" rel="noopener">대한이비인후과학회 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-03-18|HBP Surgery Week 2027 (한국간담췌외과학회 국제학술대회·제66차 정기학술대회)">
+      <div class="date"><div class="d">3/18</div><div class="w">~ 3/20</div><div class="dd">D-104</div></div>
+      <div class="body">
+        <div class="title">HBP Surgery Week 2027 (한국간담췌외과학회 국제학술대회·제66차 정기학술대회)</div>
+        <div class="meta">한국간담췌외과학회 · 더그랜드롯데 서울</div>
+        <div class="tags"><span class="tag dept">외과</span><span class="tag dept">소화기</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.hbpsurgery.org/" target="_blank" rel="noopener">한국간담췌외과학회 HBP Surgery Week 2027</a> · <a href="https://www.kasl.org/event/index.php?ecode=plenary" target="_blank" rel="noopener">대한간학회 학술행사</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-03-21|제11차 대한산부인과초음파학회 전공의 및 초심자 연수강좌">
+      <div class="date"><div class="d">3/21</div><div class="w">일요일</div><div class="dd">D-107</div></div>
+      <div class="body">
+        <div class="title">제11차 대한산부인과초음파학회 전공의 및 초심자 연수강좌</div>
+        <div class="meta">대한산부인과초음파학회 · 미정</div>
+        <div class="tags"><span class="tag dept">산부인과</span><span class="tag warn">지역 미확인</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://ksog.org/bbs/?code=koreano&amp;mode=calendar" target="_blank" rel="noopener">대한산부인과학회 학술행사 달력</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-03-28|제69차 알레르기 교육강좌">
+      <div class="date"><div class="d">3/28</div><div class="w">일요일</div><div class="dd">D-114</div></div>
+      <div class="body">
+        <div class="title">제69차 알레르기 교육강좌</div>
+        <div class="meta">대한천식알레르기학회 · 가톨릭의대 성의회관 마리아홀</div>
+        <div class="tags"><span class="tag dept">호흡기·알레르기</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.allergy.or.kr/board/event-schedule" target="_blank" rel="noopener">대한천식알레르기학회 행사일정</a></span>
+          
+        </div>
+      </div>
+    </article></details><details class="mgroup" data-m="2027-04"><summary class="month">2027년 4월<span>11건</span></summary><article class="event" data-id="2027-04-02|한국지질·동맥경화학회 춘계학술대회 (SoLA 2027)">
+      <div class="date"><div class="d">4/2</div><div class="w">~ 4/3</div><div class="dd">D-119</div></div>
+      <div class="body">
+        <div class="title">한국지질·동맥경화학회 춘계학술대회 (SoLA 2027)</div>
+        <div class="meta">한국지질·동맥경화학회 · 경주 화백컨벤션센터(HICO)</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag dept">내분비·당뇨</span><span class="tag">대구·경북</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.lipid.or.kr/conferences_journals/schedule_list.php" target="_blank" rel="noopener">한국지질·동맥경화학회 학술일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-04-02|KSGO International Conference 2027">
+      <div class="date"><div class="d">4/2</div><div class="w">~ 4/3</div><div class="dd">D-119</div></div>
+      <div class="body">
+        <div class="title">KSGO International Conference 2027</div>
+        <div class="meta">대한부인종양학회 · 수원컨벤션센터</div>
+        <div class="tags"><span class="tag dept">산부인과</span><span class="tag">경기·인천</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://ksog.org/bbs/?code=koreano&amp;mode=calendar" target="_blank" rel="noopener">대한산부인과학회 학술행사 달력</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-04-03|난치성 아토피피부염 심포지엄">
+      <div class="date"><div class="d">4/3</div><div class="w">토요일</div><div class="dd">D-120</div></div>
+      <div class="body">
+        <div class="title">난치성 아토피피부염 심포지엄</div>
+        <div class="meta">대한천식알레르기학회 · aT센터 3층 세계로룸</div>
+        <div class="tags"><span class="tag dept">호흡기·알레르기</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.allergy.or.kr/board/event-schedule" target="_blank" rel="noopener">대한천식알레르기학회 행사일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-04-04|대한골다공증학회 춘계연수강좌">
+      <div class="date"><div class="d">4/4</div><div class="w">일요일</div><div class="dd">D-121</div></div>
+      <div class="body">
+        <div class="title">대한골다공증학회 춘계연수강좌</div>
+        <div class="meta">대한골다공증학회 · 서울드래곤시티호텔 한라룸</div>
+        <div class="tags"><span class="tag dept">내분비·당뇨</span><span class="tag dept">정형·통증</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.koreanosteoporosis.or.kr/" target="_blank" rel="noopener">대한골다공증학회 행사일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-04-09|대한결핵 및 호흡기학회 춘계학술대회">
+      <div class="date"><div class="d">4/9</div><div class="w">~ 4/10</div><div class="dd">D-126</div></div>
+      <div class="body">
+        <div class="title">대한결핵 및 호흡기학회 춘계학술대회</div>
+        <div class="meta">대한결핵 및 호흡기학회 · 여수엑스포컨벤션센터</div>
+        <div class="tags"><span class="tag dept">호흡기·알레르기</span><span class="tag">광주·전라</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://new.lungkorea.org/board/notice/view/15045" target="_blank" rel="noopener">대한결핵 및 호흡기학회 2027 학술대회 안내</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-04-09|산부인과 통합학술대회 2027 (제주·전라 주최)">
+      <div class="date"><div class="d">4/9</div><div class="w">~ 4/10</div><div class="dd">D-126</div></div>
+      <div class="body">
+        <div class="title">산부인과 통합학술대회 2027 (제주·전라 주최)</div>
+        <div class="meta">대한산부인과학회 · 제주ICC</div>
+        <div class="tags"><span class="tag dept">산부인과</span><span class="tag">제주</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://ksog.org/bbs/?code=koreano&amp;mode=calendar" target="_blank" rel="noopener">대한산부인과학회 학술행사 달력</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-04-18|대한폐경학회 제67차 춘계연수강좌">
+      <div class="date"><div class="d">4/18</div><div class="w">일요일</div><div class="dd">D-135</div></div>
+      <div class="body">
+        <div class="title">대한폐경학회 제67차 춘계연수강좌</div>
+        <div class="meta">대한폐경학회 · 장소 미표기, 공지 확인 필요</div>
+        <div class="tags"><span class="tag dept">산부인과</span><span class="tag warn">지역 미확인</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://ksog.org/bbs/?code=koreano&amp;mode=calendar" target="_blank" rel="noopener">대한산부인과학회 학술행사 달력</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-04-23|대한간암학회 제10차 VCAMP">
+      <div class="date"><div class="d">4/23</div><div class="w">금요일</div><div class="dd">D-140</div></div>
+      <div class="body">
+        <div class="title">대한간암학회 제10차 VCAMP</div>
+        <div class="meta">대한간암학회 · 강릉아산병원 별관 지하 1층 대강당</div>
+        <div class="tags"><span class="tag dept">소화기</span><span class="tag dept">종양·혈액</span><span class="tag">강원</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://livercancer.or.kr/" target="_blank" rel="noopener">대한간암학회 행사안내</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-04-24|대한산부인과내시경학회 제27차 춘계연수강좌">
+      <div class="date"><div class="d">4/24</div><div class="w">토요일</div><div class="dd">D-141</div></div>
+      <div class="body">
+        <div class="title">대한산부인과내시경학회 제27차 춘계연수강좌</div>
+        <div class="meta">대한산부인과내시경학회 · 대구 인터불고</div>
+        <div class="tags"><span class="tag dept">산부인과</span><span class="tag">대구·경북</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://ksog.org/bbs/?code=koreano&amp;mode=calendar" target="_blank" rel="noopener">대한산부인과학회 학술행사 달력</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-04-25|대한피임생식보건학회 춘계 연수강좌">
+      <div class="date"><div class="d">4/25</div><div class="w">일요일</div><div class="dd">D-142</div></div>
+      <div class="body">
+        <div class="title">대한피임생식보건학회 춘계 연수강좌</div>
+        <div class="meta">대한피임생식보건학회 · 건국대학교병원 대강당</div>
+        <div class="tags"><span class="tag dept">산부인과</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://ksog.org/bbs/?code=koreano&amp;mode=calendar" target="_blank" rel="noopener">대한산부인과학회 학술행사 달력</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-04-25|제29차 대한산부인과초음파학회 개원의 연수강좌">
+      <div class="date"><div class="d">4/25</div><div class="w">일요일</div><div class="dd">D-142</div></div>
+      <div class="body">
+        <div class="title">제29차 대한산부인과초음파학회 개원의 연수강좌</div>
+        <div class="meta">대한산부인과초음파학회 · 미정</div>
+        <div class="tags"><span class="tag dept">산부인과</span><span class="tag warn">지역 미확인</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://ksog.org/bbs/?code=koreano&amp;mode=calendar" target="_blank" rel="noopener">대한산부인과학회 학술행사 달력</a></span>
+          
+        </div>
+      </div>
+    </article></details><details class="mgroup" data-m="2027-05"><summary class="month">2027년 5월<span>6건</span></summary><article class="event" data-id="2027-05-06|KAAACI Seoul International Congress 2027 (춘계학술대회)">
+      <div class="date"><div class="d">5/6</div><div class="w">~ 5/8</div><div class="dd">D-153</div></div>
+      <div class="body">
+        <div class="title">KAAACI Seoul International Congress 2027 (춘계학술대회)</div>
+        <div class="meta">대한천식알레르기학회 · 그랜드 워커힐 서울</div>
+        <div class="tags"><span class="tag dept">호흡기·알레르기</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.allergy.or.kr/board/event-schedule" target="_blank" rel="noopener">대한천식알레르기학회 행사일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-05-07|대한가정의학회 2027 춘계학술대회 (제4차 국제일차의료학회)">
+      <div class="date"><div class="d">5/7</div><div class="w">~ 5/9</div><div class="dd">D-154</div></div>
+      <div class="body">
+        <div class="title">대한가정의학회 2027 춘계학술대회 (제4차 국제일차의료학회)</div>
+        <div class="meta">대한가정의학회 · 수원컨벤션센터</div>
+        <div class="tags"><span class="tag dept">가정·노인</span><span class="tag">경기·인천</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kafm.or.kr/bbs/?code=notice&amp;number=74450&amp;mode=view" target="_blank" rel="noopener">대한가정의학회 2027 춘계학술대회 안내</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-05-19|KCR 2027 (제47차 대한류마티스학회 학술대회·제21차 국제심포지엄)">
+      <div class="date"><div class="d">5/19</div><div class="w">~ 5/21</div><div class="dd">D-166</div></div>
+      <div class="body">
+        <div class="title">KCR 2027 (제47차 대한류마티스학회 학술대회·제21차 국제심포지엄)</div>
+        <div class="meta">대한류마티스학회 · 그랜드 인터컨티넨탈 서울 파르나스</div>
+        <div class="tags"><span class="tag dept">류마티스</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://ksn.or.kr/bbs/?code=schedule" target="_blank" rel="noopener">대한신장학회 학술행사 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-05-22|제6회 대한산부인과로봇수술학회 춘계학술대회">
+      <div class="date"><div class="d">5/22</div><div class="w">토요일</div><div class="dd">D-169</div></div>
+      <div class="body">
+        <div class="title">제6회 대한산부인과로봇수술학회 춘계학술대회</div>
+        <div class="meta">대한산부인과로봇수술학회 · 세종대 대양AI센터 12층</div>
+        <div class="tags"><span class="tag dept">산부인과</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://ksog.org/bbs/?code=koreano&amp;mode=calendar" target="_blank" rel="noopener">대한산부인과학회 학술행사 달력</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-05-23|제22회 대한비과학회 전공의 길라잡이 (온라인)">
+      <div class="date"><div class="d">5/23</div><div class="w">일요일</div><div class="dd">D-170</div></div>
+      <div class="body">
+        <div class="title">제22회 대한비과학회 전공의 길라잡이 (온라인)</div>
+        <div class="meta">대한비과학회 · 온라인</div>
+        <div class="tags"><span class="tag dept">이비인후과</span><span class="tag">온라인</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.korl.or.kr/conference/calendar_list.php?year=2026&amp;month=11" target="_blank" rel="noopener">대한이비인후과학회 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-05-27|제40차 대한당뇨병학회 춘계학술대회">
+      <div class="date"><div class="d">5/27</div><div class="w">~ 5/29</div><div class="dd">D-174</div></div>
+      <div class="body">
+        <div class="title">제40차 대한당뇨병학회 춘계학술대회</div>
+        <div class="meta">대한당뇨병학회 · 제주신화월드 랜딩 컨벤션센터</div>
+        <div class="tags"><span class="tag dept">내분비·당뇨</span><span class="tag">제주</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.diabetes.or.kr/bbs/?code=schedule&amp;mode=clist" target="_blank" rel="noopener">대한당뇨병학회 연간일정</a></span>
+          
+        </div>
+      </div>
+    </article></details><details class="mgroup" data-m="2027-06"><summary class="month">2027년 6월<span>4건</span></summary><article class="event" data-id="2027-06-03|The Liver Week 2027">
+      <div class="date"><div class="d">6/3</div><div class="w">~ 6/5</div><div class="dd">D-181</div></div>
+      <div class="body">
+        <div class="title">The Liver Week 2027</div>
+        <div class="meta">대한간학회 · 서울 코엑스</div>
+        <div class="tags"><span class="tag dept">소화기</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kasl.org/event/index.php?ecode=plenary" target="_blank" rel="noopener">대한간학회 학술행사</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-06-10|제25회 광주 국제 심장중재술 심포지엄 (GICS 2027)">
+      <div class="date"><div class="d">6/10</div><div class="w">~ 6/12</div><div class="dd">D-188</div></div>
+      <div class="body">
+        <div class="title">제25회 광주 국제 심장중재술 심포지엄 (GICS 2027)</div>
+        <div class="meta">전남대학교병원 순환기내과 · 광주 김대중컨벤션센터</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag">광주·전라</span><span class="tag">병원 연수강좌</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.ksecho.org/academic_event/annual_schedule_all.php" target="_blank" rel="noopener">한국심초음파학회 연간일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-06-13|대한가임력보존학회 제27차 학술대회 및 연수강좌">
+      <div class="date"><div class="d">6/13</div><div class="w">일요일</div><div class="dd">D-191</div></div>
+      <div class="body">
+        <div class="title">대한가임력보존학회 제27차 학술대회 및 연수강좌</div>
+        <div class="meta">대한가임력보존학회 · 분당서울대학교병원 헬스케어혁신파크</div>
+        <div class="tags"><span class="tag dept">산부인과</span><span class="tag">경기·인천</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://ksog.org/bbs/?code=koreano&amp;mode=calendar" target="_blank" rel="noopener">대한산부인과학회 학술행사 달력</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-06-13|대한노인여성의학회 제39차 춘계학술대회 및 연수강좌">
+      <div class="date"><div class="d">6/13</div><div class="w">일요일</div><div class="dd">D-191</div></div>
+      <div class="body">
+        <div class="title">대한노인여성의학회 제39차 춘계학술대회 및 연수강좌</div>
+        <div class="meta">대한노인여성의학회 · 장소 미표기, 공지 확인 필요</div>
+        <div class="tags"><span class="tag dept">산부인과</span><span class="tag warn">지역 미확인</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://ksog.org/bbs/?code=koreano&amp;mode=calendar" target="_blank" rel="noopener">대한산부인과학회 학술행사 달력</a></span>
+          
+        </div>
+      </div>
+    </article></details><details class="mgroup" data-m="2027-07"><summary class="month">2027년 7월<span>5건</span></summary><article class="event" data-id="2027-07-01|APSDA × KSN 2027 (제47차 대한신장학회 학술대회)">
+      <div class="date"><div class="d">7/1</div><div class="w">~ 7/4</div><div class="dd">D-209</div></div>
+      <div class="body">
+        <div class="title">APSDA × KSN 2027 (제47차 대한신장학회 학술대회)</div>
+        <div class="meta">대한신장학회 · 서울 코엑스</div>
+        <div class="tags"><span class="tag dept">신장</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://ksn.or.kr/bbs/?code=schedule" target="_blank" rel="noopener">대한신장학회 학술행사 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-07-03|약물알레르기 심포지엄">
+      <div class="date"><div class="d">7/3</div><div class="w">토요일</div><div class="dd">D-211</div></div>
+      <div class="body">
+        <div class="title">약물알레르기 심포지엄</div>
+        <div class="meta">대한천식알레르기학회 · aT센터 3층 세계로룸</div>
+        <div class="tags"><span class="tag dept">호흡기·알레르기</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.allergy.or.kr/board/event-schedule" target="_blank" rel="noopener">대한천식알레르기학회 행사일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-07-04|제11회 전임의·전공의·개원의를 위한 간질환 연수강좌">
+      <div class="date"><div class="d">7/4</div><div class="w">일요일</div><div class="dd">D-212</div></div>
+      <div class="body">
+        <div class="title">제11회 전임의·전공의·개원의를 위한 간질환 연수강좌</div>
+        <div class="meta">대한간학회 · 장소 미정</div>
+        <div class="tags"><span class="tag dept">소화기</span><span class="tag warn">지역 미확인</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kasl.org/event/index.php?ecode=plenary" target="_blank" rel="noopener">대한간학회 학술행사</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-07-08|APPLE 2027">
+      <div class="date"><div class="d">7/8</div><div class="w">~ 7/10</div><div class="dd">D-216</div></div>
+      <div class="body">
+        <div class="title">APPLE 2027</div>
+        <div class="meta">대한간암학회 · 그랜드 인터컨티넨탈 서울 파르나스</div>
+        <div class="tags"><span class="tag dept">소화기</span><span class="tag dept">종양·혈액</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kasl.org/event/index.php?ecode=plenary" target="_blank" rel="noopener">대한간학회 학술행사</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-07-11|2027 대한비과학회 학술 심포지엄">
+      <div class="date"><div class="d">7/11</div><div class="w">일요일</div><div class="dd">D-219</div></div>
+      <div class="body">
+        <div class="title">2027 대한비과학회 학술 심포지엄</div>
+        <div class="meta">대한비과학회 · 백범김구기념관 컨벤션센터</div>
+        <div class="tags"><span class="tag dept">이비인후과</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.korl.or.kr/conference/calendar_list.php?year=2026&amp;month=11" target="_blank" rel="noopener">대한이비인후과학회 일정</a></span>
+          
+        </div>
+      </div>
+    </article></details><details class="mgroup" data-m="2027-08"><summary class="month">2027년 8월<span>1건</span></summary><article class="event" data-id="2027-08-12|대한부인종양학회 젊은의사 워크숍·분과전문의 연수강좌 &amp; ASGO Annual Meeting">
+      <div class="date"><div class="d">8/12</div><div class="w">~ 8/14</div><div class="dd">D-251</div></div>
+      <div class="body">
+        <div class="title">대한부인종양학회 젊은의사 워크숍·분과전문의 연수강좌 &amp; ASGO Annual Meeting</div>
+        <div class="meta">대한부인종양학회 · 부산 벡스코</div>
+        <div class="tags"><span class="tag dept">산부인과</span><span class="tag">부산·울산·경남</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://ksog.org/bbs/?code=koreano&amp;mode=calendar" target="_blank" rel="noopener">대한산부인과학회 학술행사 달력</a></span>
+          
+        </div>
+      </div>
+    </article></details><details class="mgroup" data-m="2027-09"><summary class="month">2027년 9월<span>8건</span></summary><article class="event" data-id="2027-09-03|제10회 광주-보스턴 심포지엄 (GBCS 2027)">
+      <div class="date"><div class="d">9/3</div><div class="w">~ 9/4</div><div class="dd">D-273</div></div>
+      <div class="body">
+        <div class="title">제10회 광주-보스턴 심포지엄 (GBCS 2027)</div>
+        <div class="meta">전남대학교병원 순환기내과 · L7 충장 바이 롯데호텔</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag">광주·전라</span><span class="tag">병원 연수강좌</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.ksecho.org/academic_event/annual_schedule_all.php" target="_blank" rel="noopener">한국심초음파학회 연간일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-09-04|두드러기·혈관부종·아나필락시스·식품알레르기 심포지엄">
+      <div class="date"><div class="d">9/4</div><div class="w">토요일</div><div class="dd">D-274</div></div>
+      <div class="body">
+        <div class="title">두드러기·혈관부종·아나필락시스·식품알레르기 심포지엄</div>
+        <div class="meta">대한천식알레르기학회 · aT센터 4층 창조룸</div>
+        <div class="tags"><span class="tag dept">호흡기·알레르기</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.allergy.or.kr/board/event-schedule" target="_blank" rel="noopener">대한천식알레르기학회 행사일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-09-05|2027년 산전유전상담 심포지엄">
+      <div class="date"><div class="d">9/5</div><div class="w">일요일</div><div class="dd">D-275</div></div>
+      <div class="body">
+        <div class="title">2027년 산전유전상담 심포지엄</div>
+        <div class="meta">판교 차바이오컴플렉스 대강당</div>
+        <div class="tags"><span class="tag dept">산부인과</span><span class="tag">경기·인천</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://ksog.org/bbs/?code=koreano&amp;mode=calendar" target="_blank" rel="noopener">대한산부인과학회 학술행사 달력</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-09-09|ICoLA 2027">
+      <div class="date"><div class="d">9/9</div><div class="w">~ 9/11</div><div class="dd">D-279</div></div>
+      <div class="body">
+        <div class="title">ICoLA 2027</div>
+        <div class="meta">한국지질·동맥경화학회 · 콘래드 서울</div>
+        <div class="tags"><span class="tag dept">순환기</span><span class="tag dept">내분비·당뇨</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.lipid.or.kr/conferences_journals/schedule_list.php" target="_blank" rel="noopener">한국지질·동맥경화학회 학술일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-09-19|제70차 알레르기 교육강좌">
+      <div class="date"><div class="d">9/19</div><div class="w">일요일</div><div class="dd">D-289</div></div>
+      <div class="body">
+        <div class="title">제70차 알레르기 교육강좌</div>
+        <div class="meta">대한천식알레르기학회 · 추후 안내</div>
+        <div class="tags"><span class="tag dept">호흡기·알레르기</span><span class="tag warn">지역 미확인</span><span class="tag">전국 학회</span></div>
+        <div class="note">학회 공지문에는 9/19 또는 9/26으로 안내되어 날짜 확인이 필요해요.</div>
+        <div class="foot-row">
+          <span>출처: <a href="https://www.allergy.or.kr/board/event-schedule" target="_blank" rel="noopener">대한천식알레르기학회 행사일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-09-22|제11차 아시아태평양 간담췌외과학회 학술대회 (A-PHPBA)">
+      <div class="date"><div class="d">9/22</div><div class="w">~ 9/25</div><div class="dd">D-292</div></div>
+      <div class="body">
+        <div class="title">제11차 아시아태평양 간담췌외과학회 학술대회 (A-PHPBA)</div>
+        <div class="meta">한국간담췌외과학회 · 부산 벡스코</div>
+        <div class="tags"><span class="tag dept">외과</span><span class="tag dept">소화기</span><span class="tag">부산·울산·경남</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.kams.or.kr/bbs/?code=ws" target="_blank" rel="noopener">대한의학회 학술대회 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-09-25|만성기침 심포지엄">
+      <div class="date"><div class="d">9/25</div><div class="w">토요일</div><div class="dd">D-295</div></div>
+      <div class="body">
+        <div class="title">만성기침 심포지엄</div>
+        <div class="meta">대한천식알레르기학회 · aT센터 3층 세계로룸</div>
+        <div class="tags"><span class="tag dept">호흡기·알레르기</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.allergy.or.kr/board/event-schedule" target="_blank" rel="noopener">대한천식알레르기학회 행사일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-09-30|APCM-ISPD 2027 (국제복막투석학회 아시아태평양 학술대회)">
+      <div class="date"><div class="d">9/30</div><div class="w">~ 10/3</div><div class="dd">D-300</div></div>
+      <div class="body">
+        <div class="title">APCM-ISPD 2027 (국제복막투석학회 아시아태평양 학술대회)</div>
+        <div class="meta">대한신장학회 · 부산 벡스코</div>
+        <div class="tags"><span class="tag dept">신장</span><span class="tag">부산·울산·경남</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://ksn.or.kr/bbs/?code=schedule" target="_blank" rel="noopener">대한신장학회 학술행사 일정</a></span>
+          
+        </div>
+      </div>
+    </article></details><details class="mgroup" data-m="2027-10"><summary class="month">2027년 10월<span>7건</span></summary><article class="event" data-id="2027-10-14|제33차 이비인후과 종합학술대회">
+      <div class="date"><div class="d">10/14</div><div class="w">~ 10/16</div><div class="dd">D-314</div></div>
+      <div class="body">
+        <div class="title">제33차 이비인후과 종합학술대회</div>
+        <div class="meta">대한이비인후과학회 · 창원컨벤션센터</div>
+        <div class="tags"><span class="tag dept">이비인후과</span><span class="tag">부산·울산·경남</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.korl.or.kr/conference/calendar_list.php?year=2026&amp;month=11" target="_blank" rel="noopener">대한이비인후과학회 일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-10-15|KSUOG 2027 &amp; 제30차 대한산부인과초음파학회 추계학술대회">
+      <div class="date"><div class="d">10/15</div><div class="w">~ 10/16</div><div class="dd">D-315</div></div>
+      <div class="body">
+        <div class="title">KSUOG 2027 &amp; 제30차 대한산부인과초음파학회 추계학술대회</div>
+        <div class="meta">대한산부인과초음파학회 · 미정</div>
+        <div class="tags"><span class="tag dept">산부인과</span><span class="tag warn">지역 미확인</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://ksog.org/bbs/?code=koreano&amp;mode=calendar" target="_blank" rel="noopener">대한산부인과학회 학술행사 달력</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-10-22|대한부인종양학회 제32차 추계 심포지엄">
+      <div class="date"><div class="d">10/22</div><div class="w">~ 10/23</div><div class="dd">D-322</div></div>
+      <div class="body">
+        <div class="title">대한부인종양학회 제32차 추계 심포지엄</div>
+        <div class="meta">대한부인종양학회 · 미정</div>
+        <div class="tags"><span class="tag dept">산부인과</span><span class="tag warn">지역 미확인</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://ksog.org/bbs/?code=koreano&amp;mode=calendar" target="_blank" rel="noopener">대한산부인과학회 학술행사 달력</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-10-24|대한폐경학회 제68차 추계연수강좌">
+      <div class="date"><div class="d">10/24</div><div class="w">일요일</div><div class="dd">D-324</div></div>
+      <div class="body">
+        <div class="title">대한폐경학회 제68차 추계연수강좌</div>
+        <div class="meta">대한폐경학회 · 장소 미표기, 공지 확인 필요</div>
+        <div class="tags"><span class="tag dept">산부인과</span><span class="tag warn">지역 미확인</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://ksog.org/bbs/?code=koreano&amp;mode=calendar" target="_blank" rel="noopener">대한산부인과학회 학술행사 달력</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-10-27|KATRDIC 2027 (대한결핵 및 호흡기학회 추계학술대회)">
+      <div class="date"><div class="d">10/27</div><div class="w">~ 10/29</div><div class="dd">D-327</div></div>
+      <div class="body">
+        <div class="title">KATRDIC 2027 (대한결핵 및 호흡기학회 추계학술대회)</div>
+        <div class="meta">대한결핵 및 호흡기학회 · 롯데호텔월드</div>
+        <div class="tags"><span class="tag dept">호흡기·알레르기</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://new.lungkorea.org/board/notice/view/15045" target="_blank" rel="noopener">대한결핵 및 호흡기학회 2027 학술대회 안내</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-10-28|KDA Scientific Meeting 2027: 17th ICDM &amp; AASD">
+      <div class="date"><div class="d">10/28</div><div class="w">~ 10/30</div><div class="dd">D-328</div></div>
+      <div class="body">
+        <div class="title">KDA Scientific Meeting 2027: 17th ICDM &amp; AASD</div>
+        <div class="meta">대한당뇨병학회 · 서울 코엑스</div>
+        <div class="tags"><span class="tag dept">내분비·당뇨</span><span class="tag">서울</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://www.diabetes.or.kr/bbs/?code=schedule&amp;mode=clist" target="_blank" rel="noopener">대한당뇨병학회 연간일정</a></span>
+          
+        </div>
+      </div>
+    </article><article class="event" data-id="2027-10-30|대한산부인과내시경학회 제37차 추계학술대회">
+      <div class="date"><div class="d">10/30</div><div class="w">토요일</div><div class="dd">D-330</div></div>
+      <div class="body">
+        <div class="title">대한산부인과내시경학회 제37차 추계학술대회</div>
+        <div class="meta">대한산부인과내시경학회 · 추후 공지</div>
+        <div class="tags"><span class="tag dept">산부인과</span><span class="tag warn">지역 미확인</span><span class="tag">전국 학회</span></div>
+        
+        <div class="foot-row">
+          <span>출처: <a href="https://ksog.org/bbs/?code=koreano&amp;mode=calendar" target="_blank" rel="noopener">대한산부인과학회 학술행사 달력</a></span>
+          
+        </div>
+      </div>
+    </article></details></main>
+
+  <section class="panel nojs-hide" style="margin-top:14px">
+    <details>
+      <summary>목록에 없는 행사 직접 추가</summary>
+      <form class="form" id="addForm">
+        <label class="wide">행사명<input id="aName" required maxlength="100"></label>
+        <label>시작일<input id="aStart" type="date" required></label>
+        <label>종료일<input id="aEnd" type="date"></label>
+        <label>진료과<select id="aDept"></select></label>
+        <label>지역<select id="aRegion"></select></label>
+        <label class="wide">장소<input id="aVenue" maxlength="80"></label>
+        <div class="action"><button class="btn solid" type="submit">추가</button></div>
+      </form>
+    </details>
+  </section>
+
+  <section class="panel info">
+    <h2>쓰기 전에 확인해 주세요</h2>
+    <ul>
+      <li><strong>일정은 바뀔 수 있어요. 학회 공지에서 날짜와 장소를 꼭 다시 확인해 주세요.</strong></li>
+      <li>지역은 장소나 지회 이름을 보고 분류했어요. 표시가 없는 행사는 ‘미확인’으로 두었어요.</li>
+      <li>기초의학과 특수 분야, 전공의 전용 교육, 해외 행사, 학회 내부 회의는 뺐어요.</li>
+      <li>직접 추가한 행사는 지금 쓰는 브라우저에만 저장돼요. 팀과 자동으로 공유되지 않아요.</li>
+      <li>부스 운영, 식음료 제공, 후원 등은 진행 전에 사내 CP 규정을 확인해 주세요.</li>
+    </ul>
+    <h2 style="margin-top:14px">일정 출처</h2>
+    <ul id="sources"><li><a href="http://www.healthmedia.co.kr/news/articleView.html?idxno=107152" target="_blank" rel="noopener">메디칼허브 11월 학술일정</a></li><li><a href="https://www.kams.or.kr/bbs/?code=ws" target="_blank" rel="noopener">대한의학회 학술대회 일정</a></li><li><a href="https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&amp;main_num=2" target="_blank" rel="noopener">대한내과학회 평생교육 일정</a></li><li><a href="https://www.diabetes.or.kr/bbs/?code=schedule&amp;mode=clist" target="_blank" rel="noopener">대한당뇨병학회 연간일정</a></li><li><a href="https://www.circulation.or.kr/bbs/?code=meeting" target="_blank" rel="noopener">대한심장학회 학술행사</a></li><li><a href="https://mediking.net/service/conference/69/" target="_blank" rel="noopener">메디킹 11월 학회 일정</a></li><li><a href="https://www.korl.or.kr/conference/calendar_list.php?year=2026&amp;month=11" target="_blank" rel="noopener">대한이비인후과학회 일정</a></li><li><a href="https://ksog.org/bbs/?code=koreano&amp;mode=calendar" target="_blank" rel="noopener">대한산부인과학회 학술행사 달력</a></li><li><a href="https://www.ksecho.org/academic_event/annual_schedule_all.php" target="_blank" rel="noopener">한국심초음파학회 연간일정</a></li><li><a href="https://www.koa.or.kr/schedule/" target="_blank" rel="noopener">대한정형외과학회 학회 일정</a></li><li><a href="https://www.samsunghospital.com/home/info/scienceView.do?seq=23243" target="_blank" rel="noopener">삼성서울병원 산부인과 연수강좌 안내</a></li><li><a href="https://www.amc.seoul.kr/asan/academy/event/eventDetail.do?eventId=1646" target="_blank" rel="noopener">서울아산병원 학술행사 안내 (Surgical Critical Care Symposium)</a></li><li><a href="https://mediking.net/service/conference/70/" target="_blank" rel="noopener">메디킹 11월 산부인과 학회 일정</a></li><li><a href="https://www.koreanhypertension.org/news/notice?mode=read&amp;idno=10480" target="_blank" rel="noopener">대한고혈압학회 공지·학술행사</a></li><li><a href="https://www.lipid.or.kr/conferences_journals/schedule_list.php" target="_blank" rel="noopener">한국지질·동맥경화학회 학술일정</a></li><li><a href="http://www.healthmedia.co.kr/news/articleView.html?idxno=107411" target="_blank" rel="noopener">메디칼허브 12월 학술일정</a></li><li><a href="https://www.medifonews.com/news/article.html?no=218787" target="_blank" rel="noopener">메디포뉴스 서울아산병원 산부인과 연수강좌 안내</a></li><li><a href="https://www.koreanosteoporosis.or.kr/" target="_blank" rel="noopener">대한골다공증학회 행사일정</a></li><li><a href="https://www.kasl.org/event/index.php?ecode=plenary" target="_blank" rel="noopener">대한간학회 학술행사</a></li><li><a href="https://ksn.or.kr/bbs/?code=schedule" target="_blank" rel="noopener">대한신장학회 학술행사 일정</a></li><li><a href="https://www.allergy.or.kr/board/event-schedule" target="_blank" rel="noopener">대한천식알레르기학회 행사일정</a></li><li><a href="https://new.lungkorea.org/board/notice/view/15045" target="_blank" rel="noopener">대한결핵 및 호흡기학회 2027 학술대회 안내</a></li><li><a href="https://www.kafm.or.kr/bbs/?code=notice&amp;number=74450&amp;mode=view" target="_blank" rel="noopener">대한가정의학회 2027 춘계학술대회 안내</a></li><li><a href="https://livercancer.or.kr/" target="_blank" rel="noopener">대한간암학회 행사안내</a></li><li><a href="https://www.hbpsurgery.org/" target="_blank" rel="noopener">한국간담췌외과학회 HBP Surgery Week 2027</a></li></ul>
+  </section>
+</div>
+
+<script>
+  const SOURCES = {
+    H: ["메디칼허브 11월 학술일정", "http://www.healthmedia.co.kr/news/articleView.html?idxno=107152"],
+    K: ["대한의학회 학술대회 일정", "https://www.kams.or.kr/bbs/?code=ws"],
+    I: ["대한내과학회 평생교육 일정", "https://www.kaim.or.kr/mobile/schedule/edu_list.php?gubun=1&main_num=2"],
+    D: ["대한당뇨병학회 연간일정", "https://www.diabetes.or.kr/bbs/?code=schedule&mode=clist"],
+    C: ["대한심장학회 학술행사", "https://www.circulation.or.kr/bbs/?code=meeting"],
+    M: ["메디킹 11월 학회 일정", "https://mediking.net/service/conference/69/"],
+    O: ["대한이비인후과학회 일정", "https://www.korl.or.kr/conference/calendar_list.php?year=2026&month=11"],
+    G: ["대한산부인과학회 학술행사 달력", "https://ksog.org/bbs/?code=koreano&mode=calendar"],
+    E: ["한국심초음파학회 연간일정", "https://www.ksecho.org/academic_event/annual_schedule_all.php"],
+    R: ["대한정형외과학회 학회 일정", "https://www.koa.or.kr/schedule/"],
+    S: ["삼성서울병원 산부인과 연수강좌 안내", "https://www.samsunghospital.com/home/info/scienceView.do?seq=23243"],
+    A: ["서울아산병원 학술행사 안내 (Surgical Critical Care Symposium)", "https://www.amc.seoul.kr/asan/academy/event/eventDetail.do?eventId=1646"],
+    P: ["메디킹 11월 산부인과 학회 일정", "https://mediking.net/service/conference/70/"],
+    Q: ["대한고혈압학회 공지·학술행사", "https://www.koreanhypertension.org/news/notice?mode=read&idno=10480"],
+    L: ["한국지질·동맥경화학회 학술일정", "https://www.lipid.or.kr/conferences_journals/schedule_list.php"],
+    N: ["메디칼허브 12월 학술일정", "http://www.healthmedia.co.kr/news/articleView.html?idxno=107411"],
+    T: ["메디포뉴스 서울아산병원 산부인과 연수강좌 안내", "https://www.medifonews.com/news/article.html?no=218787"],
+    V: ["대한골다공증학회 행사일정", "https://www.koreanosteoporosis.or.kr/"],
+    W: ["대한간학회 학술행사", "https://www.kasl.org/event/index.php?ecode=plenary"],
+    X: ["대한신장학회 학술행사 일정", "https://ksn.or.kr/bbs/?code=schedule"],
+    Y: ["대한천식알레르기학회 행사일정", "https://www.allergy.or.kr/board/event-schedule"],
+    Z: ["대한결핵 및 호흡기학회 2027 학술대회 안내", "https://new.lungkorea.org/board/notice/view/15045"],
+    J: ["대한가정의학회 2027 춘계학술대회 안내", "https://www.kafm.or.kr/bbs/?code=notice&number=74450&mode=view"],
+    F: ["대한간암학회 행사안내", "https://livercancer.or.kr/"],
+    B: ["한국간담췌외과학회 HBP Surgery Week 2027", "https://www.hbpsurgery.org/"]
+  };
+  const TYPES = { N: "전국 학회", B: "지회·의사회", H: "병원 연수강좌" };
+  const REGIONS = ["서울", "경기·인천", "부산·울산·경남", "대구·경북", "광주·전라", "대전·충청", "강원", "제주", "온라인", "미확인"];
+  const DEPTS = ["이비인후과", "내과", "내분비·당뇨", "순환기", "소화기", "호흡기·알레르기", "종양·혈액", "신장", "류마티스", "감염", "신경·정신", "가정·노인", "정형·통증", "산부인과", "외과", "전 진료과"];
+  const SEO="서울", GG="경기·인천", BU="부산·울산·경남", DG="대구·경북", GJ="광주·전라", DC="대전·충청", GW="강원", JJ="제주", ON="온라인", UN="미확인";
+
+  // 꼭 챙길 주요 학회 (표시 이름, 주최 검색어). 일정표에 일정이 없으면 '일정 미발표'로 표시됨. 목록은 자동 업데이트가 바꾸지 않음
+  const WATCH = [
+    ["대한내과학회", "대한내과학회"], ["대한당뇨병학회", "대한당뇨병학회"], ["대한고혈압학회", "대한고혈압학회"],
+    ["대한심장학회", "대한심장학회"], ["대한지질·동맥경화학회", "지질"], ["대한내분비학회", "대한내분비학회"],
+    ["대한비만학회", "대한비만학회"], ["대한노인병학회", "대한노인병학회"], ["대한가정의학회", "대한가정의학회"],
+    ["대한소화기학회", "대한소화기학회"], ["대한소화기내시경학회", "대한소화기내시경학회"], ["대한간학회", "대한간학회"],
+    ["대한천식알레르기학회", "대한천식알레르기학회"], ["대한결핵및호흡기학회", "결핵"], ["대한신장학회", "대한신장학회"],
+    ["대한류마티스학회", "대한류마티스학회"], ["대한감염학회", "대한감염학회"], ["대한골다공증(골대사)학회", "골다공증학회|골대사학회"],
+    ["대한종양내과학회", "대한종양내과학회"], ["대한혈액학회", "대한혈액학회"], ["대한이비인후과학회", "대한이비인후과학회"],
+    ["대한산부인과학회", "대한산부인과학회"], ["대한정형외과학회", "대한정형외과학회"], ["대한신경과학회", "대한신경과학회"]
+  ];
+
+  // [시작일, 종료일, 행사명, 주최, 진료과(/로 구분), 지역, 장소, 종류, 출처, 확인 메모, 연수평점(숫자, 선택)]
+  const RAW = [
+    ["2026-11-04","2026-11-07","35th Politzer Society Meeting","대한이과학회","이비인후과",SEO,"서울드래곤시티","N","K/O"],
+    ["2026-11-04","2026-11-06","대한심장혈관흉부외과학회 제58차 추계학술대회","대한심장혈관흉부외과학회","외과/순환기",DG,"경주 화백컨벤션센터","N","K/H"],
+    ["2026-11-05","2026-11-06","대한감염학회·대한항균요법학회 추계학술대회","대한감염학회","감염",BU,"부산 BEXCO","N","H/I"],
+    ["2026-11-05","2026-11-07","Hypertension Seoul 2026 (제65회 추계국제학술대회)","대한고혈압학회","순환기",SEO,"콘래드호텔 서울","N","K/C"],
+    ["2026-11-05","2026-11-07","Annual Congress of KSS 2026","대한외과학회","외과",SEO,"스위스그랜드호텔","N","K"],
+    ["2026-11-06","","대한소화기내시경학회 찾아가는 강원지회 세미나","대한소화기내시경학회","소화기",DC,"제천 더그랜드컨벤션센터 3층","B","H/I"],
+    ["2026-11-06","2026-11-07","ECHO360 Structural Heart Imaging with Asia Valve","희귀 및 구조심질환 교육 연구원","순환기",UN,"","N","I"],
+    ["2026-11-07","","KSMO Liver Cancer Symposium 2026","대한종양내과학회","종양·혈액",SEO,"그랜드 인터컨티넨탈 서울 파르나스","N","H/I"],
+    ["2026-11-07","","제23회 제주특별자치도 의사 종합학술대회","제주특별자치도의사회","전 진료과",JJ,"제주대학교병원 2층 대강당","B","H"],
+    ["2026-11-07","","인천광역시의사회 하반기 학술대회","인천광역시의사회","전 진료과",GG,"국제성모병원 3층 마리아홀","B","H"],
+    ["2026-11-07","","Endoscopy Tips Forum 2026","대한소화기내시경학회 부산울산경남지회","소화기",BU,"부산 아스티호텔 22층","B","H/I"],
+    ["2026-11-07","","심장대사증후군학회 추계학술대회","심장대사증후군학회","순환기/내분비·당뇨",SEO,"세종대학교 대양AI센터 12층","N","H/C"],
+    ["2026-11-07","","제1회 대한비만학회 호남지회 개원의 연수강좌","대한비만학회","내분비·당뇨",GJ,"광주 김대중컨벤션센터 3층","B","H/M"],
+    ["2026-11-07","","대한노인병학회 영남지회 연수강좌","대한노인병학회","가정·노인",BU,"동아대학교 부민캠퍼스 국제관 2층","B","H"],
+    ["2026-11-07","","내과 개원의 연수강좌","일산차병원","내과",GG,"일산차병원 7층 이벤트홀","H","M/I"],
+    ["2026-11-07","","고대안산병원 가정의학과 연수강좌","고려대학교 안산병원","가정·노인",GG,"안산문화예술의전당 국제회의장","H","M"],
+    ["2026-11-07","","강남세브란스병원 소화기내과 개원의 포럼","강남세브란스병원","소화기",SEO,"강남세브란스 대강당","H","M/I"],
+    ["2026-11-07","","대구경북내과의사회 제30차 추계학술대회","대구경북내과의사회","내과",DG,"호텔인터불고 대구","B","M"],
+    ["2026-11-07","","대한췌장담도학회 호남·대전충청·대구경북지회 합동 심포지엄","대한췌장담도학회","소화기",UN,"","B","I"],
+    ["2026-11-07","","대한견·주관절의학회 제34차 추계학술대회","대한견·주관절의학회","정형·통증",DC,"대전 을지대병원 강당","N","K"],
+    ["2026-11-07","","대한소아알레르기호흡기학회 추계학술대회","대한소아알레르기호흡기학회","호흡기·알레르기",SEO,"코엑스 마곡 컨벤션센터","N","K","의학회 일정에 ‘2025 추계학술대회’로 적혀 있어 연도 확인이 필요해요."],
+    ["2026-11-07","","대한후두음성언어의학회 연수강좌","대한후두음성언어의학회","이비인후과",UN,"","N","O"],
+    ["2026-11-08","","대한임상순환기학회 제17회 추계학술대회","대한임상순환기학회","순환기",SEO,"더그랜드롯데 서울 2층","N","H"],
+    ["2026-11-08","","제7회 내분비임상진료연구회 심포지엄","내분비임상진료연구회","내분비·당뇨",BU,"고신대학교복음병원 대강당","B","H/I"],
+    ["2026-11-08","","대한비만학회 제52회 추계연수강좌","대한비만학회","내분비·당뇨",SEO,"세종대학교 광개토관","N","H/I"],
+    ["2026-11-08","","대한골다공증학회 추계학술대회 및 제59회 연수강좌","대한골다공증학회","내분비·당뇨/정형·통증",SEO,"서울드래곤시티 5층 한라홀","N","H/I"],
+    ["2026-11-08","","대한임상건강증진학회 추계학술대회 및 연수강좌","대한임상건강증진학회","가정·노인",SEO,"서울아산병원 연구원","N","H"],
+    ["2026-11-08","","노원을지대학교병원 제14회 내과 개원의 연수교육","노원을지대학교병원","내과",SEO,"노원을지대학교병원 연구동 범석홀","H","M/I"],
+    ["2026-11-08","","경희대학교병원 내분비내과 연수강좌","경희대학교병원 내분비내과","내분비·당뇨",SEO,"","H","I"],
+    ["2026-11-08","","한림대학교춘천성심병원 소화기 위장관 연수교육","한림대학교춘천성심병원","소화기",GW,"","H","I"],
+    ["2026-11-08","","대한정맥학회 제51회 추계학술대회","대한정맥학회","외과",SEO,"백범김구기념관 컨벤션홀","N","H"],
+    ["2026-11-08","","KSDIN Ultrasound Workshop","대한신장학회 중재신장연구회","신장",SEO,"서울성모병원 의생명산업연구원","N","H/I"],
+    ["2026-11-10","","개원의를 위한 대전성모병원 심장내과 연수강좌","가톨릭대학교 대전성모병원","순환기",DC,"KW 컨벤션센터 3층","H","M"],
+    ["2026-11-10","","제14회 울산 이비인후과 학술 세미나","울산대학교병원","이비인후과",BU,"","H","O"],
+    ["2026-11-12","","전북내과의사회 추계학술대회","전북내과의사회","내과",GJ,"전주 더메이호텔 2층","B","M"],
+    ["2026-11-12","","대한이비인후과학회 충북 지부 연수강좌","충북 지부","이비인후과",DC,"","B","O"],
+    ["2026-11-12","2026-11-13","APCIS 2026","대한심장혈관흉부외과학회","외과/순환기",SEO,"서울드래곤시티","N","K/H"],
+    ["2026-11-12","2026-11-13","AACR-KCA Joint Conference on Precision Medicine in Cancer","대한암학회","종양·혈액",DG,"경주 화백컨벤션센터","N","K/H"],
+    ["2026-11-12","2026-11-14","Asian Transplantation Week 2026 (제56차 추계국제학술대회)","대한이식학회","외과/신장",BU,"부산 벡스코","N","K"],
+    ["2026-11-13","","대한간학회 광주·전남지회 제32회 연수교육","대한간학회 광주전남지회","소화기",GJ,"홀리데이인 광주","B","H/I"],
+    ["2026-11-13","","KASID 가이드라인 심포지움","대한장연구학회","소화기",SEO,"서울성모병원","N","H/I"],
+    ["2026-11-13","","항아밀로이드 항체치료 시대의 알츠하이머병 진료","대한노인정신의학회","신경·정신",SEO,"보라매병원 진리관","N","H"],
+    ["2026-11-13","","한국중독정신의학회 30주년 추계 학술대회","한국중독정신의학회","신경·정신",UN,"가톨릭대학교 옴니버스파크 1층","N","H"],
+    ["2026-11-13","2026-11-14","대한비과학회 오픈 포럼","대한비과학회","이비인후과",UN,"","N","O"],
+    ["2026-11-13","2026-11-14","제59회 대한두경부외과학회 증례학술대회","대한두경부외과학회","이비인후과",UN,"","N","O"],
+    ["2026-11-13","2026-11-14","제30회 합동 이과 수술 연수회","합동 이과 수술 연수회","이비인후과",UN,"","N","O"],
+    ["2026-11-13","2026-11-14","대한골대사학회 제38차 추계학술대회","대한골대사학회","내분비·당뇨/정형·통증",SEO,"세종대학교 광개토관","N","K/H"],
+    ["2026-11-13","2026-11-14","대한산부인과학회 추계학술대회","대한산부인과학회","산부인과",SEO,"코엑스 마곡","N","K"],
+    ["2026-11-13","2026-11-14","제43차 대한척추외과학회 추계학술대회","대한척추외과학회","정형·통증",BU,"부산 롯데호텔","N","K"],
+    ["2026-11-13","2026-11-14","대한천식알레르기학회 추계학술대회","대한천식알레르기학회","호흡기·알레르기",DG,"라한셀렉트 경주","N","K/H"],
+    ["2026-11-13","2026-11-14","아시아태평양 심혈관약물치료학회 학술대회","대한심혈관약물치료학회","순환기",SEO,"그랜드 워커힐 그랜드홀","N","H"],
+    ["2026-11-14","","대한치매학회 추계 학술대회","대한치매학회","신경·정신",SEO,"","N","H/K","날짜·장소가 출처마다 달라요. 메디칼허브는 11/14 과학기술컨벤션센터, 대한의학회는 11/21 스위스그랜드호텔이에요. 학회 사이트가 열리지 않아 확정하지 못했어요."],
+    ["2026-11-14","","제13회 대구경북 당뇨병내분비대사학회 학술심포지엄","대한당뇨병학회","내분비·당뇨",DG,"경북대학교병원 10층 대강당","B","H/D","대한당뇨병학회 일정에는 장소가 ‘미정’으로 적혀 있어요."],
+    ["2026-11-14","","당뇨병 재택관리 시범사업 워크숍","대한당뇨병학회","내분비·당뇨",SEO,"스페이스쉐어 서울역1센터 토파즈홀","N","D"],
+    ["2026-11-14","","Best of WCLC 2026","대한종양내과학회","종양·혈액",SEO,"그랜드 인터컨티넨탈 서울 파르나스","N","H/I"],
+    ["2026-11-14","","표적치료연구회 추계학술대회","대한폐암학회","종양·혈액",SEO,"코엑스 마곡 컨벤션센터","N","H"],
+    ["2026-11-14","","대한심장학회 강원지회 제43차 추계심포지엄","대한심장학회 강원지회","순환기",GW,"춘천베어스호텔 2층 소양홀","B","H/I"],
+    ["2026-11-14","","제15회 대한장연구학회 부산울산경남지회 연수강좌","대한장연구학회 부울경지회","소화기",BU,"부산항국제전시컨벤션센터 5층","B","H/I"],
+    ["2026-11-14","","대한심장학회 중부지회 추계 학술대회","대한심장학회 중부지회","순환기",DC,"순천향대학교 천안병원 현곡홀","B","H/C"],
+    ["2026-11-14","","제20회 영남심혈관중재학회 심포지엄","대한심혈관중재학회","순환기",BU,"해운대백병원 대강당","B","H"],
+    ["2026-11-14","","43rd Korea Cardiovascular Complication Club Symposium","대한심혈관중재학회","순환기",SEO,"고려대학교 구로병원 새롬교육관","N","H"],
+    ["2026-11-14","","대한신장학회 전해질고혈압연구회 심포지엄","대한신장학회","신장",SEO,"aT센터 세계로룸","N","H/I"],
+    ["2026-11-14","","개원의 및 전공의를 위한 경희심장학 2026","경희대학교병원 심장내과","순환기",SEO,"경희대병원 의생명연구동 제1세미나실","H","M/I"],
+    ["2026-11-14","","고려대학교 안산병원 소화기내과 개원의 연수강좌","고려대학교 안산병원","소화기",GG,"안산병원 B동 로제타홀","H","M/I"],
+    ["2026-11-14","","충청북도내과의사회 추계 학술대회","충청북도내과의사회","내과",DC,"충북대학교 개신문화관 2층","B","M"],
+    ["2026-11-14","","대한개원의협의회 지회심포지엄 전남광주","대한개원의협의회","전 진료과",GJ,"브리브 광주 바이 롯데호텔 4층 대연회장","B","M"],
+    ["2026-11-14","","대한내과학회 울산지회 11월 연수강좌","대한내과학회 울산지회","내과",BU,"","B","I"],
+    ["2026-11-14","","대한이비인후과의사회 광주·전남 지회 심포지엄","대한이비인후과의사회","이비인후과",GJ,"","B","O"],
+    ["2026-11-14","","대한신경집중치료학회 추계학술대회","대한신경집중치료학회","신경·정신",UN,"가톨릭대학교 옴니버스파크","N","K"],
+    ["2026-11-14","","하반기 KMMWP workshop & 임상 연구자 모임","대한혈액학회","종양·혈액",UN,"","N","I"],
+    ["2026-11-14","","제20차 중환자의학 기초과정 연수교육(BCCRC) 하반기 (온라인)","대한중환자의학회","내과",ON,"온라인","N","I"],
+    ["2026-11-15","","한국임상고혈압학회 추계학술대회","한국임상고혈압학회","순환기",GJ,"김대중컨벤션센터 4층","N","H"],
+    ["2026-11-15","","대한내분비학회 제63회 연수강좌","대한내분비학회","내분비·당뇨",SEO,"세종대학교 컨벤션센터","N","H/I"],
+    ["2026-11-15","","대한두통학회 추계학술대회 및 한일심포지엄","대한두통학회","신경·정신",SEO,"삼정호텔","N","K/H"],
+    ["2026-11-15","","대한비만연구의학회 추계학술대회","대한비만연구의학회","내분비·당뇨",SEO,"롯데호텔 서울","N","H"],
+    ["2026-11-15","","임상우울증학회 추계학술대회 및 개원의 연수강좌","임상우울증학회","신경·정신/가정·노인",SEO,"서울아산병원 연구원 대강당","N","H/M"],
+    ["2026-11-15","","제9회 해운대백병원 내과 연수강좌","해운대백병원","내과",BU,"","H","I"],
+    ["2026-11-15","","대한비과학회 하반기 전공의 길라잡이","대한비과학회","이비인후과",UN,"","N","O"],
+    ["2026-11-15","","제43회 삼성서울병원 보청기 연수 강좌","삼성서울병원","이비인후과",SEO,"","H","O"],
+    ["2026-11-16","","순천향대학교 서울병원 협력 병의원 개원의 연수강좌","순천향대학교 서울병원","전 진료과",SEO,"그랜드하얏트 서울 1층","H","M"],
+    ["2026-11-17","","대한이비인후과의사회 서울(강북) 지회 심포지엄","대한이비인후과의사회","이비인후과",SEO,"","B","O"],
+    ["2026-11-17","","대한내분비학회 부울경지회 11월 정기집담회","대한내분비학회 부울경지회","내분비·당뇨",BU,"","B","I"],
+    ["2026-11-17","","제16회 개원의와 함께하는 연수강좌","강남병원","전 진료과",GG,"기흥ICT밸리 플로리아홀","H","M"],
+    ["2026-11-18","2026-11-21","Connective Tissue Oncology Society (CTOS) 2026","대한근골격종양학회","종양·혈액/정형·통증",SEO,"코엑스컨벤션센터","N","K"],
+    ["2026-11-19","2026-11-21","KDDW 2026","대한소화기학회 등","소화기",SEO,"그랜드 워커힐 서울","N","K/H"],
+    ["2026-11-19","","대한내과학회 광주·전남지회 제275차 학술대회","대한내과학회 광주전남지회","내과",GJ,"L7 충장 바이 롯데호텔","B","H/I"],
+    ["2026-11-19","","부산시내과의사회 제1회 초음파 집담회","부산시내과의사회","내과",BU,"부산 롯데호텔 3층","B","M"],
+    ["2026-11-19","2026-11-20","KAGP-IC","대한노인정신의학회","신경·정신",SEO,"서울드래곤시티","N","K"],
+    ["2026-11-20","","대한혈액학회 제67차 추계학술대회","대한혈액학회","종양·혈액",SEO,"롯데호텔 서울","N","K/I"],
+    ["2026-11-20","2026-11-21","제2회 KOS Otology Forum","대한이과학회","이비인후과",UN,"","N","O"],
+    ["2026-11-20","2026-11-21","CHORUS SEOUL 2026 국제학술대회","중앙대학교병원","내과",GG,"중앙대학교광명병원 5층 김부섭홀","H","H/I"],
+    ["2026-11-20","","광진구의사회 제2차 개원의 연수강좌","광진구의사회","전 진료과",SEO,"스타시티 아트웨딩홀 5층","B","M"],
+    ["2026-11-20","","Korean GIST Study Group Symposium","대한암학회","종양·혈액",SEO,"서울성모병원 지하 1층 대강당","N","H"],
+    ["2026-11-20","2026-11-21","대한족부족관절학회 추계학술대회","대한족부족관절학회","정형·통증",SEO,"고려대학교 유광사홀","N","K"],
+    ["2026-11-20","2026-11-22","KPS 2026 Annual Meeting (제82차 학술대회)","대한통증학회","정형·통증",SEO,"코엑스 마곡","N","K"],
+    ["2026-11-21","","대한두개저학회 제33차 정기학술대회","대한두개저학회","이비인후과",SEO,"서울성모병원","N","K"],
+    ["2026-11-21","","대한심부전학회 제5회 교육워크샵","대한심부전학회","순환기",SEO,"SETEC 컨벤션홀","N","H/I"],
+    ["2026-11-21","","심장대사증후군학회 제1회 CMS Academy 연수교육","심장대사증후군학회","순환기/내분비·당뇨",SEO,"그랜드 인터컨티넨탈 서울 파르나스","N","H"],
+    ["2026-11-21","","제10회 한림대학교동탄성심병원 내분비대사내과 개원의 연수강좌","한림대학교동탄성심병원","내분비·당뇨",GG,"동탄성심병원 대강당","H","M/I"],
+    ["2026-11-21","","대한류마티스학회 부산·울산·경남지회 추계 연수강좌","대한류마티스학회 부울경지회","류마티스",BU,"","B","I"],
+    ["2026-11-21","","제13회 류마티스질환-전신경화증 다학제진료심포지엄","순천향대학교 서울병원","류마티스",SEO,"","H","I"],
+    ["2026-11-21","","64th Consensus Conference [부인암·희귀암]","대한종양내과학회","종양·혈액",UN,"","N","I"],
+    ["2026-11-21","","대한신장학회 제4회 다낭신 연구회 연수강좌","대한신장학회 다낭신연구회","신장",UN,"","N","I"],
+    ["2026-11-21","","대한주산의학회 제39차 추계학술대회","대한주산의학회","산부인과",SEO,"서울아산병원 연구원 지하 대강당","N","K"],
+    ["2026-11-21","","전공의 및 초보자를 위한 관절경 수술 입문 심포지엄","대한관절경학회","정형·통증",UN,"미정","N","R"],
+    ["2026-11-22","","개원의 및 전공의를 위한 백병원 심장내과 연수강좌","인제대학교 부산백병원","순환기",BU,"해운대백병원 5층 대강당","H","M/I"],
+    ["2026-11-22","","경북대학교병원 내과 연수강좌","경북대학교병원","내과",DG,"","H","I"],
+    ["2026-11-22","","제27회 연세의대 내과 연수강좌","연세의대","내과",SEO,"","H","I"],
+    ["2026-11-22","","두경부 공동 심포지엄","대한이비인후과의사회","이비인후과",UN,"","N","O"],
+    ["2026-11-22","","대한골다공증학회 강원 연수강좌","대한골다공증학회 강원지회","내분비·당뇨/정형·통증",GW,"","B","I"],
+    ["2026-11-22","","제25회 한림대학교 신장연구소 연수강좌","한림대학교강남성심병원","신장",SEO,"","H","I"],
+    ["2026-11-22","","대전성모병원 개원의 연수교육 (온라인)","가톨릭대학교 대전성모병원","전 진료과",ON,"온라인","H","M"],
+    ["2026-11-22","","대한두경부외과학회 전공의 연수강좌","대한두경부외과학회","이비인후과",UN,"","N","O"],
+    ["2026-11-22","","근육감소증 및 여림연구회 심포지엄","대한신장학회 근육감소증및여림연구회","신장",UN,"","N","I"],
+    ["2026-11-22","","대한정형외과초음파학회 제21차 추계학술대회 및 제47차 근골격계 초음파 워크샵","대한정형외과초음파학회","정형·통증",SEO,"SC컨벤션센터 B1 국제회의실","N","R"],
+    ["2026-11-25","2026-11-27","ICHNO 2026","대한두경부종양학회","이비인후과/종양·혈액",GG,"수원컨벤션센터","N","K/O"],
+    ["2026-11-26","2026-11-27","대한신경과학회 추계학술대회 (ICKNA 2026)","대한신경과학회","신경·정신",SEO,"소공동 롯데호텔","N","K/H"],
+    ["2026-11-26","2026-11-28","SOMS International Conference on Obesity & Metabolism","대한가정의학회","가정·노인/내분비·당뇨",SEO,"aT센터 3층","N","H"],
+    ["2026-11-26","","대구/경북 지부 3차 지회심포지엄 (예정)","대구/경북 지부","이비인후과",DG,"","B","O","학회 일정에 ‘예정’으로 적혀 있어요."],
+    ["2026-11-26","","대한산부인과학회 대구지회 연수강좌","대한산부인과학회 대구지회","산부인과",DG,"대구 그랜드호텔 프라자홀 (본관 5층)","B","P"],
+    ["2026-11-26","","분당서울대병원 고위험산모신생아통합치료 월례집담회 (온라인)","분당서울대학교병원","산부인과",ON,"온라인 (Zoom)","H","P"],
+    ["2026-11-26","","The 16th KSN Live Academy (온라인)","대한신장학회","신장",ON,"온라인","N","I"],
+    ["2026-11-26","2026-11-27","제40차 대한의료관련감염관리학회 연수과정 기본·심화 (온라인)","대한의료관련감염관리학회","감염",ON,"온라인","N","I"],
+    ["2026-11-27","","제15회 청각평형교육센터 심포지엄","청각평형교육센터","이비인후과",UN,"","H","O"],
+    ["2026-11-27","2026-11-28","IMCVP 2026","대한심뇌혈관질환예방학회","순환기",SEO,"워커힐 그랜드홀","N","K/C"],
+    ["2026-11-27","2026-11-28","한국혈전지혈학회 제49회 추계학술대회","한국혈전지혈학회","순환기/종양·혈액",DC,"청주오스코컨벤션센터","N","K"],
+    ["2026-11-27","","환경 천식","대한환경천식폐질환학회","호흡기·알레르기",UN,"","N","I"],
+    ["2026-11-27","","대한소아감염학회 추계학술대회","대한소아감염학회","감염",UN,"옴니버스파크","N","K"],
+    ["2026-11-27","","대한골연부조직이식학회 추계학술대회","대한골연부조직이식학회","정형·통증",UN,"미정","N","R"],
+    ["2026-11-28","","The 25th Postgraduate Course of Diabetes","대한당뇨병학회","내분비·당뇨",SEO,"백범김구기념관","N","D/I"],
+    ["2026-11-28","","대한당뇨병학회 충청지회 제12회 당뇨병 교육자 세미나","대한당뇨병학회 충청지회","내분비·당뇨",DC,"호텔인더시티 (예정)","B","D/I"],
+    ["2026-11-28","","대한당뇨병학회 경인지회 추계학술세미나","대한당뇨병학회 경인지회","내분비·당뇨",GG,"차바이오컴플렉스 국제회의실","B","D/I"],
+    ["2026-11-28","","KSACHD Symposium 2026 (성인선천성심장병)","성인선천성심장병연구회","순환기",SEO,"SC컨벤션센터 12층","N","H/C"],
+    ["2026-11-28","2026-11-29","대한노인병학회 제78차 학술대회","대한노인병학회","가정·노인",SEO,"서울대학교 의과대학 융합관","N","K/H"],
+    ["2026-11-28","","대한심장학회 부울경지회 추계연수강좌","대한심장학회 부울경지회","순환기",BU,"부산 롯데호텔","B","C/I"],
+    ["2026-11-28","","JACC 2026 JEONJU","전북대학교병원 심장내과","순환기",GJ,"전북대학교병원 임상연구지원센터 2층","H","M/I"],
+    ["2026-11-28","","KSMO 경인지회 추계 심포지엄","대한종양내과학회","종양·혈액",GG,"","B","I"],
+    ["2026-11-28","","한양대학교병원 내과 연수강좌","한양대학교병원","내과",SEO,"","H","I"],
+    ["2026-11-28","","대한소화기내시경학회 광주전남지회 미니심포지엄","대한소화기내시경학회 광주전남지회","소화기",GJ,"","B","I"],
+    ["2026-11-28","","대전·세종·충남 지부 하반기 연수교육","대전·세종·충남 지부","이비인후과",DC,"","B","O"],
+    ["2026-11-28","","제19차 서울대학교병원 인공와우심포지엄","서울대학교병원","이비인후과",SEO,"","H","O"],
+    ["2026-11-28","","금연연구회 제9차 심포지엄","대한결핵 및 호흡기학회","호흡기·알레르기",UN,"","N","I"],
+    ["2026-11-28","","제19회 부천세종병원 개원의 연수강좌 (온라인)","부천세종병원","전 진료과",ON,"온라인","H","M"],
+    ["2026-11-28","","대한뇌혈관내치료의학회 정기학술대회 및 총회","대한뇌혈관내치료의학회","신경·정신",DC,"순천향대 천안병원","N","K"],
+    ["2026-11-28","","대한슬관절학회 제18회 연수강좌","대한슬관절학회","정형·통증",UN,"미정","N","R"],
+    ["2026-11-28","","한국정신치료학회 추계학술연찬회","한국정신치료학회","신경·정신",SEO,"서울대 치과병원 8층 한화홀","N","K"],
+    ["2026-11-28","","2026 대한부인암중개연구회 추계 심포지엄","대한부인암중개연구회","산부인과",SEO,"SETEC 컨벤션센터 2F 세미나실2","N","G"],
+    ["2026-11-29","","이화의료원 순환기내과 개원의 연수강좌","이대서울병원","순환기",SEO,"이대서울병원 컨벤션센터 대강당","H","M/I"],
+    ["2026-11-29","","제3회 Lipid Academy (온라인)","한국지질·동맥경화학회","순환기/내분비·당뇨",ON,"온라인","N","L"],
+    ["2026-11-29","","제29회 대한갱년기학회 추계학술대회","대한갱년기학회","가정·노인/산부인과",SEO,"건국대병원 지하 3층 대강당","N","H"],
+    ["2026-11-29","","제29차 가톨릭 호흡기 연수강좌","가톨릭의대 호흡기내과학교실","호흡기·알레르기",UN,"","H","I"],
+    ["2026-11-29","","이과학 Live Surgery 및 신의료기술 세미나","이과학 세미나","이비인후과",UN,"","N","O"],
+    ["2026-11-29","","대한정형외과스포츠의학회 제12차 연수강좌","대한정형외과스포츠의학회","정형·통증",UN,"미정","N","R"],
+    ["2026-11-29","","제11차 대한산부인과초음파학회 대구경북지회 개원의 연수강좌","대한산부인과초음파학회 대구경북지회","산부인과",DG,"칠곡경북대학교병원 6동 지하1층 대강당","B","P"],
+    ["2026-11-29","","대한자궁근종선근증학회 2026 심포지엄","대한자궁근종선근증학회","산부인과",SEO,"서울성모병원 지하1층 대강당","N","P"],
+    ["2026-11-29","","제8차 대한비뇨부인과학회 전공의와 초심자 연수강좌","대한비뇨부인과학회","산부인과",SEO,"서울대학교병원 의학연구혁신센터(CMI) 1층","N","P"],
+    ["2026-11-29","","대한정형외과의사회 추계학술대회","대한정형외과의사회","정형·통증",SEO,"롯데호텔 서울(소공동)","B","R"],
+    ["2026-11-29","","대한가임력보존학회 제26차 학술대회 및 연수강좌","대한가임력보존학회","산부인과",UN,"미정","N","G"],
+
+    ["2026-12-01","2026-12-31","부울경지부 12월 학술대회 (예정)","대한이비인후과학회 부울경지부","이비인후과",BU,"","B","O","정확한 날짜가 아직 없어요. 12월 내내 예정으로만 표시돼 있어요."],
+    ["2026-12-02","2026-12-04","11th LEFT MAIN SUMMIT - COMPLEX PCI 2026","심장혈관연구재단","순환기",SEO,"소피텔 앰배서더 서울","N","C/I"],
+    ["2026-12-02","","2026년 제2회 젊은 암 심포지엄","서울아산병원","종양·혈액",SEO,"아산생명과학연구원 지하 1층 대강당","H","N"],
+    ["2026-12-03","","Metabolic and Systemic Challenges in Hepatology","대한간학회","소화기",GG,"분당 차바이오컴플렉스 국제회의실(B1F)","N","I","",3],
+    ["2026-12-03","","대한내과학회 대전세종충남지회 연수강좌","대전세종충남지회","내과",DC,"대전 롯데시티호텔 크리스탈볼룸","B","I/N","",3],
+    ["2026-12-03","","대한결핵 및 호흡기학회 부울경지회 12월 정기지회","대한결핵 및 호흡기학회","호흡기·알레르기",BU,"부산 롯데호텔 41층 에메랄드룸","B","I","",3],
+    ["2026-12-03","","대한신장학회 부산울산경남지회 제118차 연수교육","대한신장학회 부울경지회","신장",BU,"롯데호텔 부산 41층 사파이어룸","B","I","",3],
+    ["2026-12-04","","대한근골격종양학회 제36차 추계학술대회","대한근골격종양학회","정형·통증/종양·혈액",SEO,"서울대학교병원 이건희홀 1층 대강당","N","R","",4],
+    ["2026-12-04","","한국정신신체의학회 추계학술대회 및 연수교육","한국정신신체의학회","신경·정신",SEO,"백범김구기념관 컨벤션홀","N","N","",6],
+    ["2026-12-04","2026-12-06","KSRM 2026 (대한생식의학회 학술대회)","대한생식의학회","산부인과",SEO,"서울드래곤시티","N","G/K","대한의학회 일정에는 12/5~6로 적혀 있음. 참석 전 공지 확인이 필요함."],
+    ["2026-12-05","2026-12-06","KSE 2026 (제61회 추계학술대회)","한국심초음파학회","순환기",SEO,"그랜드 워커힐 서울","N","C/E"],
+    ["2026-12-05","","대한근골격종양학회 연수강좌","대한근골격종양학회","정형·통증/종양·혈액",SEO,"세브란스병원 본관 6층 은명대강당","N","R","",5],
+    ["2026-12-05","","COPD Korea: Year in Review 2026","대한결핵 및 호흡기학회","호흡기·알레르기",SEO,"건국대학교병원 지하 3층 대강당","N","I/N","",3],
+    ["2026-12-05","","제148차 대한심장학회 호남지회 연수강좌","대한심장학회 호남지회","순환기",GJ,"전남대학교병원 명확회관","B","I/N","",3],
+    ["2026-12-05","","제5회 대한소화기암연구학회 부산울산경남지회 세미나","대한소화기암연구학회 부울경지회","소화기",BU,"부산 ASTI 호텔 22층 그랜드볼룸","B","I/N","",4],
+    ["2026-12-05","","이비인후과 전공의를 위한 청각검사 워크샵","대한청각학회","이비인후과",SEO,"서울대병원 의생명연구원 우덕 윤덕병홀","N","O","",3],
+    ["2026-12-05","","개원의를 위한 내과 질환에 대한 고찰","내과학회 평생교육 등록 행사","내과",UN,"","H","I"],
+    ["2026-12-05","","제9회 감염관리 최신지견-감염관리 전문과정 (온라인)","대한감염학회","감염",ON,"온라인","N","I","",6],
+    ["2026-12-05","","가톨릭의대 신장내과 제10차 노인·비만 및 당뇨병 연수강좌 (온라인)","가톨릭의대 내과학교실 신장내과","신장/내분비·당뇨",ON,"온라인","H","I","",4],
+    ["2026-12-05","","Seoul International Gastric Cancer Forum 2026","대한위암학회","외과/소화기",SEO,"서울대학교 암연구소 2층 이건희홀","N","N","",6],
+    ["2026-12-05","","대한신경과학회 영호남지회 추계학술대회","대한신경과학회 영호남지회","신경·정신",BU,"김해 롯데호텔앤리조트","B","N","",3],
+    ["2026-12-05","","대한고혈압학회 뇌질환연구 동계 심포지엄","대한고혈압학회","순환기/신경·정신",SEO,"오크우드 프리미어 코엑스 센터","N","N","",3],
+    ["2026-12-05","2026-12-06","대한임상초음파학회 정기학술대회 및 국제학술대회","대한임상초음파학회","내과",SEO,"코엑스 마곡 4층 르웨스트홀","N","N"],
+    ["2026-12-05","","대한간학회 대전세종충청지회 집담회","대한간학회 대전세종충청지회","소화기",DC,"세종충남대학교병원 4층 도담홀","B","W"],
+    ["2026-12-06","","제31회 세브란스병원 당뇨병 연수강좌","세브란스병원","내분비·당뇨",SEO,"세브란스병원 본관 6층 은명대강당","H","I/N","",5],
+    ["2026-12-06","","제23회 계명대학교 동산병원 심전도와 부정맥 연수강좌","계명대학교 동산병원","순환기",DG,"계명대학교 의과대학 1층 존슨홀","H","I","",4],
+    ["2026-12-06","","Comprehensive CKD Care in 2026","계명대학교 동산의료원 신장내과","신장",DG,"계명대학교 동산병원 5층 시온실","H","I","",5],
+    ["2026-12-06","","해운대백병원 신장내과 연수강좌","해운대백병원","신장",BU,"해운대백병원 5층 대강당","H","I","",4],
+    ["2026-12-06","","강동경희대학교병원 류마티스내과 개원의 연수강좌","강동경희대학교병원","류마티스",SEO,"강동경희대병원 별관 4층 차후영홀","H","I","",5],
+    ["2026-12-06","","중앙의대 소화기내과 심포지엄","중앙대학교병원","소화기",SEO,"중앙대학교병원 4층 송봉홀","H","I","",3],
+    ["2026-12-06","","대한족부족관절학회 추계학술대회 연수강좌","대한족부족관절학회","정형·통증",SEO,"고려대학교 유광사홀","N","R","",6],
+    ["2026-12-06","","성균관의대 삼성서울병원 산부인과 연수강좌","삼성서울병원 산부인과","산부인과",SEO,"삼성서울병원 암병원 지하 1층 강당","H","S","",6],
+    ["2026-12-06","","Basic Echo Review Course","한국심초음파학회","순환기",UN,"","N","I","내과학회 일정에 ‘접수’ 상태로 올라와 있어요."],
+    ["2026-12-06","","대한신경과의사회 그랜드 심포지엄","대한신경과의사회","신경·정신",BU,"윈덤그랜드부산 2층 그랜드볼룸","B","N","",5],
+    ["2026-12-06","","대한수면의학회 연수교육","대한수면의학회","신경·정신",SEO,"백범김구기념관 컨벤션홀","N","N","",6],
+    ["2026-12-06","","대한평형의학회 제51차 추계학술대회 및 제18차 교육강좌","대한평형의학회","이비인후과",SEO,"서울 강남 삼정호텔","N","K","",6],
+    ["2026-12-06","","2026 서울아산병원 산부인과 연수강좌","서울아산병원 산부인과","산부인과",SEO,"서울아산병원 동관 6층 대강당","H","T","",3],
+    ["2026-12-08","","대한결핵 및 호흡기학회 대전충청지회 12월 집담회","대한결핵 및 호흡기학회","호흡기·알레르기",DC,"순천향대학교 천안병원 6층 2강당","B","I","",3],
+    ["2026-12-09","","대한감염학회 영남지회 12월 집담회","대한감염학회 영남지회","감염",UN,"","B","I","",3],
+    ["2026-12-09","","대한비과학회 하반기 비대면 연수강좌","대한비과학회","이비인후과",ON,"비대면","N","O"],
+    ["2026-12-09","","대한간학회 지방간연구회 집담회","대한간학회 지방간연구회","소화기",UN,"대웅제약 신관 베어홀","N","W"],
+    ["2026-12-11","","통풍연구회 추계학술대회","대한류마티스학회","류마티스",UN,"","N","I"],
+    ["2026-12-11","","제21차 내과전공의를 위한 심초음파 핸즈온 교육","한국심초음파학회","순환기",DG,"영남대학교병원","N","E"],
+    ["2026-12-11","2026-12-12","제27차 심혈관중재시술 국제학술대회","순환기연구재단","순환기",BU,"부산 벡스코 컨벤션홀","N","N"],
+    ["2026-12-11","","대한파킨슨병및이상운동질환학회 특별심포지엄","대한파킨슨병및이상운동질환학회","신경·정신",SEO,"서울성모병원 지하 1층 대강당","N","N","",3],
+    ["2026-12-11","","제16회 뇌신경계질환연구회 심포지엄","대한신경과학회","신경·정신",SEO,"한양대병원 본관 3층 이음홀","N","N","",3],
+    ["2026-12-11","","대한인지중재치료학회 추계학술대회","대한인지중재치료학회","신경·정신",SEO,"백범김구기념관","N","N","",5],
+    ["2026-12-11","","제66회 순천향대학교 부천병원 이비인후과 개원의 연수강좌","순천향대학교 부천병원","이비인후과",GG,"순천향대 부천병원 별관 지하 1층 순의홀","H","O"],
+    ["2026-12-12","","대한혈관학회 동계학술대회","대한혈관학회","순환기",SEO,"그랜드 인터컨티넨탈 서울 파르나스","N","C","",5],
+    ["2026-12-12","","6th Seoul IBD Research Network Symposium","서울대학교병원 소화기내과","소화기",SEO,"서울대학교 의과대학 암연구소 2층 이건희홀","H","I","",3],
+    ["2026-12-12","","65th Consensus Conference [위암]","대한종양내과학회","종양·혈액",UN,"","N","I"],
+    ["2026-12-12","","동계 내과개원의 연수강좌","내과학회 평생교육 등록 행사","내과",SEO,"경희의료원 의생명연구동 지하 1층 제1세미나실","B","I","",3],
+    ["2026-12-12","","계명대학교 동산병원 내과 동계 심포지엄","계명대학교 동산병원","내과",DG,"대구 메리어트 호텔 3층 그랜드볼룸","H","I","",3],
+    ["2026-12-12","","중증천식 심포지엄","대한천식알레르기학회","호흡기·알레르기",SEO,"aT센터","N","I","",3],
+    ["2026-12-12","","가천대 길병원 심장내과 연수강좌","가천대 길병원 심장내과","순환기",GG,"가천대 길병원 응급센터 11층 가천홀","H","I","",3],
+    ["2026-12-12","","아산이과포럼 (Asan Forum on Otology-Neurotology)","서울아산병원","이비인후과",SEO,"아산생명과학연구원 소강당","H","O","",6],
+    ["2026-12-12","","제7회 노인신장학연구회 연수강좌","대한신장학회 노인신장학연구회","신장",SEO,"양재 aT센터 4층 창조룸","N","I/N","",4],
+    ["2026-12-12","","영남심초음파 동계 워크샵","한국심초음파학회 영남지회","순환기",DG,"계명대학교 의과대학 1층 존슨홀","B","I/E","",3],
+    ["2026-12-12","","제2차 대한항균요법학회 항생제 적정사용관리(ASP) 보수교육","대한항균요법학회","감염",SEO,"순천향대학교 서울병원 동은대강당","N","I","",6],
+    ["2026-12-12","","제31차 영남 내과계 신이식연구회 심포지엄","영남내과계 신이식연구회","신장",DG,"계명대학교 동산병원 5층 시온실","B","I","",3],
+    ["2026-12-12","","대한소화기내시경학회 부산울산경남지회 싱글토픽 심포지엄","대한소화기내시경학회 부울경지회","소화기",BU,"부산 아스티호텔 22층 그랜드볼룸","B","I","",3],
+    ["2026-12-12","","제6회 아산·세브란스 폐고혈압 공동 심포지엄 (PH Academy 2026)","서울아산병원·세브란스병원","순환기/호흡기·알레르기",SEO,"서울아산병원 동관 6층 소강당","H","E","",6],
+    ["2026-12-12","","대한척추외과학회 연수강좌","대한척추외과학회","정형·통증",SEO,"신촌세브란스병원 6층 은명대강당","N","R","",6],
+    ["2026-12-12","","제15회 대한임상뇌전증연구학회 학술대회","대한임상뇌전증연구학회","신경·정신",SEO,"서울대 연건캠퍼스 융합관 박희택홀","N","N","",6],
+    ["2026-12-12","","대한신경과학회 추계 전공의 통합교육","대한신경과학회","신경·정신",SEO,"백범김구기념관 컨벤션홀","N","N","",4],
+    ["2026-12-12","","VT Symposium 2026","대한부정맥학회","순환기",SEO,"삼성서울병원 지하 1층 대강당","N","N","",5],
+    ["2026-12-12","","대한가정의학회 비만·생애말기돌봄 연수강좌","대한가정의학회","가정·노인",SEO,"건국대병원 지하 3층 대강당","N","N","",6],
+    ["2026-12-13","","제26회 전정 워크숍","전정 워크숍","이비인후과",UN,"","N","O"],
+    ["2026-12-13","","10th Daegu Advanced Heart Failure Symposium","계명대학교 동산병원","순환기",DG,"계명대학교 동산병원 5층 시온실","H","I","",4],
+    ["2026-12-13","","대한중재신장학연구회 연수강좌","대한중재신장학연구회","신장",SEO,"서울성모병원 본관 지하 1층 대강당","N","I/N","",6],
+    ["2026-12-13","","제22회 정형외과 기초과학 연수강좌","대한정형외과연구학회","정형·통증",SEO,"고려대학교 안암병원 유광사홀","N","R","",6],
+    ["2026-12-13","","제13회 Cadaver Workshop","대한정형통증의학회·대한정형외과초음파학회","정형·통증",SEO,"고려대학교 의과대학 5층 실용해부센터","N","R","",4],
+    ["2026-12-13","","대한노인여성의학회 제38차 추계학술대회 및 연수강좌","대한노인여성의학회","산부인과",SEO,"건국대학교병원 대강당","N","G","",6],
+    ["2026-12-13","","제16회 부산대학교 의과대학 산부인과학교실 연수강좌","부산대학교 의과대학 산부인과","산부인과",BU,"부산 벡스코 제2전시장","H","G"],
+    ["2026-12-13","","삼성서울병원 제13회 모아집중치료센터 심포지엄 (온라인)","삼성서울병원","산부인과",ON,"온라인","H","G","",3],
+    ["2026-12-15","","대한내분비학회 부울경지회 12월 정기집담회","대한내분비학회 부울경지회","내분비·당뇨",BU,"롯데호텔 부산 3층 펄룸","B","I","",3],
+    ["2026-12-16","","대한신장학회 대전세종충청지회 신장병 연수강좌","대한신장학회 대전세종충청지회","신장",DC,"롯데시티호텔 크리스탈볼룸","B","I","",3],
+    ["2026-12-17","","제51회 DAWAS 웨비나 (온라인)","한국지질·동맥경화학회","순환기/내분비·당뇨",ON,"온라인","N","L"],
+    ["2026-12-18","","대한간암학회 제75차 Single Topic Conference","대한간암학회","소화기/종양·혈액",SEO,"건국대학교병원 대강당(지하 3층)","N","I","",3],
+    ["2026-12-18","2026-12-19","제28회 심근경색연구회 동계 심포지엄","심근경색연구회","순환기",SEO,"서울","N","C"],
+    ["2026-12-18","","대한소화기학회 줄기세포 연구 심포지움","대한소화기학회","소화기",SEO,"서울성모병원 의생명산업연구원 2층 대강당","N","N","",3],
+    ["2026-12-18","","대한결핵 및 호흡기학회 12월 전북지회","대한결핵 및 호흡기학회","호흡기·알레르기",GJ,"원광대학교병원 교수연구동 5층 은혜홀","B","I","",3],
+    ["2026-12-18","2026-12-19","대한신경중재치료의학회 국제학술대회 및 정기학술대회","대한신경중재치료의학회","신경·정신",SEO,"코엑스 마곡","N","K"],
+    ["2026-12-19","","바이러스간염 연구회 심포지움","대한간학회 바이러스간염연구회","소화기",SEO,"고려대학교 의과대학 2층 유광사홀","N","I","",3],
+    ["2026-12-19","","2nd Lymphoid Malignancy Symposium","대한혈액학회","종양·혈액",GJ,"여수엑스포 컨벤션센터 컨퍼런스홀 1층","N","I","",3],
+    ["2026-12-19","","대한심장학회 심장종양학연구회 동계심포지움","대한심장학회 심장종양학연구회","순환기/종양·혈액",SEO,"서울성모병원 대강당","N","I/N","",5],
+    ["2026-12-19","","대한고관절학회 제28회 연수강좌","대한고관절학회","정형·통증",SEO,"이화여자대학교 의과대학 계림홀","N","R","",6],
+    ["2026-12-19","","부산울산경남 뇌졸중학회 추계 심포지움","대한뇌졸중학회","신경·정신",BU,"해운대백병원 대강당","B","N","",4],
+    ["2026-12-20","","대한고혈압학회 제91회 서울 개원의 및 전공의 연수강좌","대한고혈압학회","순환기",SEO,"콘래드 호텔 서울 5층 파크볼룸","N","Q","",6],
+    ["2026-12-20","","대한견·주관절의학회 제24차 연수강좌","대한견·주관절의학회","정형·통증",UN,"한림대성심병원 제2별관 5층 일송문화홀","N","R","",6],
+    ["2026-12-20","","서울성모병원 권역모자의료 심포지엄","서울성모병원 권역모자의료센터","산부인과",UN,"가톨릭대학교 옴니버스파크 플랜티컨벤션","H","G","",3],
+    ["2026-12-21","","대한결핵 및 호흡기학회 제113차 광주전남지회","대한결핵 및 호흡기학회","호흡기·알레르기",GJ,"조선대학교병원 의성관 5층 김동국홀","B","I","",3],
+    ["2026-12-26","","제31회 류마티스임상진료연구회 심포지엄 (온라인)","대한류마티스학회","류마티스",ON,"온라인","N","I"],
+    ["2027-01-03","","2027년 산부인과 전공의 연수강좌","","산부인과",SEO,"고려대학교 유광사홀","N","G"],
+    ["2027-01-07","2027-01-09","KSIC 2027 (대한심혈관중재학회 제23회 동계국제학술대회)","대한심혈관중재학회","순환기",SEO,"서울 신라호텔","N","E"],
+
+    ["2027-01-09","","대한간학회 간경변증연구회 동계 심포지엄","대한간학회 간경변증연구회","소화기",SEO,"건국대학교병원 대강당","N","W","",3],
+    ["2027-01-10","2027-01-17","연세 코수술·비부비동종양·코성형 해부실습","연세대학교 의과대학","이비인후과",SEO,"연세대 의대 수술해부교육센터","H","O"],
+    ["2027-01-15","2027-01-17","3rd Asian Bone Marrow Failure Syndromes Symposium","대한혈액학회","종양·혈액",SEO,"그랜드 워커힐 서울","N","K"],
+    ["2027-01-16","","여성심장질환연구회 동계심포지엄","여성심장질환연구회","순환기",UN,"미정","N","C"],
+    ["2027-01-16","","대한부인종양학회 제8회 동계학술대회","대한부인종양학회","산부인과",UN,"미정","N","G","장소는 학회 공지로 확인해 주세요."],
+    ["2027-01-16","","제52회 한국심초음파학회 워크샵","한국심초음파학회","순환기",GG,"아주대학교병원 (수원)","N","E"],
+    ["2027-01-16","","2027년 기초과학연구회 동계심포지엄","대한심장학회 기초과학연구회","순환기",SEO,"마곡 대웅제약연구소 베어홀","N","C","",4],
+    ["2027-01-17","","제17회 개원의를 위한 가톨릭 이비인후과 심포지엄","가톨릭 이비인후과","이비인후과",SEO,"서울성모병원 본관 지하 1층 대강당","H","O","",5],
+    ["2027-01-22","","유전체 및 정밀의료연구회 동계심포지움","유전체 및 정밀의료연구회","순환기",UN,"미정","N","C"],
+    ["2027-01-23","","제12회 AMC Surgical Critical Care Symposium","서울아산병원 중환자외상외과","외과",SEO,"서울아산병원 동관 대강당","H","A","",3],
+    ["2027-01-30","","제18회 대한간학회 부산울산경남지회 간질환 연수강좌","대한간학회 부산울산경남지회","소화기",BU,"인제대학교 해운대백병원 5층 대강당","B","W"],
+    ["2027-01-31","","제29회 개원의·전공의를 위한 산부인과 최신지견","가톨릭대학교 산부인과학교실·한국여성암연구재단","산부인과",SEO,"가톨릭대학교 성의회관 마리아홀","H","G"],
+    ["2027-01-31","","제20회 가톨릭대학교 의과대학 내과 연수강좌 (온라인)","가톨릭대학교 의과대학","내과",ON,"온라인 (VOD 송출)","H","E","",6],
+    ["2027-01-31","","대한골다공증학회 경인지역 연수강좌","대한골다공증학회","내분비·당뇨/정형·통증",GG,"차바이오컴플렉스 (분당)","N","V","",6],
+    ["2027-01-31","","대한간학회 대구경북지회 연수강좌","대한간학회 대구경북지회","소화기",DG,"장소 미정","B","W"],
+    ["2027-02-14","","대한보조생식학회 제48차 학술대회","대한보조생식학회","산부인과",GG,"분당서울대학교병원 헬스케어혁신파크 대강당","N","G"],
+    ["2027-02-26","","스마트헬스연구회 동계심포지엄","스마트헬스연구회","순환기",SEO,"서울아산병원 연구원 지하 대강당","N","C"],
+    ["2027-02-27","2027-02-28","KSN-BRC 2027 (제20회 Board Review Course)","대한신장학회","신장",SEO,"가톨릭대학교 성의회관 마리아홀","N","X"],
+    ["2027-03-05","","대한간암학회 제21차 정기학술대회","대한간암학회","소화기/종양·혈액",SEO,"롯데호텔 서울","N","W"],
+    ["2027-03-06","","비염·면역요법/알레르겐 심포지엄","대한천식알레르기학회","호흡기·알레르기",SEO,"aT센터 3층 세계로룸","N","Y"],
+    ["2027-03-13","2027-03-14","제73차 대한비과학회 춘계학술대회","대한비과학회","이비인후과",UN,"미정","N","O","이비인후과학회 달력에 날짜만 올라와 있어요. 장소는 학회 공지로 확인해 주세요."],
+    ["2027-03-13","","대한간학회 제45회 춘계 Single Topic Symposium","대한간학회","소화기",GW,"강릉컨벤션센터","N","W"],
+    ["2027-03-18","2027-03-20","HBP Surgery Week 2027 (한국간담췌외과학회 국제학술대회·제66차 정기학술대회)","한국간담췌외과학회","외과/소화기",SEO,"더그랜드롯데 서울","N","B/W"],
+    ["2027-03-21","","제11차 대한산부인과초음파학회 전공의 및 초심자 연수강좌","대한산부인과초음파학회","산부인과",UN,"미정","N","G"],
+    ["2027-03-28","","제69차 알레르기 교육강좌","대한천식알레르기학회","호흡기·알레르기",SEO,"가톨릭의대 성의회관 마리아홀","N","Y"],
+    ["2027-04-02","2027-04-03","한국지질·동맥경화학회 춘계학술대회 (SoLA 2027)","한국지질·동맥경화학회","순환기/내분비·당뇨",DG,"경주 화백컨벤션센터(HICO)","N","L"],
+    ["2027-04-02","2027-04-03","KSGO International Conference 2027","대한부인종양학회","산부인과",GG,"수원컨벤션센터","N","G"],
+    ["2027-04-03","","난치성 아토피피부염 심포지엄","대한천식알레르기학회","호흡기·알레르기",SEO,"aT센터 3층 세계로룸","N","Y"],
+    ["2027-04-04","","대한골다공증학회 춘계연수강좌","대한골다공증학회","내분비·당뇨/정형·통증",SEO,"서울드래곤시티호텔 한라룸","N","V"],
+    ["2027-04-09","2027-04-10","산부인과 통합학술대회 2027 (제주·전라 주최)","대한산부인과학회","산부인과",JJ,"제주ICC","N","G"],
+    ["2027-04-09","2027-04-10","대한결핵 및 호흡기학회 춘계학술대회","대한결핵 및 호흡기학회","호흡기·알레르기",GJ,"여수엑스포컨벤션센터","N","Z"],
+    ["2027-04-18","","대한폐경학회 제67차 춘계연수강좌","대한폐경학회","산부인과",UN,"","N","G"],
+    ["2027-04-23","","대한간암학회 제10차 VCAMP","대한간암학회","소화기/종양·혈액",GW,"강릉아산병원 별관 지하 1층 대강당","N","F"],
+    ["2027-04-24","","대한산부인과내시경학회 제27차 춘계연수강좌","대한산부인과내시경학회","산부인과",DG,"대구 인터불고","N","G"],
+    ["2027-04-25","","제29차 대한산부인과초음파학회 개원의 연수강좌","대한산부인과초음파학회","산부인과",UN,"미정","N","G"],
+    ["2027-04-25","","대한피임생식보건학회 춘계 연수강좌","대한피임생식보건학회","산부인과",SEO,"건국대학교병원 대강당","N","G"],
+    ["2027-05-06","2027-05-08","KAAACI Seoul International Congress 2027 (춘계학술대회)","대한천식알레르기학회","호흡기·알레르기",SEO,"그랜드 워커힐 서울","N","Y"],
+    ["2027-05-07","2027-05-09","대한가정의학회 2027 춘계학술대회 (제4차 국제일차의료학회)","대한가정의학회","가정·노인",GG,"수원컨벤션센터","N","J"],
+    ["2027-05-19","2027-05-21","KCR 2027 (제47차 대한류마티스학회 학술대회·제21차 국제심포지엄)","대한류마티스학회","류마티스",SEO,"그랜드 인터컨티넨탈 서울 파르나스","N","X"],
+    ["2027-05-22","","제6회 대한산부인과로봇수술학회 춘계학술대회","대한산부인과로봇수술학회","산부인과",SEO,"세종대 대양AI센터 12층","N","G"],
+    ["2027-05-23","","제22회 대한비과학회 전공의 길라잡이 (온라인)","대한비과학회","이비인후과",ON,"온라인","N","O"],
+    ["2027-05-27","2027-05-29","제40차 대한당뇨병학회 춘계학술대회","대한당뇨병학회","내분비·당뇨",JJ,"제주신화월드 랜딩 컨벤션센터","N","D"],
+    ["2027-06-03","2027-06-05","The Liver Week 2027","대한간학회","소화기",SEO,"서울 코엑스","N","W"],
+    ["2027-06-10","2027-06-12","제25회 광주 국제 심장중재술 심포지엄 (GICS 2027)","전남대학교병원 순환기내과","순환기",GJ,"광주 김대중컨벤션센터","H","E"],
+    ["2027-06-13","","대한노인여성의학회 제39차 춘계학술대회 및 연수강좌","대한노인여성의학회","산부인과",UN,"","N","G"],
+    ["2027-06-13","","대한가임력보존학회 제27차 학술대회 및 연수강좌","대한가임력보존학회","산부인과",GG,"분당서울대학교병원 헬스케어혁신파크","N","G"],
+    ["2027-07-01","2027-07-04","APSDA × KSN 2027 (제47차 대한신장학회 학술대회)","대한신장학회","신장",SEO,"서울 코엑스","N","X"],
+    ["2027-07-03","","약물알레르기 심포지엄","대한천식알레르기학회","호흡기·알레르기",SEO,"aT센터 3층 세계로룸","N","Y"],
+    ["2027-07-04","","제11회 전임의·전공의·개원의를 위한 간질환 연수강좌","대한간학회","소화기",UN,"장소 미정","N","W"],
+    ["2027-07-08","2027-07-10","APPLE 2027","대한간암학회","소화기/종양·혈액",SEO,"그랜드 인터컨티넨탈 서울 파르나스","N","W"],
+    ["2027-07-11","","2027 대한비과학회 학술 심포지엄","대한비과학회","이비인후과",SEO,"백범김구기념관 컨벤션센터","N","O"],
+    ["2027-08-12","2027-08-14","대한부인종양학회 젊은의사 워크숍·분과전문의 연수강좌 & ASGO Annual Meeting","대한부인종양학회","산부인과",BU,"부산 벡스코","N","G"],
+    ["2027-09-03","2027-09-04","제10회 광주-보스턴 심포지엄 (GBCS 2027)","전남대학교병원 순환기내과","순환기",GJ,"L7 충장 바이 롯데호텔","H","E"],
+    ["2027-09-04","","두드러기·혈관부종·아나필락시스·식품알레르기 심포지엄","대한천식알레르기학회","호흡기·알레르기",SEO,"aT센터 4층 창조룸","N","Y"],
+    ["2027-09-05","","2027년 산전유전상담 심포지엄","","산부인과",GG,"판교 차바이오컴플렉스 대강당","N","G"],
+    ["2027-09-09","2027-09-11","ICoLA 2027","한국지질·동맥경화학회","순환기/내분비·당뇨",SEO,"콘래드 서울","N","L"],
+    ["2027-09-19","","제70차 알레르기 교육강좌","대한천식알레르기학회","호흡기·알레르기",UN,"추후 안내","N","Y","학회 공지문에는 9/19 또는 9/26으로 안내되어 날짜 확인이 필요해요."],
+    ["2027-09-22","2027-09-25","제11차 아시아태평양 간담췌외과학회 학술대회 (A-PHPBA)","한국간담췌외과학회","외과/소화기",BU,"부산 벡스코","N","K"],
+    ["2027-09-25","","만성기침 심포지엄","대한천식알레르기학회","호흡기·알레르기",SEO,"aT센터 3층 세계로룸","N","Y"],
+    ["2027-09-30","2027-10-03","APCM-ISPD 2027 (국제복막투석학회 아시아태평양 학술대회)","대한신장학회","신장",BU,"부산 벡스코","N","X"],
+    ["2027-10-14","2027-10-16","제33차 이비인후과 종합학술대회","대한이비인후과학회","이비인후과",BU,"창원컨벤션센터","N","O"],
+    ["2027-10-15","2027-10-16","KSUOG 2027 & 제30차 대한산부인과초음파학회 추계학술대회","대한산부인과초음파학회","산부인과",UN,"미정","N","G"],
+    ["2027-10-22","2027-10-23","대한부인종양학회 제32차 추계 심포지엄","대한부인종양학회","산부인과",UN,"미정","N","G"],
+    ["2027-10-24","","대한폐경학회 제68차 추계연수강좌","대한폐경학회","산부인과",UN,"","N","G"],
+    ["2027-10-27","2027-10-29","KATRDIC 2027 (대한결핵 및 호흡기학회 추계학술대회)","대한결핵 및 호흡기학회","호흡기·알레르기",SEO,"롯데호텔월드","N","Z"],
+    ["2027-10-28","2027-10-30","KDA Scientific Meeting 2027: 17th ICDM & AASD","대한당뇨병학회","내분비·당뇨",SEO,"서울 코엑스","N","D"],
+    ["2027-10-30","","대한산부인과내시경학회 제37차 추계학술대회","대한산부인과내시경학회","산부인과",UN,"추후 공지","N","G"]
+  ];
+
+  const WEEK = ["일","월","화","수","목","금","토"];
+  const KEY = "yuhan-event-planner-v1";
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  let store = { custom: [] };
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    if (saved) store = { custom: saved.custom || [] };
+  } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+  save(); // 이전 버전에서 저장된 참석·면담 메모를 지워요
+
+  const baseEvents = RAW.map(r => ({
+    id: r[0] + "|" + r[2], start: r[0], end: r[1] || r[0], name: r[2], org: r[3],
+    depts: r[4].split("/"), region: r[5], venue: r[6], type: r[7], src: r[8].split("/"), note: r[9] || "", cme: r[10] || ""
+  }));
+  const allEvents = () => baseEvents.concat(store.custom).sort((a, b) =>
+    a.start.localeCompare(b.start) || a.end.localeCompare(b.end) || a.name.localeCompare(b.name, "ko"));
+
+  const pad = n => String(n).padStart(2, "0");
+  const toKey = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  const parse = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const todayKey = toKey(today);
+  const dayGap = s => Math.round((parse(s) - today) / 86400000);
+
+  function fill(sel, first, values) {
+    sel.innerHTML = (first ? `<option value="">${first}</option>` : "") +
+      values.map(v => Array.isArray(v) ? `<option value="${esc(v[0])}">${esc(v[1])}</option>` : `<option>${esc(v)}</option>`).join("");
+  }
+  function monthOptions() {
+    const keys = [...new Set(allEvents().map(e => e.start.slice(0, 7)))].sort();
+    const cur = $("fMonth").value;
+    fill($("fMonth"), "전체", keys.map(k => [k, Number(k.slice(0, 4)) + "년 " + Number(k.slice(5)) + "월"]));
+    if (keys.includes(cur)) $("fMonth").value = cur;
+  }
+
+  function dBadge(e) {
+    if (e.end < todayKey) return "종료";
+    if (e.start <= todayKey) return "진행 중";
+    return "D-" + dayGap(e.start);
+  }
+  function dateText(e) {
+    const s = parse(e.start);
+    if (e.end === e.start) return { d: (s.getMonth() + 1) + "/" + s.getDate(), w: WEEK[s.getDay()] + "요일" };
+    const n = parse(e.end);
+    return { d: (s.getMonth() + 1) + "/" + s.getDate(), w: "~ " + (n.getMonth() + 1) + "/" + n.getDate() };
+  }
+
+  function card(e) {
+    const dt = dateText(e), past = e.end < todayKey;
+    const tags = e.depts.map(x => `<span class="tag dept">${esc(x)}</span>`).join("") +
+      `<span class="tag${e.region === UN ? " warn" : ""}">${e.region === UN ? "지역 미확인" : esc(e.region)}</span>` +
+      `<span class="tag">${esc(TYPES[e.type] || "직접 추가")}</span>` +
+      (e.cme ? `<span class="tag cme">연수평점 ${esc(e.cme)}점</span>` : "");
+    const links = (e.src || []).map(k => SOURCES[k] ? `<a href="${SOURCES[k][1]}" target="_blank" rel="noopener">${esc(SOURCES[k][0])}</a>` : "").join(" · ");
+    return `<article class="event${past ? " past" : ""}" data-id="${esc(e.id)}">
+      <div class="date"><div class="d">${dt.d}</div><div class="w">${dt.w}</div><div class="dd">${dBadge(e)}</div></div>
+      <div class="body">
+        <div class="title">${esc(e.name)}</div>
+        <div class="meta">${e.org ? esc(e.org) + " · " : ""}${e.venue ? esc(e.venue) : "장소 미표기, 공지 확인 필요"}</div>
+        <div class="tags">${tags}</div>
+        ${e.note ? `<div class="note">${esc(e.note)}</div>` : ""}
+        <div class="foot-row">
+          <span>${links ? "출처: " + links : "직접 추가한 행사"}</span>
+          ${e.custom ? '<button class="del" type="button" data-del="1">행사 삭제</button>' : ""}
+        </div>
+      </div>
+    </article>`;
+  }
+
+  function filtered() {
+    const dept = $("fDept").value, region = $("fRegion").value, month = $("fMonth").value, type = $("fType").value;
+    const text = $("fText").value.trim().toLowerCase(), past = $("fPast").checked;
+    return allEvents().filter(e => {
+      if (!past && e.end < todayKey) return false;
+      if (dept && !e.depts.includes(dept)) return false;
+      if (region && e.region !== region) return false;
+      if (month && e.start.slice(0, 7) !== month) return false;
+      if (type && e.type !== type) return false;
+      if (text && !(e.name + " " + e.org + " " + e.venue).toLowerCase().includes(text)) return false;
+      return true;
+    });
+  }
+
+  let openMonths = null;
+  function render() {
+    const rows = filtered();
+    $("count").textContent = `검색 결과 ${rows.length}건`;
+    if (!rows.length) {
+      $("list").innerHTML = '<div class="empty">조건에 맞는 행사가 없어요.<br>필터를 넓혀 보세요.</div>';
+    } else {
+      let html = "", cur = "";
+      const counts = {};
+      rows.forEach(e => { const m = e.start.slice(0, 7); counts[m] = (counts[m] || 0) + 1; });
+      // 처음에는 모든 달을 접어 둠. 검색하거나 월을 고르면 모두 펼침. 직접 펼친·접은 상태는 기억
+      if (openMonths === null) openMonths = new Set();
+      const openAll = $("fText").value.trim() !== "" || $("fMonth").value !== "";
+      rows.forEach(e => {
+        const m = e.start.slice(0, 7);
+        if (m !== cur) {
+          if (cur) html += `</details>`;
+          const open = openAll || openMonths.has(m);
+          html += `<details class="mgroup" data-m="${m}"${open ? " open" : ""}><summary class="month${m === toKey(new Date()).slice(0, 7) ? " now" : ""}">${Number(m.slice(0, 4))}년 ${Number(m.slice(5))}월<span>${counts[m]}건</span></summary>`;
+          cur = m;
+        }
+        html += card(e);
+      });
+      if (cur) html += `</details>`;
+      $("list").innerHTML = html;
+    }
+    stats();
+    renderWatch();
+  }
+
+  // 주요 학회별로 앞으로 예정된 가장 가까운 일정을 보여줌 (없으면 '일정 미발표')
+  function renderWatch() {
+    const all = allEvents(), up = all.filter(e => e.end >= todayKey);
+    let none = 0;
+    const html = WATCH.map(w => {
+      const mine = all.filter(e => w[1].split("|").some(k => (e.org + " " + e.name).includes(k)));
+      const left = mine.filter(e => e.end >= todayKey);
+      const hit = left[0];
+      if (!hit) none++;
+      const dt = hit ? dateText(hit) : null;
+      const first = hit ? "가장 빠른 일정 " + dt.d + (hit.end !== hit.start ? " " + dt.w : "") : "";
+      return `<div class="watch-item${hit ? "" : " none"}"><b>${esc(w[0])}</b><span>${hit ? `등록 ${mine.length}건 중 ${left.length}건 예정 · ${esc(first)}` : `등록 ${mine.length}건 중 예정 0건 · 일정 미발표`}</span></div>`;
+    }).join("");
+    $("watch").innerHTML = html;
+    $("watchSum").textContent = `주요 학회 점검 · ${WATCH.length}곳 중 일정 미발표 ${none}곳`;
+  }
+
+  function stats() {
+    const evs = allEvents();
+    $("sUpcoming").textContent = evs.filter(e => e.end >= todayKey).length;
+    $("sWeek").textContent = evs.filter(e => e.end >= todayKey && dayGap(e.start) <= 7).length;
+  }
+
+  // 표계산 프로그램이 입력값을 수식으로 실행하지 않도록 막아요
+  function csvCell(v) {
+    let s = String(v == null ? "" : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  // 지금 필터에 맞는 일정을 엑셀에서 열 수 있는 파일로 내려받아요
+  function downloadCsv() {
+    const rows = filtered();
+    if (!rows.length) { alert("내려받을 일정이 없어요. 필터를 넓혀 보세요."); return; }
+    const head = ["시작일", "종료일", "행사명", "주최", "진료과", "지역", "장소", "행사 종류", "연수평점", "확인 사항", "출처"];
+    const body = rows.map(e => [
+      e.start, e.end, e.name, e.org, e.depts.join(", "), e.region, e.venue || "장소 미표기",
+      TYPES[e.type] || "직접 추가", e.cme || "", e.note,
+      (e.src || []).filter(k => SOURCES[k]).map(k => SOURCES[k][0]).join(", ")
+    ]);
+    const csv = "﻿" + [head].concat(body).map(r => r.map(csvCell).join(",")).join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = "학회일정_" + todayKey + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  // 초기 구성
+  fill($("fDept"), "전체", DEPTS);
+  fill($("fRegion"), "전체", REGIONS);
+  fill($("fType"), "전체", Object.entries(TYPES));
+  fill($("aDept"), "", DEPTS);
+  fill($("aRegion"), "", REGIONS);
+  monthOptions();
+  $("sources").innerHTML = Object.values(SOURCES).map(s => `<li><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join("");
+
+  ["fDept", "fRegion", "fMonth", "fType", "fPast"].forEach(id => $(id).addEventListener("change", render));
+  $("fText").addEventListener("input", render);
+  $("csvBtn").addEventListener("click", downloadCsv);
+
+  $("list").addEventListener("click", ev => {
+    if (!ev.target.dataset.del) return;
+    const id = ev.target.closest(".event").dataset.id;
+    if (!confirm("이 행사를 삭제할까요?")) return;
+    store.custom = store.custom.filter(e => e.id !== id);
+    save(); monthOptions(); render();
+  });
+
+  // 월 제목을 눌러 펼치거나 접으면 그 상태를 기억 (필터를 바꿔도 유지)
+  $("list").addEventListener("toggle", ev => {
+    const g = ev.target;
+    if (!g.classList || !g.classList.contains("mgroup") || !openMonths) return;
+    if ($("fText").value.trim() || $("fMonth").value) return;
+    g.open ? openMonths.add(g.dataset.m) : openMonths.delete(g.dataset.m);
+  }, true);
+
+  $("addForm").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const start = $("aStart").value;
+    const end = $("aEnd").value && $("aEnd").value >= start ? $("aEnd").value : start;
+    const name = $("aName").value.trim();
+    if (!name || !start) return;
+    store.custom.push({
+      id: "custom|" + Date.now(), start, end, name, org: "", depts: [$("aDept").value],
+      region: $("aRegion").value, venue: $("aVenue").value.trim(), type: "", src: [], note: "", custom: true
+    });
+    save(); ev.target.reset(); monthOptions(); render();
+  });
+
+  render();
+</script>
+</body>
+</html>

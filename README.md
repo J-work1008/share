@@ -10,5 +10,6 @@
 | 참고 자료 | [세계 인구 지도](https://j-work1008.github.io/share/world-population/) | 국가별 인구 지도 |
 | 참고 자료 | [국내 인구 변화](https://j-work1008.github.io/share/population-change/) | 2016~2050 시·도별 |
 | 업무 자료 | [업무 사이트 바로가기](https://j-work1008.github.io/share/work-sites/) | 공식 사이트 30곳 |
+| 업무 자료 | [학회 일정표](https://j-work1008.github.io/share/conference/) | 진료과·지역별 일정 |
 
 업데이트: 2026-12-04
