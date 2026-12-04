@@ -41,7 +41,7 @@ footer{text-align:center;color:#94a3b8;font-size:12px;margin-top:22px}
 <body>
 <header><div class="wrap">
   <h1>영업 목차</h1>
-  <p>자료 <b id="count">3</b>건 · 이름을 누르면 해당 자료로 이동</p>
+  <p>자료 <b id="count">5</b>건 · 이름을 누르면 해당 자료로 이동</p>
 </div></header>
 
 <main class="wrap">
@@ -64,6 +64,8 @@ const cats = ["병원 정보", "참고 자료", "업무 자료"];
    url  : 폴더 이름 + "/"  (예: "patent/") */
 const items = [
   { cat:"병원 정보", title:"상급종합병원", desc:"상급종합병원 현황", url:"hospitals/" },
+  { cat:"병원 정보", title:"개원 예정 병원 현황", desc:"100병상 이상 24곳", url:"new-hospitals/" },
+  { cat:"업무 자료", title:"업무 사이트 바로가기", desc:"공식 사이트 30곳", url:"work-sites/" },
   { cat:"참고 자료", title:"무료 이미지·아이콘 모음", desc:"사이트 바로가기", url:"free-images/" },
   { cat:"참고 자료", title:"세계 인구 지도", desc:"국가별 인구 지도", url:"world-population/" },
 ];
