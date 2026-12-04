@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개원 예정 병원 현황</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --bg:#f4f5f8; --card:#ffffff; --ink:#0f172a; --sub:#4f5b6d; --faint:#727d8f; --line:#e6e9ef;
+  --navy:#0b1324; --navy2:#16223d; --accent:#4f6bed; --accent-soft:#eef1fe;
+  --p1:#e5484d; --p1-soft:#fdeeee;
+  --p2:#e08a1e; --p2-soft:#fdf3e4;
+  --p3:#1f9d74; --p3-soft:#e6f5ef;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+@media (hover:hover) and (pointer:fine){html{overflow-y:scroll}}
+p,.note div{text-wrap:pretty}
+body{font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;word-break:keep-all;overflow-wrap:break-word;-webkit-text-size-adjust:100%;letter-spacing:-.005em}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 56px}
+
+/* 머리말 */
+header{position:relative;overflow:hidden;background:radial-gradient(120% 140% at 85% 30%,var(--navy2) 0%,var(--navy) 60%);color:#fff;padding:52px 20px 84px}
+header .in{position:relative;max-width:1120px;margin:0 auto;z-index:1}
+.radar{position:absolute;right:-60px;top:50%;width:420px;height:420px;transform:translateY(-50%);opacity:.55;pointer-events:none}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;letter-spacing:.12em;color:#9fb0d6;text-transform:uppercase}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:#5eead4;box-shadow:0 0 0 4px rgba(94,234,212,.18)}
+h1{font-size:clamp(31px,5.4vw,46px);font-weight:800;margin:12px 0 10px;letter-spacing:-.035em;line-height:1.2}
+.lead{font-size:18.5px;color:#c7d1e6;max-width:560px}
+.asof{display:inline-block;margin-top:18px;font-size:14.5px;color:#9fb0d6;border:1px solid rgba(159,176,214,.3);padding:5px 12px;border-radius:999px}
+
+/* 핵심 숫자 */
+.kpis{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);margin-top:-68px;background:var(--card);border-radius:18px;box-shadow:var(--shadow)}
+.kpi{padding:24px 20px;border-left:1px solid var(--line);text-align:center}
+.kpi:first-child{border-left:0}
+.kpi span{font-size:16.5px;color:var(--sub);font-weight:500}
+.kpi b{display:block;font-size:clamp(28.5px,3.4vw,39.5px);font-weight:800;letter-spacing:-.03em;margin:2px 0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi b em{font-style:normal;font-size:.55em;font-weight:700;color:var(--sub);margin-left:2px}
+.kpi small{font-size:14.5px;color:var(--faint)}
+
+/* 섹션 */
+section{margin-top:56px}
+.sh{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+.num{font-size:15.5px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+h2{font-size:26.5px;font-weight:800;letter-spacing:-.03em}
+.h2sub{font-size:17.5px;color:var(--sub);margin-bottom:18px}
+
+/* 준비 신호 */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.step{background:var(--card);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.step .dot{display:inline-flex;align-items:center;gap:8px;font-size:18.5px;font-weight:700;margin-bottom:6px}
+.step .dot::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px var(--ring)}
+.step.s1 .dot{color:var(--p1);--ring:var(--p1-soft)} .step.s2 .dot{color:var(--p2);--ring:var(--p2-soft)} .step.s3 .dot{color:var(--p3);--ring:var(--p3-soft)}
+.step .when{font-size:13px;font-weight:600;color:var(--faint);margin-left:auto}
+.step p{font-size:17px;line-height:1.65;color:var(--sub)}
+
+/* 연도별 흐름 */
+.tl{display:grid;grid-template-columns:repeat(9,1fr);background:var(--card);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.yr{padding:18px 11px 20px;border-left:1px solid var(--line);position:relative}
+.yr:first-child{border-left:0}
+.yr .y{font-size:24px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.yr .y small{display:block;font-size:14.5px;font-weight:600;color:var(--faint);letter-spacing:0;margin-bottom:12px}
+.yr::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--bar,var(--line))}
+.yr.t1{--bar:var(--p1)} .yr.t2{--bar:var(--p2)} .yr.t3{--bar:var(--p3)}
+.pills{display:flex;flex-direction:column;gap:6px}
+.pill{font-size:14.5px;line-height:1.35;padding:7px 9px;border-radius:10px;background:var(--bg);color:var(--ink)}
+.pill.p1{background:var(--p1-soft)} .pill.p2{background:var(--p2-soft)} .pill.p3{background:var(--p3-soft)}
+
+/* 필터 */
+.filters{display:none;flex-wrap:wrap;gap:10px 24px;margin-bottom:14px}
+html.js .filters{display:flex}
+.chiprow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;background:var(--card);padding:4px;border-radius:12px;box-shadow:var(--shadow)}
+.chiprow > span{font-size:15.5px;font-weight:600;color:var(--faint);padding:0 8px 0 10px}
+.chip{font:inherit;font-size:16.5px;font-weight:500;min-height:42px;padding:0 14px;border-radius:9px;border:0;background:transparent;color:var(--sub);cursor:pointer;transition:background .15s,color .15s}
+.chip:hover{color:var(--ink)}
+.chip.on{background:var(--navy);color:#fff}
+.selwrap{display:inline-flex;margin-left:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sel{font:inherit;font-size:16.5px;font-weight:500;min-height:42px;padding:0 34px 0 12px;border-radius:9px;border:1px solid #d0d5dd;color:#344054;font-weight:600;background:#e4e7ec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23667085' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 12px center;-webkit-appearance:none;appearance:none;cursor:pointer;max-width:100%}
+.sel:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.count{font-size:16.5px;color:var(--sub);margin-bottom:12px}
+
+/* 카드 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.card{position:relative;background:var(--card);border-radius:16px;padding:20px 20px 16px 24px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s}
+.card::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:4px;border-radius:0 4px 4px 0;background:var(--line)}
+.card.p1::before{background:var(--p1)} .card.p2::before{background:var(--p2)} .card.p3::before{background:var(--p3)}
+@media (hover:hover){.card:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(15,23,42,.05),0 16px 32px rgba(15,23,42,.09)}}
+.card[hidden]{display:none}
+.ctop{display:flex;flex-direction:column-reverse;align-items:center;text-align:center;gap:8px;padding-bottom:4px}
+.card h3{font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:1.35}
+.where{font-size:16px;color:var(--sub);margin-top:2px}
+.badge{flex:none;font-size:14.5px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap;border:1px solid var(--line);color:var(--sub);background:var(--card)}
+.b-build{color:var(--accent);border-color:#d5dcfb;background:var(--accent-soft)}
+.facts{display:grid;grid-template-columns:1fr 1.4fr;border:1px solid var(--line);border-radius:12px}
+.facts div{padding:10px 14px}
+.facts div + div{border-left:1px solid var(--line)}
+.facts dt{font-size:15px;color:var(--faint);font-weight:500}
+.facts dd{font-size:20px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.memo{font-size:17px;line-height:1.65;color:#2b3546}
+.sig{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;font-size:16.5px;font-weight:700}
+.sig::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.sig.p1{color:var(--p1)} .sig.p2{color:var(--p2)} .sig.p3{color:var(--p3)}
+.src{font-size:15px;color:var(--faint);margin-top:auto;padding-top:12px;border-top:1px dashed var(--line)}
+.src a{display:inline-block;padding:3px 0;margin-left:8px;font-weight:500}
+
+/* 표·주의 */
+.tbl-wrap{background:var(--card);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:17px}
+th,td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:15px;color:var(--faint);font-weight:600;background:#fafbfc}
+td:first-child{font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.dead td{color:var(--faint)}
+.st{display:inline-block;font-size:14px;font-weight:700;line-height:1.5;padding:1px 8px;border-radius:999px;background:var(--line);color:var(--ink);margin-right:8px;vertical-align:1px}
+.st.warn{background:#fde8d8;color:#9a3412}
+.ds{display:block;margin-top:3px;font-size:16px;line-height:1.6;color:var(--sub)}
+.note{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.note div{background:var(--card);border-radius:16px;padding:20px 22px;box-shadow:var(--shadow);font-size:17px;line-height:1.65;color:var(--sub)}
+.note div:last-child:nth-child(odd){grid-column:1/-1}
+.nw{white-space:nowrap}
+.note b{display:block;color:var(--ink);font-size:18.5px;margin-bottom:4px}
+footer{margin-top:48px;font-size:14.5px;color:var(--faint);text-align:center}
+
+@media (max-width:1100px){
+  .tl{grid-template-columns:1fr}
+  .yr{display:grid;grid-template-columns:72px 1fr;gap:12px;border-left:0;border-top:1px solid var(--line);padding:14px 16px 14px 20px}
+  .yr:first-child{border-top:0}
+  .yr::before{right:auto;bottom:0;width:3px;height:auto}
+  .yr .y small{margin-bottom:0}
+  .pills{flex-direction:row;flex-wrap:wrap;align-items:flex-start;align-content:flex-start}
+}
+@media (max-width:760px){
+  .wrap{padding:0 16px 48px}
+  header{padding:40px 16px 76px}
+  .radar{width:300px;height:300px;right:-110px;opacity:.4}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .kpi{padding:20px 12px}
+  .kpi b{font-size:25.5px;white-space:nowrap}
+  .kpi:nth-child(3){border-left:0}
+  .kpi:nth-child(n+3){border-top:1px solid var(--line)}
+  .steps,.note{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr}
+  .filters{flex-direction:column}
+  .chiprow{align-self:stretch}
+  .selwrap{flex:1 1 130px;margin:0}
+  .sel{width:100%}
+  section{margin-top:44px}
+  table,thead,tbody,tr,td{display:block}
+  thead{display:none}
+  tr{padding:14px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child{border-bottom:0}
+  td{padding:0;border:0}
+  td:first-child{margin-bottom:2px}
+  td:nth-child(3){font-size:16px;color:var(--sub);margin-top:4px}
+  td:nth-child(3)::before{content:"시점 · "}
+  td:nth-child(4){font-size:16px;margin-top:2px}
+}
+</style>
+</head>
+<body>
+<header>
+<svg class="radar" viewBox="0 0 400 400" aria-hidden="true">
+  <defs>
+    <radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#5eead4" stop-opacity=".18"/><stop offset="1" stop-color="#5eead4" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5eead4" stop-opacity="0"/><stop offset="1" stop-color="#5eead4" stop-opacity=".45"/></linearGradient>
+  </defs>
+  <circle cx="200" cy="200" r="198" fill="url(#rg)"/>
+  <g fill="none" stroke="#9fb0d6" stroke-opacity=".28">
+    <circle cx="200" cy="200" r="50"/><circle cx="200" cy="200" r="100"/><circle cx="200" cy="200" r="150"/><circle cx="200" cy="200" r="198"/>
+    <line x1="2" y1="200" x2="398" y2="200"/><line x1="200" y1="2" x2="200" y2="398"/>
+  </g>
+  <path d="M200 200 L200 2 A198 198 0 0 1 340 60 Z" fill="url(#sw)"/>
+  <g fill="#5eead4"><circle cx="262" cy="96" r="5"/><circle cx="128" cy="150" r="4" fill-opacity=".7"/><circle cx="300" cy="250" r="4" fill-opacity=".6"/><circle cx="170" cy="300" r="3" fill-opacity=".5"/></g>
+  <g fill="none" stroke="#5eead4" stroke-opacity=".35"><circle cx="262" cy="96" r="12"/></g>
+</svg>
+<div class="in">
+  <h1>개원 예정 병원 현황</h1>
+  <span class="asof">2026년 11월 26일 기준</span>
+</div></header>
+
+<div class="wrap">
+  <div class="kpis">
+    <div class="kpi"><span>개원 예정 병원</span><b>24<em>곳</em></b><small>100병상 이상 · 신축·이전</small></div>
+    <div class="kpi"><span>새로 생길 병상</span><b>약 11,000<em>병상</em></b><small>계획 기준 · 미확인 2곳 제외</small></div>
+    <div class="kpi"><span>지금 공사 중</span><b>6<em>곳</em></b><small>약 3,500병상</small></div>
+    <div class="kpi"><span>수도권 비중</span><b>66<em>%</em></b><small>병상 기준</small></div>
+  </div>
+
+  <section>
+    <div class="sh"><span class="num">01</span><h2>영업 준비 일정</h2></div>
+    <p class="h2sub">개원 목표 시점까지 남은 기간으로 준비 신호를 구분함.<br>개원 목표는 보도된 계획이며, 실제 일정은 달라질 수 있음.</p>
+    <div class="steps">
+      <div class="step s1"><div class="dot">지금 준비</div><p>이미 진료 중이거나 1년 안에 개원하는 곳.<br>진료 중인 곳은 약제부 담당자와 <span class="nw">다음 약사위원회(DC)</span> <span class="nw">일정 확인.</span><br>개원 예정인 곳은 약제부 구성과 <span class="nw">개원 전 DC 일정 확인.</span></p></div>
+      <div class="step s2"><div class="dot">내년 점검</div><p>2027~2029년 개원 목표인 곳.<br>개원준비단·담당자와 운영 주체 병원의 약제부를 먼저 파악하고, 공사 진행률과 개원 일정 변경 여부를 분기마다 확인함.</p></div>
+      <div class="step s3"><div class="dot">향후 일정</div><p>2030년 이후 또는 일정 미정.<br>착공과 인허가 소식이 나오는지 지켜봄.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><span class="num">02</span><h2>개원 목표 연도별 흐름</h2></div>
+    <p class="h2sub">보도된 개원·준공 목표 기준임.<br>준공 목표만 공개된 곳은 준공 연도에 배치함(예상).</p>
+    <div class="tl">
+      <div class="yr t1"><div class="y">2026<small>1곳</small></div><div class="pills"><span class="pill p1">근로복지공단 울산병원 (진료 중)</span></div></div>
+      <div class="yr t2"><div class="y">2027<small>1곳</small></div><div class="pills"><span class="pill p2">명지부민병원 (예상)</span></div></div>
+      <div class="yr t2"><div class="y">2028<small>3곳</small></div><div class="pills"><span class="pill p2">연세하남병원 (2027~2028)</span><span class="pill p2">운정 메디폴리스병원 (예상)</span><span class="pill p2">군산전북대병원</span></div></div>
+      <div class="yr t2"><div class="y">2029<small>5곳</small></div><div class="pills"><span class="pill p2">시흥배곧서울대병원</span><span class="pill p2">서울아산청라병원</span><span class="pill p2">송도세브란스병원</span><span class="pill p2">계명대 동산의료원 암병원</span><span class="pill p2">경남 서부의료원 (예상)</span></div></div>
+      <div class="yr t3"><div class="y">2030<small>4곳</small></div><div class="pills"><span class="pill p3">의왕해밀리병원</span><span class="pill p3">국립중앙의료원 (준공)</span><span class="pill p3">대전의료원</span><span class="pill p3">당진 선병원</span></div></div>
+      <div class="yr t3"><div class="y">2031<small>3곳</small></div><div class="pills"><span class="pill p3">아주대 평택병원 (예상)</span><span class="pill p3">인하대 김포병원</span><span class="pill p3">전남대병원 새병원 (준공)</span></div></div>
+      <div class="yr t3"><div class="y">2032<small>2곳</small></div><div class="pills"><span class="pill p3">과천 아주대병원</span><span class="pill p3">파주 조선대 종합병원</span></div></div>
+      <div class="yr t3"><div class="y">2035<small>1곳</small></div><div class="pills"><span class="pill p3">고려대 동탄병원</span></div></div>
+      <div class="yr"><div class="y">미정<small>4곳</small></div><div class="pills"><span class="pill">위례성심병원</span><span class="pill">울산의료원</span><span class="pill">서부산의료원</span><span class="pill">국립경국대 의대병원</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><span class="num">03</span><h2>병원별 상세</h2></div>
+    <p class="h2sub">개원이 가까운 순서로 정렬함.<br>출처 옆 괄호는 기사 게재 연월임.</p>
+    <div class="filters" id="filters">
+      <div class="chiprow" data-k="stage"><span>단계</span>
+        <button class="chip on" data-v="all">전체</button><button class="chip" data-v="open">진료 중</button><button class="chip" data-v="build">공사 중</button><button class="chip" data-v="ready">착공 준비</button><button class="chip" data-v="plan">계획·인허가</button>
+      </div>
+      <div class="chiprow" data-k="region"><span>지역</span>
+        <button class="chip on" data-v="all">전체</button><button class="chip" data-v="metro">수도권</button><button class="chip" data-v="local">비수도권</button>
+        <label class="selwrap"><span class="sr">시·도 선택</span><select class="sel" id="selSido"><option value="">시·도 전체</option><option value="경기">경기</option><option value="경남">경남</option><option value="경북">경북</option><option value="광주">광주</option><option value="대구">대구</option><option value="대전">대전</option><option value="부산">부산</option><option value="서울">서울</option><option value="울산">울산</option><option value="인천">인천</option><option value="전북">전북</option><option value="충남">충남</option></select></label>
+        <label class="selwrap"><span class="sr">시·군·구 선택</span><select class="sel" id="selSgg"><option value="">시·군·구 전체</option><option value="부산|강서구">강서구 (부산)</option><option value="경기|과천시">과천시 (경기)</option><option value="전북|군산시">군산시 (전북)</option><option value="경기|김포시">김포시 (경기)</option><option value="대구|달서구">달서구 (대구)</option><option value="충남|당진시">당진시 (충남)</option><option value="광주|동구">동구 (광주)</option><option value="대전|동구">동구 (대전)</option><option value="울산|북구">북구 (울산)</option><option value="부산|사하구">사하구 (부산)</option><option value="인천|서구">서구 (인천)</option><option value="서울|송파구">송파구 (서울)</option><option value="경기|시흥시">시흥시 (경기)</option><option value="인천|연수구">연수구 (인천)</option><option value="경북|예천군">예천군 (경북)</option><option value="울산|울주군">울주군 (울산)</option><option value="경기|의왕시">의왕시 (경기)</option><option value="서울|중구">중구 (서울)</option><option value="경남|진주시">진주시 (경남)</option><option value="경기|파주시">파주시 (경기)</option><option value="경기|평택시">평택시 (경기)</option><option value="경기|하남시">하남시 (경기)</option><option value="경기|화성시">화성시 (경기)</option></select></label>
+      </div>
+    </div>
+    <p class="count" id="count">24곳 표시 중</p>
+
+    <div class="grid" id="cards">
+      <article class="card p1" data-stage="open" data-region="local" data-sido="울산" data-sgg="울주군">
+        <div class="ctop"><div><h3>근로복지공단 울산병원</h3><div class="where">울산 울주군 범서읍 · 근로복지공단</div></div><span class="badge b-build">진료 중</span></div>
+        <dl class="facts"><div><dt>병상</dt><dd>300</dd></div><div><dt>현황</dt><dd><span class="nw">11월 개원</span> · <span class="nw">진료 중</span></dd></div></dl>
+        <p class="memo">전국 12번째 산재병원으로, 일반 환자도 진료하는 공공병원임.<br>2026년 11월 개원해 진료 중임.</p>
+        <div class="sig p1">지금 준비</div>
+        <div class="src">출처 <a href="https://www.ksilbo.co.kr/news/articleView.html?idxno=1069514" target="_blank" rel="noopener">경상일보(2026.10)</a><a href="https://www.iusm.co.kr/news/articleView.html?idxno=1069081" target="_blank" rel="noopener">울산매일(2026.10)</a><a href="https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003278019" target="_blank" rel="noopener">오마이뉴스(2026.10)</a></div>
+      </article>
+
+      <article class="card p2" data-stage="build" data-region="local" data-sido="부산" data-sgg="강서구">
+        <div class="ctop"><div><h3>명지부민병원</h3><div class="where">부산 강서구 명지동 · 인당의료재단 부민병원</div></div><span class="badge b-build">공사 중</span></div>
+        <dl class="facts"><div><dt>병상</dt><dd>350</dd></div><div><dt>개원 목표</dt><dd>2027년 12월 (예상)</dd></div></dl>
+        <p class="memo">지하 2층·지상 13층 규모로 공사 중임(2025년 11월 보도).<br>2025년 보도는 2027년 2월 개원 목표였으나, 2026년 5월 보도는 2027년 12월 개원으로 적음.<br>같은 기사 안에서도 500병상과 350병상이 함께 나와, 설계 기준인 350병상으로 표기함.</p>
+        <div class="sig p2">내년 점검</div>
+        <div class="src">출처 <a href="https://www.dailymedi.com/news/news_view.php?wr_id=930792" target="_blank" rel="noopener">데일리메디(2025.11)</a><a href="https://kormedi.com/2814930/" target="_blank" rel="noopener">코메디닷컴(2026.5)</a></div>
+      </article>
+
+      <article class="card p2" data-stage="build" data-region="metro" data-sido="경기" data-sgg="하남시">
+        <div class="ctop"><div><h3>연세하남병원</h3><div class="where">경기 하남시 미사동</div></div><span class="badge b-build">공사 중</span></div>
+        <dl class="facts"><div><dt>병상</dt><dd>207~210</dd></div><div><dt>개원 목표</dt><dd>2027~2028년 (예상)</dd></div></dl>
+        <p class="memo">하남시 첫 종합병원.<br>2025년 9월 30일 착공식 개최.<br>2027년 하반기 준공 목표임.<br>착공 보도는 2027년 개원 예정으로, 하남시 전망(2025년 6월)은 2028년 초 개원으로 서로 다름.<br>2026년 이후 보도로 개원 시점이 재확인되지 않음.<br>병상 수는 건축허가 보도 207병상, 착공 이후 보도 210병상으로 서로 다름.</p>
+        <div class="sig p2">내년 점검</div>
+        <div class="src">출처 <a href="http://www.ctnews.co.kr/39326" target="_blank" rel="noopener">시티뉴스(2025.6)</a><a href="https://www.sedaily.com/article/14079268" target="_blank" rel="noopener">서울경제(2025.6)</a><a href="https://www.asiatoday.co.kr/kn/view.php?key=20250930010016696" target="_blank" rel="noopener">아시아투데이(2025.9)</a><a href="https://www.kyeonggi.com/article/20251121580175" target="_blank" rel="noopener">경기일보(2025.11)</a></div>
+      </article>
+
+      <article class="card p2" data-stage="ready" data-region="metro" data-sido="경기" data-sgg="파주시">
+        <div class="ctop"><div><h3>운정 메디폴리스병원 (가칭)</h3><div class="where">경기 파주시 동패동 · 운정와이즈병원</div></div><span class="badge b-ready">착공 준비</span></div>
+        <dl class="facts"><div><dt>병상</dt><dd>500~617</dd></div><div><dt>개원 목표</dt><dd>2028년 6월 (예상)</dd></div></dl>
+        <p class="memo">2026년 3월 시공 계약 체결(1,017억 원).<br>인천일보는 617병상, 2028년 4월 준공·6월 개원 목표로 보도함(2026년 3월).<br>MTN은 500병상, 2026년 상반기 착공 목표로 보도함(2026년 4월).<br>실제 착공 여부는 확인되지 않음.</p>
+        <div class="sig p2">내년 점검</div>
+        <div class="src">출처 <a href="https://www.incheonilbo.com/news/articleView.html?idxno=1319913" target="_blank" rel="noopener">인천일보(2026.3)</a><a href="https://news.mtn.co.kr/news-detail/2026040115510124252" target="_blank" rel="noopener">MTN(2026.4)</a></div>
+      </article>
+
+      <article class="card p2" data-stage="build" data-region="local" data-sido="전북" data-sgg="군산시">
+        <div class="ctop"><div><h3>군산전북대병원</h3><div class="where">전북 군산시 · 전북대병원</div></div><span class="badge b-build">공사 중</span></div>
+        <dl class="facts"><div><dt>병상</dt><dd>500</dd></div><div><dt>개원 목표</dt><dd>2028년 10월</dd></div></dl>
+        <p class="memo">2026년 9월 기준 공정률 약 20%.<br>지하 2층·지상 10층 규모임.</p>
+        <div class="sig p2">내년 점검</div>
+        <div class="src">출처 <a href="https://m.inews24.com/v/2011947" target="_blank" rel="noopener">아이뉴스24(2026.10)</a></div>
+      </article>
+
+      <article class="card p2" data-stage="build" data-region="metro" data-sido="경기" data-sgg="시흥시">
+        <div class="ctop"><div><h3>시흥배곧서울대병원</h3><div class="where">경기 시흥시 · 서울대병원</div></div><span class="badge b-build">공사 중</span></div>
+        <dl class="facts"><div><dt>병상</dt><dd>800</dd></div><div><dt>개원 목표</dt><dd>2029년</dd></div></dl>
+        <p class="memo">2025년 9월 29일 착공식 개최.<br>27개 진료과, 6개 전문센터로 계획되어 있음.</p>
+        <div class="sig p2">내년 점검</div>
+        <div class="src">출처 <a href="https://www.snuh.org/board/B003/view.do?viewType=true&amp;bbs_no=7272" target="_blank" rel="noopener">서울대병원(2025.9)</a><a href="https://www.dailypharm.com/Users/News/NewsView.html?ID=327400" target="_blank" rel="noopener">데일리팜(2025.9)</a></div>
+      </article>
+
+      <article class="card p2" data-stage="build" data-region="metro" data-sido="인천" data-sgg="서구">
+        <div class="ctop"><div><h3>서울아산청라병원</h3><div class="where">인천 서구 청라 · 서울아산병원</div></div><span class="badge b-build">공사 중</span></div>
+        <dl class="facts"><div><dt>병상</dt><dd>800</dd></div><div><dt>개원 목표</dt><dd>2029년</dd></div></dl>
+        <p class="memo">2025년 12월 29일 착공식 개최.<br>착공 보도는 2029년 준공 목표로, 2026년 3월 보도는 2029년 개원 목표로 적음.</p>
+        <div class="sig p2">내년 점검</div>
+        <div class="src">출처 <a href="https://www.seoul.co.kr/news/publicnews/2025/12/29/20251229500032" target="_blank" rel="noopener">서울신문(2025.12)</a><a href="https://view.asiae.co.kr/article/2026031017213072180" target="_blank" rel="noopener">아시아경제(2026.3)</a></div>
+      </article>
+
+      <article class="card p2" data-stage="build" data-region="metro" data-sido="인천" data-sgg="연수구">
+        <div class="ctop"><div><h3>송도세브란스병원</h3><div class="where">인천 연수구 송도 · 연세대</div></div><span class="badge b-build">공사 중</span></div>
+        <dl class="facts"><div><dt>병상</dt><dd>800</dd></div><div><dt>개원 목표</dt><dd>2029년</dd></div></dl>
+        <p class="memo">당초 2026년 12월 개원 목표였으나 건축비 증가로 지연됨.<br>연세대는 2029년 개원 일정에 맞춰 전문의 모집을 시작함(2026년 5월).<br>인천경제청은 2028년 말까지 개원하지 못하면 연세대 부지를 회수할 예정이라고 밝힘(2026년 4월).<br>2026년 11월 12일 금호건설과 공사 본계약을 체결함. 지상부 공사는 약 1년째 멈춰 있으며, 현재 2028년 말 완공이 목표임(2026년 11월 보도).<br>완공 목표가 부지 회수 기한(2028년 말)과 같은 시기여서, 공사 재개 시점과 추가 협의 결과를 지켜봐야 함.</p>
+        <div class="sig p2">내년 점검</div>
+        <div class="src">출처 <a href="https://www.dailymedi.com/news/news_view.php?wr_id=926491" target="_blank" rel="noopener">데일리메디(2025.7)</a><a href="https://www.incheontoday.com/news/articleView.html?idxno=313565" target="_blank" rel="noopener">인천투데이(2026.1)</a><a href="https://news.sbs.co.kr/news/endPage.do?news_id=N1008540552" target="_blank" rel="noopener">SBS(2026.4)</a><a href="https://www.kyeonggi.com/article/20260526580537" target="_blank" rel="noopener">경기일보(2026.5)</a><a href="https://www.incheontoday.com/news/articleView.html?idxno=326640" target="_blank" rel="noopener">인천투데이(2026.11)</a></div>
+      </article>
+
+      <article class="card p2" data-stage="ready" data-region="local" data-sido="대구" data-sgg="달서구">
+        <div class="ctop"><div><h3>계명대 동산의료원 암병원</h3><div class="where">대구 달서구 성서 · 계명대 동산병원 정문 인근</div></div><span class="badge b-ready">착공 준비</span></div>
+        <dl class="facts"><div><dt>병상</dt><dd>미공개</dd></div><div><dt>개원 목표</dt><dd>2029년</dd></div></dl>
+        <p class="memo">비수도권 첫 양성자 치료 암병원.<br>2026년 5월 설계용역 착수 단계임.<br>2029년 12월 첫 진료가 목표임.</p>
+        <div class="sig p2">내년 점검</div>
+        <div class="src">출처 <a href="https://www.idaegu.com/news/articleView.html?idxno=663023" target="_blank" rel="noopener">대구일보(2026.5)</a><a href="https://kormedi.com/2820348/" target="_blank" rel="noopener">코메디닷컴(2026.5)</a></div>
+      </article>
+
+      <article class="card p2" data-stage="ready" data-region="local" data-sido="경남" data-sgg="진주시">
+        <div class="ctop"><div><h3>경남 서부의료원</h3><div class="where">경남 진주시 정촌면 · 공공 (서부경남 공공병원)</div></div><span class="badge b-ready">착공 준비</span></div>
+        <dl class="facts"><div><dt>병상</dt><dd>300</dd></div><div><dt>개원 목표</dt><dd>2029년 하반기 (예상)</dd></div></dl>
+        <p class="memo">2026년 2월 보도 기준 2026년 11월 착공 목표임.<br>공사 기간 34개월로 2029년 하반기 개원이 전망됨.<br>2026년 11월 보도에서는 실시설계와 총사업비 협의가 진행 중으로 나와 착공 지연 가능성 있음.</p>
+        <div class="sig p2">내년 점검</div>
+        <div class="src">출처 <a href="https://m.go.seoul.co.kr/news/2026/02/02/20260202500251" target="_blank" rel="noopener">서울신문(2026.2)</a><a href="https://www.bosa.co.kr/news/articleView.html?idxno=3015684" target="_blank" rel="noopener">의학신문(2026.11)</a></div>
+      </article>
+
+      <article class="card p3" data-stage="ready" data-region="metro" data-sido="경기" data-sgg="의왕시">
+        <div class="ctop"><div><h3>의왕해밀리병원 (가칭)</h3><div class="where">경기 의왕시 학의동 · 백운밸리 공공기여 사업</div></div><span class="badge b-ready">착공 준비</span></div>
+        <dl class="facts"><div><dt>병상</dt><dd>250</dd></div><div><dt>개원 목표</dt><dd>2030년</dd></div></dl>
+        <p class="memo">의왕시 첫 종합병원.<br>2026년 4월 복지부 사전심의, 8월 경기도 최종 사전심의 승인을 받음.<br>2026년 하반기 착공이 목표이며, 실제 착공 여부는 확인되지 않음.<br>4월 기공식 보도의 2029년 상반기 준공 목표와 8월 보도의 2030년 개원 목표가 함께 있음.</p>
+        <div class="sig p3">향후 일정</div>
+        <div class="src">출처 <a href="https://go.seoul.co.kr/news/newsView.php?id=20260420500124" target="_blank" rel="noopener">서울신문(2026.4)</a><a href="https://www.metroseoul.co.kr/article/20260814500119" target="_blank" rel="noopener">메트로신문(2026.8)</a></div>
+      </article>
+
+      <article class="card p3" data-stage="ready" data-region="metro" data-sido="서울" data-sgg="중구">
+        <div class="ctop"><div><h3>국립중앙의료원 (신축 이전)</h3><div class="where">서울 중구 방산동 · 공공</div></div><span class="badge b-ready">착공 준비</span></div>
+        <dl class="facts"><div><dt>병상</dt><dd>776</dd></div><div><dt>준공 목표</dt><dd>2030년</dd></div></dl>
+        <p class="memo">본원 526 + 중앙감염병병원 150 + 중앙외상센터 100병상.<br>2027년 상반기 입찰, 하반기 착공이 목표임.<br>중앙감염병병원은 실시설계를 마무리하고 조달청 설계 적정성 검토를 진행 중이며, 내년 착공이 목표임(2026년 11월 보도).</p>
+        <div class="sig p3">향후 일정</div>
+        <div class="src">출처 <a href="https://www.mt.co.kr/thebio/2026/03/23/2026032310560332960" target="_blank" rel="noopener">머니투데이(2026.3)</a><a href="https://www.rapportian.com/news/articleView.html?idxno=239521" target="_blank" rel="noopener">라포르시안(2026.8)</a><a href="https://www.seoul.co.kr/news/peoples/2026/11/25/20261125024002" target="_blank" rel="noopener">서울신문(2026.11)</a></div>
+      </article>
+
+      <article class="card p3" data-stage="ready" data-region="local" data-sido="대전" data-sgg="동구">
+        <div class="ctop"><div><h3>대전의료원</h3><div class="where">대전 동구 용운동 · 공공</div></div><span class="badge b-ready">착공 준비</span></div>
+        <dl class="facts"><div><dt>병상</dt><dd>319</dd></div><div><dt>개원 목표</dt><dd>2030년</dd></div></dl>
+        <p class="memo">총사업비 2,223억 원.<br>2027년 착공이 목표임.</p>
+        <div class="sig p3">향후 일정</div>
+        <div class="src">출처 <a href="https://www.medicaldaily.co.kr/post/122573" target="_blank" rel="noopener">의약일보(2026.10)</a></div>
+      </article>
+
+      <article class="card p3" data-stage="plan" data-region="local" data-sido="충남" data-sgg="당진시">
+        <div class="ctop"><div><h3>당진 선병원 (가칭)</h3><div class="where">충남 당진시 송산면 · 영훈의료재단(선병원)</div></div><span class="badge b-plan">계획·인허가</span></div>
+        <dl class="facts"><div><dt>병상</dt><dd>200</dd></div><div><dt>개원 목표</dt><dd>2030년</dd></div></dl>
+        <p class="memo">송산제2일반산업단지 안에 들어설 종합병원임.<br>현대제철이 영훈의료재단에 1,110억 원 출연을 결정하며 추진됨.<br>2026년 6월 복지부 200병상 사전승인을 받음.<br>부지 매입 등 남은 행정절차가 있음.</p>
+        <div class="sig p3">향후 일정</div>
+        <div class="src">출처 <a href="https://cc.newdaily.co.kr/site/data/html/2026/06/09/2026060900007.html" target="_blank" rel="noopener">뉴데일리(2026.6)</a></div>
+      </article>
+
+      <article class="card p3" data-stage="plan" data-region="metro" data-sido="경기" data-sgg="평택시">
+        <div class="ctop"><div><h3>아주대 평택병원</h3><div class="where">경기 평택시 브레인시티 · 아주대의료원</div></div><span class="badge b-plan">계획·인허가</span></div>
+        <dl class="facts"><div><dt>병상</dt><dd>500 이상</dd></div><div><dt>개원 목표</dt><dd>2031년 (예상)</dd></div></dl>
+        <p class="memo">산업시설용지 변경 심의가 끝나는 대로 착공 예정이며, 착공 시점은 미정임.<br>개원 목표는 2025년 1월 2030년에서 2025년 9월 2031년으로 늦춰짐.<br>2026년 이후 보도로 재확인되지 않아 추가 변동 가능성 있음.</p>
+        <div class="sig p3">향후 일정</div>
+        <div class="src">출처 <a href="https://www.newsfreezone.co.kr/news/articleView.html?idxno=606785" target="_blank" rel="noopener">뉴스프리존(2025.1)</a><a href="https://www.dailyn.net/news/article.html?no=108772" target="_blank" rel="noopener">데일리엔뉴스(2025.9)</a></div>
+      </article>
+
+      <article class="card p3" data-stage="plan" data-region="metro" data-sido="경기" data-sgg="김포시">
+        <div class="ctop"><div><h3>인하대 김포병원</h3><div class="where">경기 김포시 풍무역세권 · 인하대</div></div><span class="badge b-plan">계획·인허가</span></div>
+        <dl class="facts"><div><dt>병상</dt><dd>500</dd></div><div><dt>개원 목표</dt><dd>2031년</dd></div></dl>
+        <p class="memo">2026년 3월 부지 제공 협약 체결.<br>2038년까지 700병상으로 확대할 계획임.<br>정부 인허가와 토지매매계약이 남아 있음.</p>
+        <div class="sig p3">향후 일정</div>
+        <div class="src">출처 <a href="https://v.daum.net/v/20260304135502975" target="_blank" rel="noopener">인천일보(2026.3)</a></div>
+      </article>
+
+      <article class="card p3" data-stage="plan" data-region="local" data-sido="광주" data-sgg="동구">
+        <div class="ctop"><div><h3>전남대병원 새병원</h3><div class="where">광주 동구 학동 · 전남대병원</div></div><span class="badge b-plan">계획·인허가</span></div>
+        <dl class="facts"><div><dt>병상</dt><dd>1,070</dd></div><div><dt>준공 목표</dt><dd>2031년</dd></div></dl>
+        <p class="memo">2027년 1월 기본계획 확정 예정.<br>2029년 착공 예정임.<br>공사 중에도 기존 병원 진료를 유지함.</p>
+        <div class="sig p3">향후 일정</div>
+        <div class="src">출처 <a href="https://www.medicaldaily.co.kr/post/123918" target="_blank" rel="noopener">의약일보(2026.11)</a><a href="https://news.jkn.co.kr/post/1102613" target="_blank" rel="noopener">재경일보(2026.11)</a></div>
+      </article>
+
+      <article class="card p3" data-stage="plan" data-region="metro" data-sido="경기" data-sgg="과천시">
+        <div class="ctop"><div><h3>과천 아주대병원</h3><div class="where">경기 과천시 · 아주대의료원</div></div><span class="badge b-plan">계획·인허가</span></div>
+        <dl class="facts"><div><dt>병상</dt><dd>262</dd></div><div><dt>개원 목표</dt><dd>2032년</dd></div></dl>
+        <p class="memo">2026년 8월 복지부 사전심의에서 당초 500병상을 262병상으로 줄여 조건부 승인됨.<br>최근 경기도 개설 심의에서 보류됨(2026년 11월 보도).<br>2029년 착공·2032년 개원 일정이 늦어질 가능성 있음.</p>
+        <div class="sig p3">향후 일정</div>
+        <div class="src">출처 <a href="https://www.asiatoday.co.kr/kn/view.php?key=20260828010009737" target="_blank" rel="noopener">아시아투데이(2026.8)</a><a href="https://supple.kr/news/cmwkgoxtyri7njkun32j7ssgd" target="_blank" rel="noopener">머니투데이(2026.11)</a></div>
+      </article>
+
+      <article class="card p3" data-stage="plan" data-region="metro" data-sido="경기" data-sgg="파주시">
+        <div class="ctop"><div><h3>파주 조선대 종합병원</h3><div class="where">경기 파주시 메디컬클러스터 · 조선대</div></div><span class="badge b-plan">계획·인허가</span></div>
+        <dl class="facts"><div><dt>병상</dt><dd>500</dd></div><div><dt>개원 목표</dt><dd>2032년 말</dd></div></dl>
+        <p class="memo">2026년 7월 우선협상대상자로 선정됨.<br>2029년 말 착공이 목표임.<br>타당성 조사 진행 중이며, 최종 사업협약은 체결 전임.</p>
+        <div class="sig p3">향후 일정</div>
+        <div class="src">출처 <a href="https://www.alphabiz.co.kr/news/articleView.html?idxno=197376" target="_blank" rel="noopener">알파경제(2026.11)</a></div>
+      </article>
+
+      <article class="card p3" data-stage="plan" data-region="metro" data-sido="경기" data-sgg="화성시">
+        <div class="ctop"><div><h3>고려대 동탄병원 (가칭)</h3><div class="where">경기 화성시 동탄 · 고려대의료원 컨소시엄</div></div><span class="badge b-plan">계획·인허가</span></div>
+        <dl class="facts"><div><dt>병상</dt><dd>700</dd></div><div><dt>개원 목표</dt><dd>2035년</dd></div></dl>
+        <p class="memo">2026년 3월 LH·고려대의료원·컨소시엄 업무협약 체결.<br>같은 달 복지부 종합병원 개설허가 사전승인을 받음.<br>26개 진료과목으로 계획됨.<br>2031년까지 설계·인허가를 마친 뒤 착공해 2035년 완공·개원이 목표임(2026년 3월 보도).<br>실제 착공 일정은 확정되지 않음.</p>
+        <div class="sig p3">향후 일정</div>
+        <div class="src">출처 <a href="https://view.asiae.co.kr/article/2026032418344711477" target="_blank" rel="noopener">아시아경제(2026.3)</a><a href="https://www.kgnews.co.kr/news/article.html?no=888750" target="_blank" rel="noopener">경기신문(2026.3)</a><a href="https://www.etoday.co.kr/news/view/2570708" target="_blank" rel="noopener">이투데이(2026.3)</a></div>
+      </article>
+
+      <article class="card p3" data-stage="plan" data-region="metro" data-sido="서울" data-sgg="송파구">
+        <div class="ctop"><div><h3>위례성심병원</h3><div class="where">서울 송파구 거여동 · 위례성심병원 컨소시엄</div></div><span class="badge b-plan">계획·인허가</span></div>
+        <dl class="facts"><div><dt>병상</dt><dd>700</dd></div><div><dt>개원 목표</dt><dd>미정</dd></div></dl>
+        <p class="memo">2026년 6월 15일 복지부 병상수급 사전심의 승인을 받음.<br>서울시가 6월 30일 개설 승인증을 발급함(2026년 7월 보도).<br>토지 계약과 인허가를 거쳐 2027년 초 착공이 구상임(2026년 6월 보도).<br>같은 부지에 재활·요양병원 300병상도 함께 계획됨.</p>
+        <div class="sig p3">향후 일정</div>
+        <div class="src">출처 <a href="https://news.mtn.co.kr/news-detail/2026061610235051956" target="_blank" rel="noopener">MTN(2026.6)</a><a href="https://m.dailypharm.com/user/news/339480" target="_blank" rel="noopener">데일리팜(2026.6)</a><a href="https://www.dailymedi.com/news/news_view.php?wr_id=937928" target="_blank" rel="noopener">데일리메디(2026.7)</a></div>
+      </article>
+
+      <article class="card p3" data-stage="plan" data-region="local" data-sido="울산" data-sgg="북구">
+        <div class="ctop"><div><h3>울산의료원</h3><div class="where">울산 북구 송정동 · 공공</div></div><span class="badge b-plan">계획·인허가</span></div>
+        <dl class="facts"><div><dt>병상</dt><dd>200</dd></div><div><dt>개원 목표</dt><dd>미정</dd></div></dl>
+        <p class="memo">어린이 치료 특화 종합병원으로 기본계획안이 마련됨.<br>2023년 KDI 타당성 재조사를 통과하지 못해 규모를 줄여 다시 추진 중임.<br>예비타당성조사 면제와 개발제한구역 해제 등이 남아 착공 일정은 미정임.</p>
+        <div class="sig p3">향후 일정</div>
+        <div class="src">출처 <a href="https://www.ajunews.com/view/20260929133056510" target="_blank" rel="noopener">아주경제(2026.9)</a><a href="https://www.ajunews.com/view/20261001130348224" target="_blank" rel="noopener">아주경제(2026.10)</a></div>
+      </article>
+
+      <article class="card p3" data-stage="ready" data-region="local" data-sido="부산" data-sgg="사하구">
+        <div class="ctop"><div><h3>서부산의료원</h3><div class="where">부산 사하구 · 공공</div></div><span class="badge b-ready">착공 준비</span></div>
+        <dl class="facts"><div><dt>병상</dt><dd>미확인</dd></div><div><dt>개원 목표</dt><dd>미정</dd></div></dl>
+        <p class="memo">2027년 착공을 목표로 하는 것으로 보도됨.<br>300병상 규모라는 지역 보도가 있으나 원문 확인이 되지 않아 미확인으로 표기함.</p>
+        <div class="sig p3">향후 일정</div>
+        <div class="src">출처 <a href="https://www.bosa.co.kr/news/articleView.html?idxno=3015684" target="_blank" rel="noopener">의학신문(2026.11)</a></div>
+      </article>
+
+      <article class="card p3" data-stage="plan" data-region="local" data-sido="경북" data-sgg="예천군">
+        <div class="ctop"><div><h3>국립경국대 의대병원</h3><div class="where">경북 예천군 도청신도시 · 국립경국대</div></div><span class="badge b-plan">계획·인허가</span></div>
+        <dl class="facts"><div><dt>병상</dt><dd>500 이상 (예상)</dd></div><div><dt>개원 목표</dt><dd>미정</dd></div></dl>
+        <p class="memo">2026년 11월 보도 기준 의대 신설 대학으로 선정됨.<br>의대 2030년 개교를 목표로 대학병원 건립을 추진 중임.<br>병상 수는 순천대와 함께 언급된 수치로, 확정 규모가 아님.</p>
+        <div class="sig p3">향후 일정</div>
+        <div class="src">출처 <a href="https://www.businesskorea.co.kr/news/articleView.html?idxno=281152" target="_blank" rel="noopener">비즈니스코리아(2026.11)</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><span class="num">04</span><h2>증축·검토 단계와 무산된 곳</h2></div>
+    <p class="h2sub">새 병원 목록에 넣기엔 이르거나, 병상이 늘어나는 증축, 또는 무산된 곳임.<br>증축 → 심의·검토 → 구상 → 무산 순으로 정리함.</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>병원</th><th>내용</th><th>시점</th><th>출처</th></tr></thead>
+      <tbody>
+        <tr><td>용인세브란스병원</td><td><span class="st">증축</span>경기 용인 · 병상 규모 미확정<span class="ds">암센터·연구동 신축 착공(2026년 11월). 기존 연구공간을 병동으로 바꿀 계획임(약 150병상 보도 1건)</span></td><td>2028년 1~2월 준공 (목표)</td><td><a href="https://view.asiae.co.kr/article/2026071416553971087" target="_blank" rel="noopener">아시아경제(2026.7)</a><br><a href="https://www.cfnews.kr/news/article.html?no=113560" target="_blank" rel="noopener">cfnews(2026.11)</a></td></tr>
+        <tr><td>국립소방병원</td><td><span class="st">증축</span>충북 음성 · 92 → 302병상<span class="ds">2026년 개소 후 병상을 늘릴 계획임</span></td><td>2027년 (계획)</td><td><a href="https://www.heraldk.com/article/2026060718441772148" target="_blank" rel="noopener">헤럴드K(2026.6)</a></td></tr>
+        <tr><td>대구의료원</td><td><span class="st">증축</span>대구 · 통합외래진료센터 신축(990억 원)<span class="ds">2025년 3월 착공. 준공 목표가 2027년 9월에서 2028년 4월로 늦춰짐</span></td><td>2028년 4월 준공 (목표)</td><td><a href="https://www.hidomin.com/news/articleView.html?idxno=574462" target="_blank" rel="noopener">경북도민일보(2025.3)</a><br><a href="https://www.imaeil.com/page/view/2026072417052514892" target="_blank" rel="noopener">매일신문(2026.7)</a></td></tr>
+        <tr><td>대구보훈병원</td><td><span class="st">증축</span>대구 · 서관동 88 → 105병상<span class="ds">2026년 11월 23일 착공식 개최. 사업비 <span class="nw">약 437억 원(국비 70%).</span> 준공 시 병원 전체 455병상이 됨</span></td><td>2028년 6월 준공 (목표)</td><td><a href="https://newspim.com/news/view/20261123000685" target="_blank" rel="noopener">뉴스핌(2026.11)</a><br><a href="https://news1.kr/diplomacy/defense-diplomacy/6361852" target="_blank" rel="noopener">뉴스1(2026.11)</a></td></tr>
+        <tr><td>분당서울대병원<br>감염병전문병원</td><td><span class="st">증축</span>경기 성남 · 348병상 (음압 179병상 포함)<span class="ds">병원 안 부지에 신축, 총사업비 4,356억 원. 완공 시 병원 전체 약 1,650병상이 됨</span></td><td>2032년 완공 (목표)</td><td><a href="https://www.dailymedi.com/news/news_view.php?wr_id=931498" target="_blank" rel="noopener">데일리메디(2025.11)</a><br><a href="https://m.ekn.kr/view.php?key=20260106028285216" target="_blank" rel="noopener">에너지경제(2026.1)</a><br><a href="https://www.hankookilbo.com/news/article/A2026061114130005932" target="_blank" rel="noopener">한국일보(2026.6)</a></td></tr>
+        <tr><td>남양주 진접 종합병원</td><td><span class="st warn">불투명</span>경기 남양주 · 1,000병상<span class="ds">2026년 3월 중앙대의료원 등과 협약. 6월 용지 입찰이 유찰되고 현대병원이 응찰을 포기함</span></td><td>2030년 말 진료 목표 (차질 우려)</td><td><a href="https://www.kyeonggi.com/article/20260327580377" target="_blank" rel="noopener">경기일보(2026.3)</a><br><a href="https://medicaldaily.co.kr/news/20791" target="_blank" rel="noopener">의약일보(2026.7)</a></td></tr>
+        <tr><td>명지 동국대병원</td><td><span class="st">심의</span>부산 강서구 · 500병상<span class="ds">2026년 5월 복지부 사전심의 신청. 부산이 병상 과잉 지역이라 통과가 쉽지 않다는 보도가 있음</span></td><td>2033년 준공 (당초 계획)</td><td><a href="https://www.dailymedi.com/news/news_view.php?wr_id=926047" target="_blank" rel="noopener">데일리메디(2025.6)</a><br><a href="https://v.daum.net/v/20260525195025880" target="_blank" rel="noopener">국제신문(2026.5)</a></td></tr>
+        <tr><td>남양주 공공의료원</td><td><span class="st">검토</span>경기 남양주 백봉지구 · 400병상<span class="ds">예비타당성조사 방식과 국비 확보가 정해지지 않음</span></td><td>미정</td><td><a href="https://m.go.seoul.co.kr/news/2026/09/21/20260921500262" target="_blank" rel="noopener">서울신문(2026.9)</a></td></tr>
+        <tr><td>내포 종합병원 2단계</td><td><span class="st">검토</span>충남 홍성 내포신도시 · 300병상 이상<span class="ds">중증전문진료센터 타당성 조사 중임(1단계 어린이병원은 100병상 미만)</span></td><td>미정</td><td><a href="https://dailymedi.com/news/news_view.php?wr_id=935179" target="_blank" rel="noopener">데일리메디(2026.4)</a><br><a href="https://www.inews24.com/view/1996770" target="_blank" rel="noopener">아이뉴스24(2026.8)</a></td></tr>
+        <tr><td>영종 종합병원</td><td><span class="st">검토</span>인천 영종 · 120 → 300병상<span class="ds">성세의료재단이 추진 중이나 인허가가 지연됨</span></td><td>미정</td><td><a href="https://www.asn24.com/news/articleView.html?idxno=535656" target="_blank" rel="noopener">경인신문(2026.6)</a></td></tr>
+        <tr><td>한양대 안산병원</td><td><span class="st">검토</span>경기 안산 ERICA캠퍼스 · 500병상<span class="ds">복지부 병상 승인이 남아 있고, 착공·개원 시기는 미정임</span></td><td>미정</td><td><a href="https://www.dailymedi.com/news/news_view.php?wr_id=933145" target="_blank" rel="noopener">데일리메디(2026.1)</a></td></tr>
+        <tr><td>순천의료원 이전</td><td><span class="st">구상</span>전남 순천 · 600병상<span class="ds">국립의대 설립이 전제이며, 부지·일정은 미공개임</span></td><td>미정</td><td><a href="https://www.newsis.com/view/NISX20260727_0003724900" target="_blank" rel="noopener">뉴시스(2026.7)</a></td></tr>
+        <tr><td>순천대 의대 교육병원</td><td><span class="st">구상</span>전남 순천 조례동 · 500병상<span class="ds">의대 신설 확정에 따라 2030년 의대 개교와 함께 추진됨</span></td><td>2032년 개원 (목표)</td><td><a href="https://go.seoul.co.kr/news/newsView.php?id=20261109019001" target="_blank" rel="noopener">서울신문(2026.11)</a></td></tr>
+        <tr><td>전남 서남권 500병상급 병원</td><td><span class="st">구상</span>전남 목포 등 서남권 · 500병상급<span class="ds">목포·해남·영암·무안·함평·완도·진도·신안 8개 시·군이 중입자 치료기를 갖춘 500병상급 병원 설립과 상급종합병원 지정을 요구함. 정부·지자체의 구체 계획과 일정은 없음</span></td><td>미정 (요구 단계)</td><td><a href="https://view.asiae.co.kr/article/2026112514273253822" target="_blank" rel="noopener">아시아경제(2026.11)</a></td></tr>
+        <tr class="dead"><td>내포 명지병원</td><td><span class="st">무산</span>충남 내포신도시 · 525병상<span class="ds">명지의료재단의 중도금 미납으로 좌초됨. 이후 충남도 직접 건립으로 전환됨</span></td><td>2024년</td><td><a href="https://www.dailymedi.com/news/news_view.php?wr_id=920123" target="_blank" rel="noopener">데일리메디(2024.12)</a></td></tr>
+        <tr class="dead"><td>위례 의료복합타운</td><td><span class="st">무산</span>위례신도시<span class="ds">가천대 길의료재단 컨소시엄의 중도금 미납으로 백지화됨</span></td><td>2024년</td><td><a href="https://www.medicaltimes.com/Mobile/News/NewsView.html?ID=1160671" target="_blank" rel="noopener">메디칼타임즈(2024.9)</a></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <div class="sh"><span class="num">05</span><h2>읽을 때 주의할 점</h2></div>
+    <div class="note">
+      <div><b>일정은 보도된 목표임</b>모든 개원·준공 시점은 병원·지자체가 밝힌 목표임.<br>송도세브란스처럼 2년 이상 늦어진 사례가 있어 실제 일정은 달라질 수 있음.</div>
+      <div><b>원문 대조 완료</b>모든 카드 내용은 2026년 11월 18일 기사 원문과 대조함(11월 19일·24일·26일 추가·수정분도 원문 대조).<br>보도마다 내용이 다른 경우 카드에 함께 표기함.</div>
+      <div><b>전국을 모두 담은 목록은 아님</b>언론에 보도된 100병상 이상 종합병원 위주로 수집함.<br>보도가 적은 중소 병원은 빠져 있을 수 있음.<br>"예상", "미확인" 표기는 확정되지 않은 정보임.<br>병상 합계는 "500 이상"을 500으로, 보도마다 다른 곳은 작은 수치로 계산함.</div>
+      <div><b>갱신 주기: 분기 1회</b>착공·개원 일정이 바뀐 곳만 수정하면 됨.</div>
+      <div><b>건축허가·착공 공공자료 대조: 미실시</b>현재 착공·공사 단계는 모두 언론 보도 기준임.<br>국토교통부 건축HUB 건축인허가정보로 병원별 <span class="nw">건축허가일·착공일·사용승인일</span> 대조 가능함(공공데이터포털, 매월 갱신).<br>개원 후에는 건강보험심사평가원 병원정보의 개설일자로 확인 가능함.</div>
+    </div>
+  </section>
+
+  <footer>개원 예정 병원 현황 · 2026-11-18 작성 · 2026-11-26 수정<br><span class="nw">출처: 각 병원·지자체 발표 및 언론 보도</span><br>건축허가·착공 공공자료(건축HUB) 대조: 미실시</footer>
+</div>
+
+<script>
+document.documentElement.classList.add('js');
+(function(){
+  var state = {stage:'all', region:'all', sido:'', sgg:''};
+  var cards = Array.prototype.slice.call(document.querySelectorAll('#cards .card'));
+  var count = document.getElementById('count');
+  var selSido = document.getElementById('selSido');
+  var selSgg = document.getElementById('selSgg');
+  function ko(a, b){ return a.localeCompare(b, 'ko'); }
+  function uniq(arr){ return arr.filter(function(v, i){ return arr.indexOf(v) === i; }); }
+  function fill(sel, first, items){
+    sel.innerHTML = '';
+    var o = document.createElement('option'); o.value = ''; o.textContent = first; sel.appendChild(o);
+    items.forEach(function(it){ var x = document.createElement('option'); x.value = it.v; x.textContent = it.t; sel.appendChild(x); });
+  }
+  function fillSido(){
+    var list = cards.filter(function(c){ return state.region === 'all' || c.dataset.region === state.region; })
+      .map(function(c){ return c.dataset.sido; });
+    list = uniq(list).sort(ko);
+    if (list.indexOf(state.sido) < 0) state.sido = '';
+    fill(selSido, '시·도 전체', list.map(function(s){ return {v:s, t:s}; }));
+    selSido.value = state.sido;
+  }
+  function fillSgg(){
+    var list = cards.filter(function(c){
+      return (state.region === 'all' || c.dataset.region === state.region) && (!state.sido || c.dataset.sido === state.sido);
+    }).map(function(c){ return c.dataset.sido + '|' + c.dataset.sgg; });
+    list = uniq(list).sort(function(a, b){
+      var x = a.split('|'), y = b.split('|');
+      return ko(x[1], y[1]) || ko(x[0], y[0]);
+    });
+    if (list.indexOf(state.sgg) < 0) state.sgg = '';
+    fill(selSgg, '시·군·구 전체', list.map(function(k){
+      var p = k.split('|'); return {v:k, t: state.sido ? p[1] : p[1] + ' (' + p[0] + ')'};
+    }));
+    selSgg.value = state.sgg;
+  }
+  function apply(){
+    var n = 0;
+    cards.forEach(function(c){
+      var ok = (state.stage === 'all' || c.dataset.stage === state.stage)
+        && (state.region === 'all' || c.dataset.region === state.region)
+        && (!state.sido || c.dataset.sido === state.sido)
+        && (!state.sgg || c.dataset.sido + '|' + c.dataset.sgg === state.sgg);
+      c.hidden = !ok; if (ok) n++;
+    });
+    count.textContent = n ? n + '곳 표시 중' : '조건에 맞는 병원이 없음';
+  }
+  selSido.addEventListener('change', function(){ state.sido = selSido.value; state.sgg = ''; fillSgg(); apply(); });
+  selSgg.addEventListener('change', function(){ state.sgg = selSgg.value; apply(); });
+  fillSido(); fillSgg();
+  document.querySelectorAll('#filters .chiprow').forEach(function(row){
+    row.addEventListener('click', function(e){
+      var b = e.target.closest('.chip'); if (!b) return;
+      row.querySelectorAll('.chip').forEach(function(x){ x.classList.toggle('on', x === b); });
+      state[row.dataset.k] = b.dataset.v;
+      if (row.dataset.k === 'region') { fillSido(); fillSgg(); }
+      apply();
+    });
+  });
+})();
+</script>
+</body>
+</html>
