@@ -11,5 +11,6 @@
 | 참고 자료 | [국내 인구 변화](https://j-work1008.github.io/share/population-change/) | 2016~2050 시·도별 |
 | 업무 자료 | [업무 사이트 바로가기](https://j-work1008.github.io/share/work-sites/) | 공식 사이트 30곳 |
 | 업무 자료 | [학회 일정표](https://j-work1008.github.io/share/conference/) | 진료과·지역별 일정 |
+| 업무 자료 | [검체검사 가이드 (병의원)](https://j-work1008.github.io/share/specimen-test/) | 2027.1 위·수탁 개편 |
 
 업데이트: 2026-12-04
