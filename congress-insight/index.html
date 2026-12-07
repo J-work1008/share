@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>해외 학회 주요 결과</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script>document.documentElement.classList.add("js")</script>
+<style>
+:root{
+  --bg:#f4f5f8; --card:#ffffff; --ink:#0f172a; --sub:#4f5b6d; --faint:#6b7587; --line:#e6e9ef;
+  --accent:#2b3f6b; --accent-soft:#eef1f7;
+  --lip:#2563eb; --lip-s:#eaf1fe;
+  --onc:#c2410c; --onc-s:#fdf0e8;
+  --dm:#0f766e; --dm-s:#e7f5f3;
+  --liv:#7c3aed; --liv-s:#f2ecfd;
+  --warn:#b42318; --warn-s:#fdeeee;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+@media (hover:hover) and (pointer:fine){html{overflow-y:scroll}}
+body{font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.6;word-break:keep-all;overflow-wrap:break-word;-webkit-text-size-adjust:100%}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px 56px}
+.nw{white-space:nowrap}
+
+/* 머리말 */
+header{position:relative;overflow:hidden;background:radial-gradient(120% 140% at 85% 30%,#16223d 0%,#0b1324 60%);color:#fff;padding:24px 20px 22px}
+header .in{position:relative;max-width:1000px;margin:0 auto;z-index:1}
+.globe{position:absolute;right:-50px;top:50%;width:380px;height:380px;transform:translateY(-50%);opacity:.55;pointer-events:none}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;letter-spacing:.1em;color:#9fb0d6}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:#5eead4;box-shadow:0 0 0 4px rgba(94,234,212,.18)}
+.asof{display:inline-block;font-size:15px;color:#9fb0d6;border:1px solid rgba(159,176,214,.3);padding:5px 12px;border-radius:999px}
+h1{font-size:clamp(24px,3.6vw,31px);font-weight:800;margin:6px 0 0;letter-spacing:-.035em;line-height:1.25;color:#fff}
+.lead{font-size:15.5px;color:#c7d1e6;margin-top:6px}
+
+.kpis{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);color:var(--ink)}
+.kpi{padding:13px 14px;border-left:1px solid var(--line);text-align:center}
+.kpi:first-child{border-left:0}
+.kpi span{display:block;font-size:15.5px;color:var(--sub);font-weight:600}
+.kpi b{display:block;font-size:clamp(22px,2.4vw,26px);line-height:1.3;font-weight:800;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+.kpi b small{font-size:.58em;font-weight:700;margin-left:2px;color:var(--sub)}
+.kpi em{display:block;font-style:normal;font-size:14px;color:var(--faint)}
+
+section{margin-top:36px}
+.h2{font-size:23px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+.h2sub{font-size:15.5px;color:var(--sub);margin-bottom:14px}
+
+/* 할 일 요약 */
+.todo{list-style:none;background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:6px 20px;counter-reset:t}
+.todo li{display:grid;grid-template-columns:34px 1fr;gap:4px 12px;padding:14px 0;border-top:1px solid var(--line);counter-increment:t}
+.todo li:first-child{border-top:0}
+.todo li::before{content:counter(t);grid-row:span 2;width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.todo b{font-size:17.5px;font-weight:800;line-height:1.45}
+.todo p{font-size:15.5px;color:var(--sub);grid-column:2}
+.todo .who{display:inline-block;font-size:13.5px;font-weight:700;color:var(--c);background:var(--cs);border-radius:6px;padding:0 8px;margin-right:6px;vertical-align:1px}
+
+/* 필터 */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+html:not(.js) .chips{display:none}
+.chip{min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:16px;font-weight:600;color:var(--sub);cursor:pointer}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* 카드 */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:22px 22px 18px;border-top:5px solid var(--c);display:flex;flex-direction:column;gap:12px}
+.card[hidden]{display:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.badge{font-size:14.5px;font-weight:700;padding:3px 11px;border-radius:999px;background:var(--cs);color:var(--c);white-space:nowrap}
+.when{font-size:15px;font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+.card h3{font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1.35}
+.org{font-size:15.5px;color:var(--faint);margin-top:2px}
+.prods{display:flex;flex-wrap:wrap;gap:6px}
+.prods b{font-size:15px;font-weight:700;padding:3px 10px;border-radius:8px;background:var(--accent-soft);color:var(--accent)}
+.pts{list-style:none;display:flex;flex-direction:column;gap:7px}
+.pts li{position:relative;padding-left:16px;font-size:16.5px;line-height:1.55}
+.pts li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--c)}
+.pts em{font-style:normal;font-weight:700}
+.act{background:var(--cs);border-radius:12px;padding:12px 14px}
+.act strong{display:block;font-size:15px;font-weight:800;color:var(--c);margin-bottom:4px}
+.act p{font-size:16px;line-height:1.55}
+.chk{font-size:15px;color:var(--warn);background:var(--warn-s);border-radius:10px;padding:8px 12px}
+.src{font-size:14.5px;color:var(--faint);border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
+.src a{color:var(--faint);text-decoration:underline;text-underline-offset:2px}
+.st{display:inline-block;font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:0 7px;margin-right:6px}
+.st.o{color:#fff;background:var(--accent)}
+.src .nf{color:var(--faint)}
+
+.lip{--c:var(--lip);--cs:var(--lip-s)}
+.onc{--c:var(--onc);--cs:var(--onc-s)}
+.dm{--c:var(--dm);--cs:var(--dm-s)}
+.liv{--c:var(--liv);--cs:var(--liv-s)}
+.atr{--c:#be185d;--cs:#fdecf4}
+
+/* 다음 학회 */
+.cal{background:var(--card);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.row{display:grid;grid-template-columns:118px 1fr auto;gap:4px 14px;align-items:center;padding:13px 18px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .d{font-size:15.5px;font-weight:800;color:var(--c);font-variant-numeric:tabular-nums}
+.row .n{font-size:17px;font-weight:700;line-height:1.4}
+.row .n small{display:block;font-size:14.5px;font-weight:500;color:var(--faint)}
+.row .p{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
+.row .p b{font-size:14px;font-weight:700;padding:2px 9px;border-radius:7px;background:var(--cs);color:var(--c)}
+.row.next{background:#f7fbff}
+.row .tag{display:inline-block;font-size:13px;font-weight:800;color:#fff;background:var(--c);border-radius:6px;padding:0 7px;margin-left:6px;vertical-align:2px}
+.row .u{color:var(--warn);font-weight:700}
+.how{margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.how div{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:14px 16px}
+.how b{display:block;font-size:15px;font-weight:800;color:var(--accent);margin-bottom:4px}
+.how p{font-size:15.5px;line-height:1.55}
+
+/* 제외 */
+.quiet{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:16px 20px;display:flex;flex-direction:column;gap:8px}
+.quiet div{font-size:16px}
+.quiet div b{font-weight:700;margin-right:8px}
+.quiet div span{color:var(--faint);font-size:15px}
+
+.note{margin-top:36px;font-size:15.5px;color:var(--sub);display:flex;flex-direction:column;gap:4px}
+footer{margin-top:24px;font-size:14.5px;color:var(--faint);text-align:center}
+
+@media (max-width:860px){
+  .how{grid-template-columns:1fr}
+}
+@media (max-width:720px){
+  .cards{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi:nth-child(3){border-left:0}
+  .kpi:nth-child(n+3){border-top:1px solid var(--line)}
+  .row{grid-template-columns:96px 1fr}
+  .row .p{grid-column:2;justify-content:flex-start}
+}
+@media (max-width:480px){
+  header{padding:20px 14px 18px}
+  .globe{width:280px;height:280px;right:-110px;opacity:.4}
+  .wrap{padding:0 14px 48px}
+  .kpi{padding:11px 8px}
+  .kpi span{font-size:14.5px}
+  .card{padding:20px 16px 16px}
+  .card h3{font-size:19.5px}
+  .h2{font-size:21px}
+  .todo{padding:4px 14px}
+  .row{grid-template-columns:1fr;padding:12px 14px}
+  .row .p{grid-column:1}
+  .chips{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0 -14px 16px;padding:0 14px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;padding:0 13px;font-size:15.5px}
+}
+</style>
+</head>
+<body>
+<header>
+<svg class="globe" viewBox="0 0 400 400" aria-hidden="true">
+  <defs><radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#5eead4" stop-opacity=".18"/><stop offset="1" stop-color="#5eead4" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="200" cy="200" r="198" fill="url(#rg)"/>
+  <g fill="none" stroke="#9fb0d6" stroke-opacity=".28">
+    <circle cx="200" cy="200" r="150"/>
+    <ellipse cx="200" cy="200" rx="70" ry="150"/><ellipse cx="200" cy="200" rx="120" ry="150"/>
+    <line x1="50" y1="200" x2="350" y2="200"/><ellipse cx="200" cy="200" rx="150" ry="55"/>
+  </g>
+  <path d="M110 120 Q200 30 290 140" fill="none" stroke="#5eead4" stroke-opacity=".55" stroke-width="2" stroke-dasharray="5 6"/>
+  <path d="M90 230 Q190 150 300 245" fill="none" stroke="#5eead4" stroke-opacity=".4" stroke-width="2" stroke-dasharray="5 6"/>
+  <g fill="#5eead4"><circle cx="110" cy="120" r="5"/><circle cx="290" cy="140" r="6"/><circle cx="90" cy="230" r="4" fill-opacity=".7"/><circle cx="300" cy="245" r="5" fill-opacity=".8"/></g>
+  <g fill="none" stroke="#5eead4" stroke-opacity=".35"><circle cx="290" cy="140" r="13"/></g>
+</svg>
+<div class="in">
+  <div class="hrow"><span class="eyebrow"><i></i>학술 정보</span><span class="asof">2026.12.07 확인 기준</span></div>
+  <h1>해외 학회 주요 결과</h1>
+  <p class="lead">2026년 해외 주요 학회의 심혈관·폐암·당뇨·간 분야 결과와 2027년 학회 일정을 정리함.</p>
+  <div class="kpis">
+    <div class="kpi"><span>확인된 결과</span><b>9<small>건</small></b><em>학회 5곳</em></div>
+    <div class="kpi"><span>관련 질환군</span><b>5<small>개</small></b><em>지질·항혈전·폐암·당뇨신장·간염</em></div>
+    <div class="kpi"><span>다음 학회</span><b id="nextD">D-100</b><em id="nextN">ELCC 2027 (3월)</em></div>
+    <div class="kpi"><span>원문 미확인 제외</span><b>1<small>건</small></b><em>맨 아래 정리</em></div>
+  </div>
+</div>
+</header>
+
+<div class="wrap">
+
+  <section>
+    <h2 class="h2">학회별 결과</h2>
+    <p class="h2sub">최근 발표 순으로 정리함.</p>
+    <div class="chips" id="chips" role="group" aria-label="질환군 선택">
+      <button class="chip on" data-g="all" aria-pressed="true">전체</button>
+      <button class="chip" data-g="lip" aria-pressed="false">이상지질혈증</button>
+      <button class="chip" data-g="atr" aria-pressed="false">항혈전</button>
+      <button class="chip" data-g="onc" aria-pressed="false">폐암</button>
+      <button class="chip" data-g="dm" aria-pressed="false">당뇨·신장</button>
+      <button class="chip" data-g="liv" aria-pressed="false">B형간염</button>
+    </div>
+
+    <div class="cards" id="cards">
+
+      <article class="card lip" data-g="lip">
+        <div class="top"><span class="badge">AHA 2026 · 미국</span><span class="when">2026.11</span></div>
+        <div><h3>eZ-PAVE 추가 분석: 처음부터 병용 vs 스타틴 단독</h3><p class="org">국내 17개 기관 · Circulation 게재</p></div>
+        <ul class="pts">
+          <li>동맥경화성 심혈관질환 <em>3,048명</em>, 3년 비교</li>
+          <li>심혈관 사건: 병용 <em>8.5%</em> vs 단독 <em>7.9%</em>. 차이 없음</li>
+          <li>LDL 중앙값: 병용 <em>53</em> vs 단독 <em>62</em> mg/dL</li>
+          <li>단독군도 상당수가 중간에 에제티미브를 추가함(강화 목표군 약 1/3)</li>
+        </ul>
+        <p class="src"><span class="st o">공식</span><a href="https://www.acc.org/latest-in-cardiology/articles/2026/11/06/14/37/sat-445pm-statins-aha-2026" target="_blank" rel="noopener">미국심장학회 뉴스(2026.11)</a> · <a href="https://www.ahajournals.org/doi/full/10.1161/CIRCULATIONAHA.126.083811" target="_blank" rel="noopener">Circulation 논문</a><br><span class="st">보도</span><a href="https://www.medigatenews.com/news/1449234301" target="_blank" rel="noopener">메디게이트뉴스(2026.11)</a></p>
+      </article>
+
+      <article class="card lip" data-g="lip">
+        <div class="top"><span class="badge">AHA 2026 · 미국</span><span class="when">2026.11</span></div>
+        <div><h3>STREAM: 70세 이상 스타틴 중단 연구</h3><p class="org">국제 연구 · NEJM 게재</p></div>
+        <ul class="pts">
+          <li>심혈관질환이 <em>없는</em> 70세 이상 <span class="nw">1,880여 명</span>(예방 목적 복용자)</li>
+          <li>2년 분석에서 중단이 유지보다 <em>나쁘지 않음(비열등)</em></li>
+          <li>다만 사건 발생: 중단 <em>12.7%</em> vs 유지 <em>9.2%</em></li>
+          <li>안전성 위원회는 중단군에 <em>재복용 상담</em>을 권고함</li>
+        </ul>
+        <p class="src"><span class="st o">공식</span><a href="https://www.acc.org/latest-in-cardiology/articles/2026/11/06/14/37/sat-445pm-statins-aha-2026" target="_blank" rel="noopener">미국심장학회 뉴스(2026.11)</a> · <a href="https://www.nejm.org/doi/full/10.1056/NEJMoa2606634" target="_blank" rel="noopener">NEJM 논문</a></p>
+      </article>
+
+      <article class="card dm" data-g="dm">
+        <div class="top"><span class="badge">AHA 2026 · 미국</span><span class="when">2026.11</span></div>
+        <div><h3>CONFIDENCE 추가 분석: 엠파글리플로진+피네레논</h3><p class="org">바이엘 연구 · 학회 발표</p></div>
+        <ul class="pts">
+          <li>2형 당뇨 동반 만성콩팥병 환자. 두 약 동시 시작</li>
+          <li>알부민뇨 감소: 병용이 피네레논 단독보다 <em>29%</em>, 엠파글리플로진 단독보다 <em>32%</em> 더 줄임</li>
+          <li>간 섬유화·신부전 위험·노쇠 정도와 관계없이 비슷한 효과</li>
+        </ul>
+        <p class="src"><span class="st o">공식</span><a href="https://clinicaltrials.gov/study/NCT05254002" target="_blank" rel="noopener">임상시험 등록정보(NCT05254002)</a><br><span class="st">보도</span><a href="https://www.pharmacytimes.com/view/empagliflozin-plus-finerenone-cuts-uacr-across-ckd-risk-profiles" target="_blank" rel="noopener">Pharmacy Times(2026.12)</a></p>
+      </article>
+
+      <article class="card liv" data-g="liv">
+        <div class="top"><span class="badge">AASLD 2026 · 미국</span><span class="when">2026.11</span></div>
+        <div><h3>미국간학회: B형간염 연구가 최신 발표 1위</h3><p class="org">미국간학회 공식 발표</p></div>
+        <ul class="pts">
+          <li>최신 연구 발표 42편 중 <em>B형간염 13편</em>으로 가장 많음</li>
+          <li>GSK B형간염 신약의 미국 허가 관련 발표 포함</li>
+        </ul>
+        <p class="chk">신약 이름·세부 결과는 원문 미확인(관련 기사 접속 불가)</p>
+        <p class="src"><span class="st o">공식</span><a href="https://www.aasld.org/hepatitis-b-and-mash-lead-late-breaking-research-liver-meetingr-2026" target="_blank" rel="noopener">미국간학회 보도자료(2026.11)</a></p>
+      </article>
+
+      <article class="card onc" data-g="onc">
+        <div class="top"><span class="badge">WCLC 2026 · 서울</span><span class="when">2026.09</span></div>
+        <div><h3>레이저티닙 1차 단독 국내 실사용 결과</h3><p class="org">발표 이기쁨 교수(연세암병원)</p></div>
+        <ul class="pts">
+          <li>세브란스 1차 치료 <em>120명</em>, 중앙 추적 28.1개월</li>
+          <li>실사용 무진행생존 <em>23개월</em>, 반응률 <em>70%</em>, 질병조절률 93%</li>
+          <li>3상(LASER301) 레이저티닙군 20.6개월보다 김(기사 비교)</li>
+          <li>고대 포스터: 레이저티닙 17개월 vs 오시머티닙 20.3개월, <em>차이 없음</em>(각 37명, 후향)</li>
+        </ul>
+        <p class="src"><span class="st o">공식</span><span class="nf">학회 초록 원문 찾지 못함</span><br><span class="st">보도</span><a href="https://www.etoday.co.kr/news/view/2640545" target="_blank" rel="noopener">이투데이(2026.10)</a> · <a href="https://www.thebionews.net/news/articleView.html?idxno=27969" target="_blank" rel="noopener">더바이오(2026.09)</a></p>
+      </article>
+
+      <article class="card onc" data-g="onc">
+        <div class="top"><span class="badge">WCLC 2026 · 서울</span><span class="when">2026.09</span></div>
+        <div><h3>PALOMA-2: 아미반타맙 피하주사+레이저티닙 장기 결과</h3><p class="org">얀센 연구</p></div>
+        <ul class="pts">
+          <li>치료 경험 없는 EGFR 변이 환자 <em>212명</em>, 중앙 추적 33.1개월</li>
+          <li>반응률 <em>90%</em>, 무진행생존 중앙값 <em>26.1개월</em></li>
+          <li>3년 생존율 70%</li>
+        </ul>
+        <p class="chk">발표 사실은 공식 확인(초록 PT2.03.06, 2026.09.14). 수치는 학회 직전 기사 기준임</p>
+        <p class="src"><span class="st o">공식</span><a href="https://www.jnj.com/innovativemedicine/download/WCLC-2026-abstract-chart" target="_blank" rel="noopener">J&amp;J WCLC 2026 발표 목록(2026.09)</a><br><span class="st">보도</span><a href="https://www.thebionews.net/news/articleView.html?idxno=27969" target="_blank" rel="noopener">더바이오(2026.09)</a></p>
+      </article>
+
+      <article class="card atr" data-g="atr">
+        <div class="top"><span class="badge">ESC 2026 · 독일</span><span class="when">2026.08</span></div>
+        <div><h3>A-CLOSE: 고위험 PCI 후 클로피도그렐 단독 vs 2제 연장</h3><p class="org">국내 19개 기관 · 발표 김병극 교수(세브란스) · NEJM 게재</p></div>
+        <ul class="pts">
+          <li>스텐트 시술 1년 뒤 고위험 환자 <em>3,203명</em>. 24개월 더 비교</li>
+          <li>종합 지표(사망·심근경색·뇌졸중·출혈 등): 클로피도그렐 단독 <em>5.0%</em> vs 2제 <em>5.1%</em>. 나쁘지 않음(비열등)</li>
+          <li>다만 허혈 사건(사망·심근경색·스텐트 혈전·뇌졸중): 단독 <em>3.7%</em> vs 2제 <em>1.6%</em>로 단독이 많음</li>
+          <li>출혈: 단독 <em>1.8%</em> vs 2제 <em>4.1%</em>로 단독이 적음</li>
+        </ul>
+        <p class="src"><span class="st o">공식</span><a href="https://www.escardio.org/news/press/press-releases/new-insights-on-the-optimal-duration-of-antiplatelet-therapy-after-stent-implantation/" target="_blank" rel="noopener">유럽심장학회 보도자료(2026.08)</a> · <a href="https://www.acc.org/latest-in-cardiology/articles/2026/11/02/15/18/a-close" target="_blank" rel="noopener">미국심장학회 분석(2026.11)</a></p>
+      </article>
+
+      <article class="card atr" data-g="atr">
+        <div class="top"><span class="badge">ACC.26 · 미국</span><span class="when">2026.03</span></div>
+        <div><h3>HOST-EXAM 10년: 클로피도그렐 vs 아스피린 장기 단독</h3><p class="org">국내 37개 기관 · Lancet 게재</p></div>
+        <ul class="pts">
+          <li>스텐트 시술 후 2제 요법을 사건 없이 마친 <em>5,438명</em>. 중앙 추적 <em>10.5년</em></li>
+          <li>클로피도그렐 75mg vs 아스피린 100mg 하루 1회</li>
+          <li>종합 사건: 클로피도그렐 <em>25.4%</em> vs 아스피린 <em>28.5%</em>(위험 14% 낮음)</li>
+          <li>출혈 9.1% vs 10.8%. 전체 사망은 비슷함</li>
+        </ul>
+        <p class="src"><span class="st o">공식</span><a href="https://www.acc.org/latest-in-cardiology/articles/2026/04/07/19/53/host-exam-acc-2026" target="_blank" rel="noopener">미국심장학회 뉴스(2026.04)</a> · <a href="https://www.scai.org/host-exam-trial-10-year-follow-aspirin-vs-clopidogrel-chronic-maintenance-monotherapy-after" target="_blank" rel="noopener">미국심혈관중재학회(2026.03)</a></p>
+      </article>
+
+      <article class="card lip" data-g="lip">
+        <div class="top"><span class="badge">ACC.26 · 미국</span><span class="when">2026.03</span></div>
+        <div><h3>eZ-PAVE 본 결과: LDL 목표 55 vs 70</h3><p class="org">국내 17개 기관 · NEJM 게재</p></div>
+        <ul class="pts">
+          <li>동맥경화성 심혈관질환 <em>3,048명</em>, 약 3년</li>
+          <li>주요 심혈관 사건: 55 미만군 <em>6.6%</em> vs 70 미만군 <em>9.7%</em>(<em>33% 감소</em>)</li>
+          <li>도달 LDL 중앙값 56 vs 66 mg/dL. 안전성 차이 없음</li>
+          <li>연구 약제로 로수바스타틴/에제티미브 복합제 사용</li>
+        </ul>
+        <p class="src"><span class="st o">공식</span><a href="https://www.acc.org/About-ACC/Press-Releases/2026/03/28/18/27/More-Aggressive-Cholesterol-Lowering-Improves-Heart-Outcomes" target="_blank" rel="noopener">미국심장학회 보도자료(2026.03)</a><br><span class="st">보도</span><a href="https://www.medicaltimes.com/Users/News/NewsView.html?ID=1168121" target="_blank" rel="noopener">메디칼타임즈(2026.04)</a></p>
+      </article>
+
+    </div>
+  </section>
+
+  <section>
+    <h2 class="h2">다음 학회 일정 (2027)</h2>
+    <p class="h2sub">공식 홈페이지 확인 일정. 빨간 글씨는 미확인.</p>
+    <div class="cal" id="cal">
+      <div class="row onc next" data-d="2027-03-17"><span class="d">03.17~20</span><span class="n">ELCC 2027<span class="tag">D-100</span><small>유럽폐암학회 · <span class="u">도시 미확인</span></small></span></div>
+      <div class="row lip" data-d="2027-04-10"><span class="d">04.10~12</span><span class="n">ACC.27<small>미국심장학회 · 휴스턴</small></span></div>
+      <div class="row onc" data-d=""><span class="d u">5~6월 예정</span><span class="n">ASCO 2027<small>미국임상종양학회 · <span class="u">일정 미확인</span></small></span></div>
+      <div class="row liv" data-d="2027-06-16"><span class="d">06.16~19</span><span class="n">EASL 2027<small>유럽간학회 · 런던</small></span></div>
+      <div class="row dm" data-d="2027-06-18"><span class="d">06.18~21</span><span class="n">ADA 2027<small>미국당뇨병학회 · 워싱턴DC</small></span></div>
+      <div class="row lip" data-d="2027-08-27"><span class="d">08.27~30</span><span class="n">ESC 2027<small>유럽심장학회 · 밀라노</small></span></div>
+      <div class="row onc" data-d="2027-09-11"><span class="d">09.11~14</span><span class="n">WCLC 2027<small>세계폐암학회 · 덴버</small></span></div>
+      <div class="row dm" data-d="2027-09-20"><span class="d">09.20~24</span><span class="n">EASD 2027<small>유럽당뇨병학회 · 부다페스트</small></span></div>
+      <div class="row onc" data-d=""><span class="d u">10월 예정</span><span class="n">ESMO 2027<small>유럽종양학회 · <span class="u">일정 미확인</span></small></span></div>
+      <div class="row liv" data-d="2027-11-12"><span class="d">11.12~</span><span class="n">AASLD 2027<small>미국간학회 · 필라델피아</small></span></div>
+      <div class="row lip" data-d=""><span class="d u">11월 예정</span><span class="n">AHA 2027<small>미국심장협회 · <span class="u">일정 미확인</span></small></span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="h2">원문 미확인으로 제외함</h2>
+    <div class="quiet">
+      <div><b>ADA·EASD 2026 엠파글리플로진·리나글립틴 발표</b><span>검색으로 관련 발표를 찾지 못함</span></div>
+      <div><span>2026.12.07 검색 기준. 원문 확인 시 카드로 추가함</span></div>
+    </div>
+  </section>
+
+  <div class="note">
+    <p>· 학회 공식 자료를 우선 확인함. 없는 항목은 보도를 인용하고 월을 표시함.</p>
+    <p>· 학회 발표는 허가·급여 기준과 다름.</p>
+    <p>· 정보 제공 목적임. 진료·처방은 의료진이 판단함.</p>
+      </div>
+  <footer>2026.12.07 확인 기준 · 정보 제공용</footer>
+</div>
+
+<script>
+(function(){
+  var chips = document.getElementById("chips"), cards = document.querySelectorAll("#cards .card");
+  chips.addEventListener("click", function(e){
+    var b = e.target.closest(".chip"); if (!b) return;
+    var g = b.getAttribute("data-g");
+    chips.querySelectorAll(".chip").forEach(function(x){ var on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+    cards.forEach(function(c){ c.hidden = !(g === "all" || c.getAttribute("data-g") === g); });
+  });
+  // 다음 학회 D-day (오늘 날짜 기준 자동 계산)
+  var t = new Date(); t.setHours(0,0,0,0);
+  var rows = document.querySelectorAll("#cal .row"), found = null;
+  rows.forEach(function(r){
+    r.classList.remove("next"); var tg = r.querySelector(".tag"); if (tg) tg.remove();
+    var d = r.getAttribute("data-d"); if (!d || found) return;
+    var p = d.split("-"), dt = new Date(+p[0], +p[1]-1, +p[2]);
+    if (dt >= t) found = { r: r, dt: dt };
+  });
+  if (found) {
+    var days = Math.round((found.dt - t) / 86400000);
+    found.r.classList.add("next");
+    var s = document.createElement("span"); s.className = "tag"; s.textContent = days === 0 ? "오늘" : "D-" + days;
+    found.r.querySelector(".n").firstChild.after(s);
+    document.getElementById("nextD").textContent = days === 0 ? "오늘" : "D-" + days;
+    document.getElementById("nextN").textContent = found.r.querySelector(".n").firstChild.textContent.trim() + " (" + (found.dt.getMonth()+1) + "월)";
+  }
+})();
+</script>
+</body>
+</html>
