@@ -9,6 +9,7 @@
 | 업무 자료 | [검체검사 가이드 (병의원)](https://j-work1008.github.io/share/specimen-test/) | 2027.1 위·수탁 개편 |
 | 업무 자료 | [업무 사이트 바로가기](https://j-work1008.github.io/share/work-sites/) | 공식 사이트 30곳 |
 | 업무 자료 | [학회 일정표](https://j-work1008.github.io/share/conference/) | 진료과·지역별 일정 |
+| 업무 자료 | [제약 관련 법안 진행판](https://j-work1008.github.io/share/bills/) | 약사법·건보법 개정안 진행 현황 |
 | 업무 자료 | [마약류 DUR 확인 의무화](https://j-work1008.github.io/share/narcotic-dur/) | 2026.12.24 시행 |
 | 참고 자료 | [국내 인구 변화](https://j-work1008.github.io/share/population-change/) | 2016~2050 시·도별 |
 | 참고 자료 | [무료 이미지·아이콘 모음](https://j-work1008.github.io/share/free-images/) | 사이트 바로가기 |
@@ -16,4 +17,4 @@
 | 참고 자료 | [진료지침 개정 알림](https://j-work1008.github.io/share/guidelines/) | 국내외 지침 10건 핵심 변화 |
 | 참고 자료 | [해외 학회 주요 결과](https://j-work1008.github.io/share/congress-insight/) | 2026 결과·2027 일정 |
 
-업데이트: 2026-12-08
+업데이트: 2026-12-09
