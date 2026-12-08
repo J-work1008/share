@@ -209,29 +209,34 @@ table{width:100%;border-collapse:collapse}
 .sample{font-size:14px;color:var(--sub);margin-top:10px}
 @media(max-width:700px){.split{grid-template-columns:1fr}}
 .pay{background:var(--card);border:1px solid var(--line);border-radius:12px;border-collapse:separate;border-spacing:0;overflow:hidden}
-.pay th,.pay td{padding:14px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:16px}
-.pay th{font-size:15px;font-weight:800;background:var(--pur2)}
+.pay th,.pay td{padding:14px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:17.5px}
+.pay th{font-size:16.5px;font-weight:800;background:var(--pur2)}
 .pay tbody tr:last-child td{border-bottom:0}
 .pay td:first-child{font-weight:900;white-space:nowrap}
 .pay td:nth-child(2){white-space:nowrap}
-.pay .amt{font-weight:800;color:var(--pur);white-space:nowrap}
-.pay .m{display:inline-block;font-size:14px;font-weight:500;color:var(--sub);margin-top:4px;white-space:normal}
-.paynote{margin:12px 0 0;padding-left:1.1em;font-size:14px;color:var(--sub)}.paynote li{margin:2px 0}
+.pay .amt{font-size:18.5px;font-weight:800;color:var(--pur);white-space:nowrap}
+.pay .m{display:inline-block;font-size:15.5px;font-weight:500;color:var(--sub);margin-top:4px;white-space:normal}
+.pay th.exh,.pay td.ex{background:light-dark(#fdf3e6,#2e2416)}.pay th.exh{color:light-dark(#7a4a12,#f0c48a)}
+.pay .extag{display:inline-block;margin-left:4px;font-size:14.5px;font-weight:800;color:#fff;background:#b06a1f;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.pay th.exh{box-shadow:inset 3px 0 #b06a1f,inset -3px 0 #b06a1f,inset 0 3px #b06a1f}.pay td.ex{box-shadow:inset 3px 0 #b06a1f,inset -3px 0 #b06a1f}.pay tbody tr:last-child td.ex{box-shadow:inset 3px 0 #b06a1f,inset -3px 0 #b06a1f,inset 0 -3px #b06a1f}
+@media(max-width:600px){.pay.stack td.ex,.pay.stack tbody tr:last-child td.ex{box-shadow:none;border:2px solid #b06a1f;border-radius:10px;padding:8px 10px 8px calc(5.6em + 10px);margin-top:6px}}
+.pay .calc{display:block;font-size:14.5px;font-weight:600;color:#9a5a14;margin:0 0 6px}
+.paynote{margin:12px 0 0;padding-left:1.1em;font-size:15px;color:var(--sub)}.paynote li{margin:2px 0}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pay .amt{color:#c9a8f0}}:root[data-theme=dark] .pay .amt{color:#c9a8f0}
-@media(max-width:600px){.pay{border:0;border-radius:0;background:none;overflow:visible}.pay.stack tr{padding-block:12px;border-bottom:1px solid var(--line)}.pay.stack tbody tr:last-child{border-bottom:0}.pay.stack td,.pay.stack .amt{padding:3px 0 3px 5.6em;border:0;white-space:normal;font-size:15px}.pay.stack td::before{font-size:14px;width:5.2em;margin-inline-start:-5.6em;color:var(--ink)}.pay.stack td:first-child{padding:0 0 4px;font-size:17px}.pay .m{display:block}}
+@media(max-width:600px){.pay{border:0;border-radius:0;background:none;overflow:visible}.pay.stack tr{padding-block:12px;border-bottom:1px solid var(--line)}.pay.stack tbody tr:last-child{border-bottom:0}.pay.stack td,.pay.stack .amt{padding:3px 0 3px 5.6em;border:0;white-space:normal;font-size:16px}.pay.stack td::before{font-size:14px;width:5.2em;margin-inline-start:-5.6em;color:var(--ink)}.pay.stack td:first-child{padding:0 0 4px;font-size:17px}.pay .m{display:block}}
 </style>
 <section class="band"><div class="in">
   <h2>위탁하면 기본 25%, 조건을 채우면 추가 보상</h2>
   <p class="desc" style="max-width:none">검사료는 <b>기본 배분</b>과 <b>조건부 보상</b>으로 나뉩니다. 정부 기준 합계는 위탁 의원 <span class="nw">35% 수준,</span> 수탁기관 <span class="nw">65% 수준입니다.</span></p>
   <div class="scroll"><table class="pay stack">
-    <thead><tr><th>구분</th><th>비율</th><th>받는 방식</th><th>3만 원 예시</th></tr></thead>
+    <thead><tr><th>구분</th><th>비율</th><th>받는 방식</th><th class="exh">예시 <span class="extag">검사료 3만 원일 때</span></th></tr></thead>
     <tbody>
-      <tr><td>기본 배분</td><td>의원 25%<br>수탁기관 45%</td><td>검사할 때마다 자동 지급<br><span class="m">수탁기관 몫은 공단이 직접 지급</span></td><td class="amt">의원 7,500원<br>수탁기관 13,500원</td></tr>
-      <tr><td>조건부 보상</td><td>의원 10% 이내<br>수탁기관 20% 이내</td><td>요건을 채운 경우에만 지급<br><span class="m">· 의원: 분석·관리료(회당 1,400원, 환자당 <span class="nw">연 4회),</span> 성과보상(의원 단위 평가)<br>· 수탁기관: 고난도·의료취약지 검사 가산, <span class="nw">질 관리</span> 성과보상</span></td><td class="amt">의원 +1,400원<br><span class="m">요건 충족 1회 기준, 성과보상 금액 미발표</span></td></tr>
+      <tr><td>기본 배분</td><td>의원 25%<br>수탁기관 45%</td><td>요건 없이 청구한 검사마다 지급<br><span class="m">의원이 A·B 코드로 청구 → 심사 후 지급<br>수탁기관 몫은 공단이 직접 지급</span></td><td class="amt ex" data-l="3만 원 예시">의원 7,500원<span class="calc">3만 원 × 25%</span>수탁기관 13,500원<span class="calc">3만 원 × 45%</span></td></tr>
+      <tr><td>조건부 보상</td><td>의원 10% 이내<br>수탁기관 20% 이내</td><td>요건을 채운 경우에만 지급<br><span class="m">· 의원: 분석·관리료(회당 1,400원, 환자당 <span class="nw">연 4회),</span> <span class="nw">성과보상(의원 단위 평가)</span><br>· 수탁기관: 고난도·의료취약지 검사 가산, <span class="nw">질 관리</span> 성과보상</span></td><td class="amt ex" data-l="3만 원 예시">의원 +1,400원<span class="calc">검사료와 관계없이 회당 정액</span><span class="m">요건 충족 1회 기준, 성과보상 <span class="nw">금액 미발표</span></span></td></tr>
     </tbody>
   </table></div>
   <ul class="paynote">
-    <li>예시는 인하 후 검사료 3만 원을 가정한 가상 숫자입니다.</li>
+    <li><b style="color:#9a5a14">예시 금액은 검사료 3만 원을 가정한 가상 숫자입니다.</b> 실제 기본 배분은 검사마다 <span class="nw">검사료 × 비율(의원 25%)로</span> 달라집니다.</li>
     <li>조건부 비율(10%·20%)은 제도 전체의 상한이며, 검사 1건마다 붙는 금액이 아닙니다.</li>
     <li>원내 자체검사는 위·수탁 배분 대상이 아닙니다.</li>
   </ul>
@@ -306,7 +311,7 @@ const faq=[
 ["검사료 인하 폭은 어느 정도입니까?","원가 대비 보상이 150%를 넘는 38개 세분류, 702개 항목이 인하 대상이며 평균 인하율은 약 28%로 보도됐습니다. 항목별 수가는 최종 고시에서 확인하셔야 합니다. 진단검사의학 전문의 검증료, 골수이상 혈액검사, 조직적합성 면역검사 등은 인하에서 제외됐습니다."],
 ["수탁기관과 별도로 청구해야 합니까?","아닙니다. 위탁 의원이 일괄 청구하는 구조는 유지됩니다. 다만 위탁의뢰관리료(A, 위탁 의원 몫. 폐지되는 위탁검사관리료와 다른 항목)와 수탁검사료(B, 수탁기관 몫)를 별도 코드로 적고, 같은 검사임을 알 수 있게 쌍(PAIR) 일련번호를 붙여야 합니다. 수탁기관 배분분은 공단이 수탁기관에 직접 지급합니다."],
 ["환자 본인부담금은 어떻게 받습니까?","기존과 마찬가지로 위탁 의원이 환자 본인부담금을 일괄 수납합니다. 공단은 수탁검사료를 수탁기관에 직접 지급하고, 위탁 의원에는 보험자부담금에서 수탁검사료를 뺀 금액을 지급합니다(심평원 설명회 보도). 세부 정산 방식은 심평원 지침에서 확인이 필요합니다."],
-["계약현황 신고는 필수입니까?","심평원은 12월 31일까지 완료를 권장하고 있습니다. 2027년 1월부터 신고된 계약정보를 기준으로 검사료가 구분 지급되므로, 미신고 시 1월 진료분 지급에 차질이 생길 수 있습니다. 신고는 보건의료자원통합신고포털에서 하며, 집중 신고기간은 12월 18일까지이고 이후에도 상시 신고가 가능합니다."],
+["계약현황 신고는 필수입니까?","사실상 필요합니다. 2027년 1월부터 신고된 계약정보를 기준으로 검사료가 구분 지급되므로, 미신고 시 1월 진료분 지급에 차질이 생길 수 있습니다. 심평원은 12월 31일까지 완료를 권장하고 있습니다. 신고는 보건의료자원통합신고포털에서 하며, 집중 신고기간은 12월 18일까지이고 이후에도 상시 신고가 가능합니다."],
 ["위탁 의원 배분율은 얼마입니까?","진단검사·핵의학 검사는 기본 25% + 조건부 보상 10% 이내이며, 정부는 이를 35% 수준으로 설명합니다. 수탁기관은 기본 45% + 조건부 보상 20% 이내(65% 수준)입니다. 병리검사는 위탁 의원 기본 10%, 수탁기관 기본 80%이며, 조건부 보상(각 5% 이내)은 추정치로 최종 고시에서 확인이 필요합니다."],
 ["35%가 최대로 받을 수 있는 비율입니까?","아닙니다. 35%는 제도 전체의 배분 기준이며 검사 1건마다 적용되는 상한이 아닙니다. 분석·관리료(회당 1,400원)가 정액이라 의원별 실제 비율은 검사 규모에 따라 이보다 높거나 낮을 수 있습니다(추정). 최종 산정 기준은 고시 확인이 필요합니다."],
 ["분석·관리료 1,400원의 산정 요건은 무엇입니까?","의원급 위탁기관이 수탁기관과 결과를 공유하는 체계를 갖추고 만성질환자 등에게 결과 분석·관리를 제공하면, 환자당 연 4회까지 회당 1,400원을 받습니다. 세부 요건은 최종 고시와 심평원 지침에서 확정됩니다."],
