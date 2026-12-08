@@ -101,8 +101,8 @@ table{width:100%;border-collapse:collapse}
     <tbody>
       <tr><td>검사 수가</td><td>원가 대비 높게 책정</td><td class="now">702개 항목 인하 (평균 약 28%, 보도 기준)</td></tr>
       <tr><td>위탁검사관리료</td><td>검사료의 10%</td><td class="now">폐지</td></tr>
-      <tr><td>위탁 의원 배분율</td><td>검사료 총액을 받아 수탁기관과 정산</td><td class="now">기본 25% + 조건부 보상 10% 이내<br><span style="font-weight:500;font-size:15px">진단검사·핵의학 기준 · 병리검사는 기본 10%(조건부 5% 이내는 추정)</span></td></tr>
-      <tr><td>수탁기관 지급</td><td>의원이 정산해 지급</td><td class="now">공단이 수탁기관에 직접 지급<br>기본 45% + 조건부 보상 20% 이내<br><span style="font-weight:500;font-size:15px">진단검사·핵의학 기준 · 병리검사는 기본 80%</span></td></tr>
+      <tr><td>위탁 의원 배분율</td><td>검사료 총액을 받아 수탁기관과 정산</td><td class="now">검사료의 25%(기본) + <span style="white-space:nowrap">조건부 보상 10% 이내</span><br><span style="font-weight:500;font-size:15px">진단검사·핵의학 기준 · 병리검사는 기본 10%(조건부 5% 이내는 추정)</span></td></tr>
+      <tr><td>수탁기관 지급</td><td>의원이 정산해 지급</td><td class="now">공단이 수탁기관에 직접 지급<br>검사료의 45%(기본) + <span style="white-space:nowrap">조건부 보상 20% 이내</span><br><span style="font-weight:500;font-size:15px">진단검사·핵의학 기준 · 병리검사는 기본 80%</span></td></tr>
       <tr><td>새 보상</td><td>없음</td><td class="now">분석·관리료 회당 1,400원 (환자당 연 4회), 위탁 의원 단위 성과보상<br><span style="font-weight:500;font-size:15px">별도 수가 조정: 의원 초진 진찰료 2026년 1만8,840원 → 2027년 2만1,210원 (상대가치점수 6% 인상 + 5.2% 추가 상향, 환산지수 인상 포함 약 12.6%), 재진 상대가치점수 4% 인상 (보도 기준)</span></td></tr>
     </tbody>
   </table></div>
@@ -208,26 +208,33 @@ table{width:100%;border-collapse:collapse}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:#c9a8f0}}:root[data-theme=dark] .big{color:#c9a8f0}
 .sample{font-size:14px;color:var(--sub);margin-top:10px}
 @media(max-width:700px){.split{grid-template-columns:1fr}}
+.pay{background:var(--card);border:1px solid var(--line);border-radius:12px;border-collapse:separate;border-spacing:0;overflow:hidden}
+.pay th,.pay td{padding:14px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:16px}
+.pay th{font-size:15px;font-weight:800;background:var(--pur2)}
+.pay tbody tr:last-child td{border-bottom:0}
+.pay td:first-child{font-weight:900;white-space:nowrap}
+.pay td:nth-child(2){white-space:nowrap}
+.pay .amt{font-weight:800;color:var(--pur);white-space:nowrap}
+.pay .m{display:inline-block;font-size:14px;font-weight:500;color:var(--sub);margin-top:4px;white-space:normal}
+.paynote{margin:12px 0 0;padding-left:1.1em;font-size:14px;color:var(--sub)}.paynote li{margin:2px 0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pay .amt{color:#c9a8f0}}:root[data-theme=dark] .pay .amt{color:#c9a8f0}
+@media(max-width:600px){.pay{border:0;border-radius:0;background:none;overflow:visible}.pay.stack tr{padding-block:12px;border-bottom:1px solid var(--line)}.pay.stack tbody tr:last-child{border-bottom:0}.pay.stack td,.pay.stack .amt{padding:3px 0 3px 5.6em;border:0;white-space:normal;font-size:15px}.pay.stack td::before{font-size:14px;width:5.2em;margin-inline-start:-5.6em;color:var(--ink)}.pay.stack td:first-child{padding:0 0 4px;font-size:17px}.pay .m{display:block}}
 </style>
 <section class="band"><div class="in">
   <h2>위탁하면 기본 25%, 조건을 채우면 추가 보상</h2>
-  <p class="desc" style="max-width:none">정부 기준: 위탁 의원 기본 25% + <span style="white-space:nowrap">조건부 10% 이내(35% 수준),</span><br>수탁기관 기본 45% + <span style="white-space:nowrap">조건부 20% 이내(65% 수준).</span><br>35%·65%는 제도 전체의 배분 기준이며,<br>검사 1건마다 적용되는 상한이 아닙니다.</p>
-  <div class="split">
-    <div class="cmp">
-      <h3>환자 1명, 검사료 3만 원을 위탁할 때</h3>
-      <div class="row"><span>① 기본 배분 (검사료의 25%)<br><small style="color:var(--sub)">검사할 때마다 자동</small></span><b>7,500원</b></div>
-      <div class="row"><span>② 분석·관리료 (조건 충족 시)<br><small style="color:var(--sub)">회당, 환자당 연 4회까지</small></span><b>+1,400원</b></div>
-      <div class="row"><span>③ 성과보상 (조건 충족 시)<br><small style="color:var(--sub)">의원 단위 별도 평가</small></span><b style="color:#b06a1f">미발표</b></div>
-      <div class="row"><span><b>위탁 의원 합계</b></span><b>8,900원 <span style="color:#b06a1f">+ <span style="font-size:1.3em;line-height:1;vertical-align:-1px">③</span></span></b></div>
-      <p class="sample">이해를 돕기 위한 가상 숫자입니다. 검사료는 인하 후 수가 기준입니다. ①은 검사료에 비례하고, ②는 회당 1,400원 정액이며, 해당 회차에 분석·관리를 제공한 경우입니다(환자당 연 4회까지). ③ 성과보상은 금액이 발표되지 않아 합계 금액에서 빼고 '+ ③'으로 표시했습니다. 수탁기관 몫(기본 45% = 13,500원)은 공단이 수탁기관에 직접 지급합니다. 나머지 30%(9,000원)는 검사 건별로 지급되지 않고, 조건부 보상(위탁 10% 이내·수탁 20% 이내) 재원으로 운영됩니다(정부 설명 기준). 원내 자체검사는 위·수탁 배분 대상이 아닙니다.</p>
-    </div>
-    <div class="cmp">
-      <h3>조건부 보상은 두 가지로 지급됩니다</h3>
-      <div class="row"><span>임상결과 분석·관리료</span><b>환자 단위</b></div>
-      <div class="row"><span>검사 처방 적정성 등 성과보상</span><b>의원 단위</b></div>
-      <p class="sample">두 항목은 정부가 제도 전체 기준 '10% 이내'로 설계한 재원이며, 항목별 비중은 미발표입니다. 검사 1건마다 10%가 붙는 방식이 아닙니다.</p><p class="sample"><b style="color:#9a6220">[추정]</b> 분석·관리료가 정액이라 의원별 실제 비율은 검사 규모에 따라 35%보다 높거나 낮을 수 있습니다. 1회 위탁 검사료가 5,000원이면 약 53%, 위 예시인 3만 원이면 약 30%, 10만 원이면 약 26%입니다(분석·관리료 산정 요건과 환자당 연 4회 한도 충족 시, 성과보상 제외, 가상 숫자).</p>
-    </div>
-  </div>
+  <p class="desc" style="max-width:none">검사료는 <b>기본 배분</b>과 <b>조건부 보상</b>으로 나뉩니다. 정부 기준 합계는 위탁 의원 <span class="nw">35% 수준,</span> 수탁기관 <span class="nw">65% 수준입니다.</span></p>
+  <div class="scroll"><table class="pay stack">
+    <thead><tr><th>구분</th><th>비율</th><th>받는 방식</th><th>3만 원 예시</th></tr></thead>
+    <tbody>
+      <tr><td>기본 배분</td><td>의원 25%<br>수탁기관 45%</td><td>검사할 때마다 자동 지급<br><span class="m">수탁기관 몫은 공단이 직접 지급</span></td><td class="amt">의원 7,500원<br>수탁기관 13,500원</td></tr>
+      <tr><td>조건부 보상</td><td>의원 10% 이내<br>수탁기관 20% 이내</td><td>요건을 채운 경우에만 지급<br><span class="m">· 의원: 분석·관리료(회당 1,400원, 환자당 <span class="nw">연 4회),</span> 성과보상(의원 단위 평가)<br>· 수탁기관: 고난도·의료취약지 검사 가산, <span class="nw">질 관리</span> 성과보상</span></td><td class="amt">의원 +1,400원<br><span class="m">요건 충족 1회 기준, 성과보상 금액 미발표</span></td></tr>
+    </tbody>
+  </table></div>
+  <ul class="paynote">
+    <li>예시는 인하 후 검사료 3만 원을 가정한 가상 숫자입니다.</li>
+    <li>조건부 비율(10%·20%)은 제도 전체의 상한이며, 검사 1건마다 붙는 금액이 아닙니다.</li>
+    <li>원내 자체검사는 위·수탁 배분 대상이 아닙니다.</li>
+  </ul>
 </div></section>
 
 <section class="band" style="background:var(--pur2)"><div class="in split">
