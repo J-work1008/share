@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마약류 DUR 확인 의무화 — 12.24 시행</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --bg:#f4f5f8; --paper:#ffffff; --ink:#0f172a; --sub:#4f5b6d; --faint:#6b7689; --line:#e3e7ee;
+  --navy:#0b1324; --navy2:#16223d; --teal:#5eead4; --tealdk:#0f9f8c; --teal-soft:#e7faf6;
+  --red:#e5484d; --red-soft:#fdeeee; --amber:#b86e0c; --amber-soft:#fdf3e4;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+@media (hover:hover) and (pointer:fine){html{overflow-y:scroll}}
+body{font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.6;word-break:keep-all;overflow-wrap:break-word;-webkit-text-size-adjust:100%;letter-spacing:-.01em}
+p,li{text-wrap:pretty}
+a{color:var(--tealdk);text-decoration:none}
+a:hover{text-decoration:underline}
+.nw{white-space:nowrap}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 56px}
+
+/* ── 표지(헤더) ── */
+header{position:relative;overflow:hidden;background:radial-gradient(120% 140% at 85% 30%,var(--navy2) 0%,var(--navy) 60%);color:#fff;padding:24px 20px 22px}
+header .in{position:relative;max-width:1080px;margin:0 auto;z-index:1}
+.mast{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding-bottom:12px;border-bottom:1px solid rgba(159,176,214,.25)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;letter-spacing:.14em;color:#9fb0d6}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(94,234,212,.18)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.asof{display:inline-block;font-size:14px;color:#9fb0d6;border:1px solid rgba(159,176,214,.3);padding:2px 11px;border-radius:999px;white-space:nowrap}
+.internal{display:inline-block;font-size:14px;font-weight:700;color:#ffd7d8;background:rgba(229,72,77,.22);border:1px solid rgba(229,72,77,.5);padding:2px 11px;border-radius:999px;white-space:nowrap}
+.cover{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end;margin-top:16px}
+.kicker{font-size:15px;font-weight:700;color:var(--teal);letter-spacing:.04em}
+h1{font-size:clamp(26px,3.8vw,34px);font-weight:800;margin:6px 0 8px;letter-spacing:-.035em;line-height:1.22}
+.lead{font-size:17px;line-height:1.6;color:#c7d1e6;max-width:640px}
+.bigdate{text-align:right;line-height:.9}
+.bigdate b{display:block;font-size:clamp(58px,8vw,96px);font-weight:900;letter-spacing:-.05em;color:#fff}
+.bigdate b em{font-style:normal;color:var(--teal)}
+.bigdate small{display:block;margin-top:8px;font-size:14px;font-weight:600;color:#9fb0d6;letter-spacing:.12em}
+.deco{position:absolute;right:-40px;top:-40px;width:300px;height:300px;opacity:.35;pointer-events:none}
+
+.kpis{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px;background:var(--paper);border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.kpi{padding:14px 10px;border-left:1px solid var(--line);text-align:center;color:var(--ink)}
+.kpi:first-child{border-left:0}
+.kpi span{font-size:14.5px;color:var(--sub);font-weight:500}
+.kpi b{display:block;color:var(--ink);font-size:clamp(18px,2.6vw,28px);font-weight:800;letter-spacing:-.03em;line-height:1.3;white-space:nowrap}
+.kpi b em{font-style:normal;font-size:.55em;font-weight:700;color:var(--sub);margin-left:2px}
+.kpi small{font-size:13.5px;color:var(--faint)}
+.kpi.hot b{color:var(--red)}
+
+/* ── 공통 섹션 ── */
+section{margin-top:48px}
+.sh{display:flex;align-items:flex-end;gap:14px;margin-bottom:18px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.sh .no{font-size:48px;font-weight:900;line-height:.85;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1.5px var(--ink)}
+.sh h2{font-size:27px;font-weight:800;letter-spacing:-.03em;line-height:1.25}
+.sh h2 small{display:block;font-size:14px;font-weight:700;letter-spacing:.12em;color:var(--tealdk);margin-bottom:2px}
+
+.badge{display:inline-block;vertical-align:middle;font-size:13px;font-weight:700;padding:1px 9px;border-radius:999px;margin-left:4px;white-space:nowrap;letter-spacing:0}
+.b-ok{background:var(--teal-soft);color:#0b7d6e}
+.b-un{background:var(--amber-soft);color:var(--amber)}
+.src-tag{display:inline-block;font-size:13px;font-weight:600;color:var(--faint);white-space:nowrap}
+.note{display:block;font-size:15px;color:var(--faint);margin-top:5px;line-height:1.55}
+
+/* 01 이전 vs 이후 */
+.vs{display:grid;grid-template-columns:1fr 56px 1fr;align-items:stretch}
+.side{background:var(--paper);border-radius:18px;padding:22px 22px 20px;box-shadow:var(--shadow)}
+.side h3{font-size:15px;font-weight:800;letter-spacing:.1em;color:var(--faint)}
+.side .big{font-size:29px;font-weight:800;letter-spacing:-.035em;margin:6px 0 10px;line-height:1.25}
+.side ul{list-style:none;font-size:17.5px;color:var(--sub)}
+.side li{padding:8px 0 8px 22px;border-top:1px solid var(--line);position:relative}
+.side li:before{content:"";position:absolute;left:4px;top:18px;width:8px;height:8px;border-radius:50%;background:#c3cad6}
+.side.after{background:var(--navy);color:#fff}
+.side.after h3{color:var(--teal)}
+.side.after ul{color:#c7d1e6}
+.side.after li{border-top-color:rgba(159,176,214,.2)}
+.side.after li:before{background:var(--teal)}
+.arrow{display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:var(--tealdk)}
+
+/* 02 핵심 표 */
+.facts{background:var(--paper);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.row{display:grid;grid-template-columns:160px 1fr;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row dt{padding:17px 18px;font-size:16.5px;font-weight:800;color:var(--sub);background:#f8f9fb}
+.row dd{padding:17px 20px;font-size:18px;line-height:1.55}
+.row dd b{font-weight:800}
+.row dd b.r{color:var(--red)}
+
+/* 03 타임라인 */
+.tl{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tl:before{content:"";position:absolute;left:12px;right:12px;top:22px;height:2px;background:repeating-linear-gradient(90deg,#c3cad6 0 6px,transparent 6px 12px)}
+.ev{position:relative;padding-top:44px}
+.ev .dot{position:absolute;left:0;top:13px;width:20px;height:20px;border-radius:50%;background:var(--paper);border:3px solid #c3cad6}
+.ev.now .dot{border-color:var(--red);box-shadow:0 0 0 6px rgba(229,72,77,.15)}
+.ev.done .dot{background:#c3cad6}
+.ev.next .dot{border-color:var(--tealdk)}
+.ev .d{font-size:25px;font-weight:900;letter-spacing:-.04em;line-height:1.1}
+.ev.now .d{color:var(--red)}
+.ev .y{font-size:14px;font-weight:700;color:var(--faint);letter-spacing:.06em}
+.ev p{font-size:16.5px;color:var(--sub);margin-top:6px;line-height:1.5}
+.ev p b{color:var(--ink)}
+
+/* 04 체크포인트 */
+.checks{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.ck{background:var(--paper);border-radius:18px;padding:20px 20px 18px;box-shadow:var(--shadow);border-top:4px solid var(--ink)}
+.ck .n{font-size:14px;font-weight:800;letter-spacing:.12em;color:var(--tealdk)}
+.ck h3{font-size:21px;font-weight:800;letter-spacing:-.03em;margin:4px 0 8px;line-height:1.35}
+.ck p{font-size:17px;color:var(--sub);line-height:1.6}
+.ck ul{list-style:none;font-size:17px;color:var(--sub)}
+.ck li{padding:7px 0 7px 18px;position:relative;border-top:1px solid var(--line);line-height:1.55}
+.ck li:first-child{border-top:0;padding-top:2px}
+.ck li:before{content:"·";position:absolute;left:4px;font-weight:900;color:var(--tealdk)}
+.path{display:inline-block;margin-top:2px;font-size:15px;font-weight:600;color:var(--ink);background:#f1f3f7;border-radius:8px;padding:3px 9px}
+
+/* 인용 */
+.quote{margin-top:44px;position:relative;padding:26px 24px 24px 70px;background:var(--teal-soft);border-radius:18px}
+.quote:before{content:"\201C";position:absolute;left:18px;top:-4px;font-size:96px;font-weight:900;line-height:1;color:var(--tealdk);opacity:.5}
+.quote p{font-size:clamp(19px,2.3vw,24px);font-weight:700;letter-spacing:-.03em;line-height:1.5;color:#0b3d38}
+.quote cite{display:block;margin-top:8px;font-size:14.5px;font-style:normal;color:#3d6e68}
+
+/* 05 혼동 제도 */
+.mix{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:var(--paper);border-radius:18px;padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.card .tag{align-self:flex-start;font-size:13.5px;font-weight:800;padding:3px 11px;border-radius:999px;background:#eef0f3;color:var(--sub)}
+.card.main{border:2px solid var(--red)}
+.card.main .tag{background:var(--red);color:#fff}
+.card h3{font-size:20.5px;font-weight:800;letter-spacing:-.03em;margin:10px 0 4px;line-height:1.35}
+.card .when{font-size:16px;font-weight:700;color:var(--tealdk);margin-bottom:8px}
+.card ul{list-style:none;font-size:16.5px;color:var(--sub)}
+.card li{padding:7px 0 7px 18px;position:relative;border-top:1px solid var(--line);line-height:1.5}
+.card li:before{content:"–";position:absolute;left:2px;color:var(--faint)}
+.card li b{color:var(--ink)}
+.diff{margin-top:14px;background:var(--navy);color:#fff;border-radius:16px;padding:16px 20px;font-size:17.5px;line-height:1.6}
+.diff b{color:var(--teal)}
+
+/* 06 영업 활용 */
+.act{background:var(--navy);color:#fff;border-radius:20px;padding:24px 22px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.act .a{background:rgba(255,255,255,.06);border:1px solid rgba(159,176,214,.22);border-radius:14px;padding:16px}
+.act .who{font-size:14px;font-weight:800;letter-spacing:.1em;color:var(--teal)}
+.act h3{font-size:19.5px;font-weight:800;margin:4px 0 6px;letter-spacing:-.03em;line-height:1.35}
+.act p{font-size:16.5px;color:#c7d1e6;line-height:1.6}
+.cp{margin-top:12px;font-size:16px;color:var(--sub);background:var(--paper);border-left:4px solid var(--amber);border-radius:10px;padding:13px 16px;line-height:1.6}
+.cp b{color:var(--red)}
+
+/* 출처 */
+.src{font-size:15.5px;color:var(--sub)}
+.src h3{font-size:17px;font-weight:800;color:var(--ink);margin:18px 0 6px}
+.src ol{padding-left:22px}
+.src li{padding:4px 0;line-height:1.55}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 4px;font-size:15px}
+footer{margin-top:30px;font-size:14.5px;color:var(--faint);text-align:center;line-height:1.6}
+footer b{color:var(--red)}
+
+/* ── 반응형 ── */
+@media (max-width:960px){
+  .mix{grid-template-columns:1fr 1fr}
+  .mix .card.fds{grid-column:1 / -1}
+}
+@media (max-width:860px){
+  .tl{grid-template-columns:repeat(2,1fr);row-gap:22px}
+  .tl:before{display:none}
+  .ev{padding-top:32px}
+  .ev .dot{top:4px}
+  .act{grid-template-columns:1fr}
+}
+@media (max-width:720px){
+  body{font-size:16.5px}
+  .cover{grid-template-columns:1fr}
+  .bigdate{text-align:left;display:flex;align-items:baseline;gap:10px}
+  .bigdate small{margin-top:0}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .kpi:nth-child(3){border-left:0}
+  .kpi:nth-child(n+3){border-top:1px solid var(--line)}
+  .vs{grid-template-columns:1fr}
+  .arrow{transform:rotate(90deg);height:44px}
+  .row{grid-template-columns:1fr}
+  .row dt{padding:11px 16px 6px;font-size:15px}
+  .row dd{padding:4px 16px 15px;font-size:17px}
+  .checks,.mix{grid-template-columns:1fr}
+  .sh .no{font-size:38px}
+  .sh h2{font-size:23px}
+  .side .big{font-size:25px}
+  .quote{padding:24px 18px 20px 56px}
+  .quote:before{left:12px;font-size:80px}
+  .deco{width:200px;height:200px;right:-60px;top:-50px}
+}
+@media (max-width:400px){
+  .tl{grid-template-columns:1fr}
+  .wrap{padding:0 14px 48px}
+  header{padding:22px 14px 20px}
+  .kpi{padding:12px 6px}
+}
+@media print{
+  body{background:#fff}
+  header,.side.after,.act,.kpis,.ck,.card,.facts,.diff{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  section,.quote,.card,.ck{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <svg class="deco" viewBox="0 0 300 300" aria-hidden="true">
+    <circle cx="150" cy="150" r="140" fill="none" stroke="#9fb0d6" stroke-opacity=".28"/>
+    <circle cx="150" cy="150" r="100" fill="none" stroke="#9fb0d6" stroke-opacity=".28"/>
+    <circle cx="150" cy="150" r="60" fill="none" stroke="#9fb0d6" stroke-opacity=".28"/>
+    <path d="M150 150 L150 10 A140 140 0 0 1 271 80 Z" fill="#5eead4" fill-opacity=".14"/>
+    <circle cx="232" cy="96" r="5" fill="#5eead4"/>
+    <circle cx="96" cy="200" r="3.5" fill="#5eead4" fill-opacity=".7"/>
+  </svg>
+  <div class="in">
+    <div class="mast">
+      <span class="eyebrow"><i></i>POLICY BRIEF · 마약류 관리</span>
+
+    </div>
+    <div class="cover">
+      <div>
+        <div class="kicker">ISSUE · 2026년 12월 시행 제도</div>
+        <h1>마약류 처방 전 <span class="nw">DUR 확인,</span><br><span class="nw">이제 법적 의무로</span></h1>
+        <p class="lead">의사·치과의사가 마약류를 처방하거나 직접 조제할 때 DUR 확인이 의무가 됨.<br>정당한 사유 없이 확인하지 않으면 과태료가 부과됨.</p>
+      </div>
+      <div class="bigdate"><b>12<em>.</em>24</b><small>2026 시행</small></div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><span>시행일</span><b>12.24</b><small>2026년</small></div>
+      <div class="kpi hot"><span>과태료 상한</span><b>100<em>만원</em></b><small>이하</small></div>
+      <div class="kpi"><span>대상</span><b>의사·치과의사</b><small>처방·직접 조제</small></div>
+      <div class="kpi"><span>약사 적용</span><b>2027.9.16</b><small>약사법 개정</small></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 01 -->
+  <section>
+    <div class="sh"><span class="no">01</span><h2><small>WHAT CHANGES</small>무엇이 바뀌나</h2></div>
+    <div class="vs">
+      <div class="side">
+        <h3>BEFORE · 지금까지</h3>
+        <div class="big">DUR 사용은 재량</div>
+        <ul>
+          <li>처방·조제 때 의약품 정보 확인 자체는 의무였음</li>
+          <li>DUR 시스템을 쓸지는 의료기관이 선택함</li>
+          <li>DUR 미사용에 대한 별도 처벌 규정 없었음</li>
+        </ul>
+      </div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="side after">
+        <h3>AFTER · 12.24부터</h3>
+        <div class="big">DUR 확인은 법적 의무</div>
+        <ul>
+          <li>마약·향정 처방·직접 조제 시 DUR로 미리 확인해야 함</li>
+          <li>정당한 사유 없이 미확인 시 과태료 부과됨</li>
+          <li>근거: 「의료법」 제18조의2 제2항 (신설)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section>
+    <div class="sh"><span class="no">02</span><h2><small>FACT SHEET</small>제도 핵심 정리</h2></div>
+    <dl class="facts">
+      <div class="row"><dt>법적 근거</dt><dd>개정 「의료법」 <b>법률 제21238호</b> (2025.12.23 공포)<br>제18조의2 제2항 신설 · 제92조 제3항 제1호의3 신설 <span class="badge b-ok">확인</span>
+        <span class="src-tag">국가법령정보센터</span></dd></div>
+      <div class="row"><dt>시행일</dt><dd><b>2026년 12월 24일</b> (공포 후 1년) <span class="badge b-ok">확인</span> <span class="src-tag">국가법령정보센터</span></dd></div>
+      <div class="row"><dt>적용 대상</dt><dd>마약류를 <b>처방하거나 직접 조제</b>하는 <b class="nw">의사·치과의사</b> <span class="badge b-ok">확인</span> <span class="src-tag">국가법령정보센터</span></dd></div>
+      <div class="row"><dt>대상 의약품</dt><dd>「마약류관리법」상 <b>마약·향정신성의약품</b> <span class="badge b-ok">확인</span> <span class="src-tag">의료법 조문</span><br>
+        경구제·주사제·패치제 등 <b>제형과 관계없이</b> 모두 대상임 <span class="badge b-ok">확인</span> <span class="src-tag">심평원 FAQ</span><br>
+        <b>급여·비급여 관계없이</b> 점검해야 함 (단, <b>한약 제외</b>) <span class="badge b-ok">확인</span> <span class="src-tag">심평원 FAQ</span>
+        <span class="note">입원·외래, 원내·원외 처방과 직접 조제 모두 점검 대상임.</span></dd></div>
+      <div class="row"><dt>위반 시 제재</dt><dd>정당한 사유 없이 미확인 시 <b class="r nw">100만원 이하 과태료</b> <span class="badge b-ok">확인</span> <span class="src-tag">의료법 제92조 제3항</span>
+        <span class="note"><b>1차 경고 · 2차 30만원 · 3차 이상 100만원</b> <span class="badge b-ok">확인</span> <span class="src-tag">심평원 FAQ · 라포르시안(2026.05)</span><br>복지부 「의료법 시행령」 개정안 입법예고(2026.5.28) 기준임.<br>최종 시행령 공포 시 변동 가능함.</span></dd></div>
+      <div class="row"><dt>예외</dt><dd><b>급박한 응급의료상황</b>, <b>정보시스템 장애</b>, <b>통신장애</b> 등 불가피한 사유가 있으면 과태료가 부과되지 않음 <span class="badge b-ok">확인</span> <span class="src-tag">심평원 FAQ</span></dd></div>
+    </dl>
+  </section>
+
+  <!-- 03 -->
+  <section>
+    <div class="sh"><span class="no">03</span><h2><small>TIMELINE</small>한눈에 보는 일정</h2></div>
+    <div class="tl">
+      <div class="ev done"><span class="dot"></span><div class="y">2025</div><div class="d">12.23</div><p><b>의료법 개정 공포</b><br>의사·치과의사 마약류 DUR 확인 의무화</p></div>
+      <div class="ev done"><span class="dot"></span><div class="y">2026</div><div class="d">11.12</div><p><b>폐업 시 마약류 처분계획</b><br>마약류관리법 시행규칙 시행</p></div>
+      <div class="ev now"><span class="dot"></span><div class="y">2026</div><div class="d">12.24</div><p><b>의사·치과의사</b><br>마약류 DUR 확인 의무 시행</p></div>
+      <div class="ev next"><span class="dot"></span><div class="y">2027</div><div class="d">9.16</div><p><b>약사</b> 조제 시 DUR 확인 의무<br>DUR–NIMS 연계 근거 시행</p></div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section>
+    <div class="sh"><span class="no">04</span><h2><small>CHECKPOINT</small>현장에서 챙길 4가지</h2></div>
+    <div class="checks">
+      <div class="ck">
+        <div class="n">CHECK 1</div>
+        <h3>처방 프로그램(EMR) 전송 점검</h3>
+        <ul>
+          <li><b>팝업이 안 떠도</b> 심평원으로 처방·조제 정보가 <b>전송되면 점검한 것으로 인정</b>됨 <span class="badge b-ok">확인</span></li>
+          <li>프로그램에서 일반·비급여 의약품 <b>전송 차단 설정</b>이 있으면 환경설정 확인이 필요함 <span class="badge b-ok">확인</span></li>
+          <li>점검 후 <b>완료(전송) 버튼</b>을 눌러야 전송이 끝남 <span class="badge b-ok">확인</span></li>
+          <li>서면 청구·수기 처방 기관(EMR 미사용) 점검 경로 <span class="badge b-ok">확인</span><br><span class="path">요양기관업무포털 › 모니터링 › DUR정보 › 서면기관 점검하기 › 처방전 점검하기</span></li>
+          <li>전송내역 확인·취소 경로<br><span class="path">요양기관업무포털 › 모니터링 › DUR정보 › 기관별 DUR 점검 완료 현황</span></li>
+        </ul>
+        <span class="note">근거: 심평원 FAQ(2026.11) · 심평원 안내문(2024.12)<br>문의: 심평원 DUR관리부 033-739-1703 · 0301</span>
+      </div>
+      <div class="ck">
+        <div class="n">CHECK 2</div>
+        <h3>DUR–마약류통합관리시스템(NIMS) 연계</h3>
+        <p>연계 근거를 담은 개정 「마약류관리법」(법률 제21932호)이 <span class="nw"><b>2027.9.16</b> 시행됨.</span> <span class="badge b-ok">확인</span><br>심평원은 이 날짜를 목표로 식약처와 정보 연계를 추진 중임.<br>연계 후에는 마약류 처방의 DUR 확인 여부를 사후 점검하기 쉬워짐.</p>
+        <span class="note">근거: 국가법령정보센터 · 데일리팜(2026.12)</span>
+      </div>
+      <div class="ck">
+        <div class="n">CHECK 3</div>
+        <h3>예외 사유</h3>
+        <p>급박한 응급의료상황, 정보시스템 장애, 통신장애 등은 <span class="nw">과태료가 부과되지 않음.</span> <span class="badge b-ok">확인</span><br>DUR을 쓸 수 없을 때는 약학정보원 등 공공 의약품정보 사이트·전문 서적으로 확인함.<br><b>확인 기록은 보관해야 함.</b> <span class="badge b-ok">확인</span></p>
+        <span class="note">근거: 심평원 FAQ(2026.11)</span>
+      </div>
+      <div class="ck">
+        <div class="n">CHECK 4</div>
+        <h3>약사는 2027년 9월부터</h3>
+        <p>개정 「약사법」(법률 제21937호)이 <b>2026.9.15 공포</b>, <span class="nw"><b>2027.9.16 시행</b>됨. <span class="badge b-ok">확인</span></span><br>약사가 마약·향정을 조제할 때 DUR로 미리 확인해야 함.<br>위반 시 100만원 이하 과태료임.</p>
+        <span class="note">근거: 국가법령정보센터 · 데일리팜(2026.08)</span>
+      </div>
+    </div>
+
+    <blockquote class="quote">
+      <p>“DUR 팝업창이 발생해야 점검한 것으로 판단하는 것은 아니며, 심사평가원에 처방·직접 조제 정보를 전송하면 점검한 것으로 판단함.”</p>
+      <cite>— 건강보험심사평가원 FAQ Q8 (2026.11)</cite>
+    </blockquote>
+  </section>
+
+  <!-- 05 -->
+  <section>
+    <div class="sh"><span class="no">05</span><h2><small>DON'T MIX UP</small>헷갈리기 쉬운 세 제도</h2></div>
+    <div class="mix">
+      <div class="card main">
+        <span class="tag">12월 핵심</span>
+        <h3>마약류 DUR 확인 의무화</h3>
+        <div class="when">2026.12.24 시행 · 「의료법」 · 복지부·심평원</div>
+        <ul>
+          <li><b>누가</b> 의사·치과의사</li>
+          <li><b>무엇을</b> 모든 마약·향정</li>
+          <li><b>어떻게</b> DUR로 환자 투약 정보 확인</li>
+          <li><b>어기면</b> 100만원 이하 과태료</li>
+        </ul>
+      </div>
+      <div class="card fds">
+        <span class="tag">2024.6부터 · 식약처</span>
+        <h3>마약류 투약내역 확인 제도</h3>
+        <div class="when">「마약류관리법」 · 마약류 의료쇼핑 방지 정보망</div>
+        <ul>
+          <li><b>의무</b> 펜타닐 정제·패치제 <span class="nw">처방 전 (2024.6.14~)</span></li>
+          <li><b>권고</b> <span class="nw">ADHD 치료제</span> · <span class="nw">식욕억제제</span> · <span class="nw">졸피뎀 · 프로포폴</span></li>
+          <li><b>어떻게</b> 환자의 지난 1년 마약류 투약 이력 조회</li>
+          <li><b>어기면</b> 펜타닐 미확인 시 과태료 대상</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tag">11월 시행 · 식약처</span>
+        <h3>폐업 시 마약류 현황·처분계획 제출</h3>
+        <div class="when">2026.11.12 시행 · 「마약류관리법」 시행규칙</div>
+        <ul>
+          <li><b>누가</b> 병의원·약국 등 마약류취급자</li>
+          <li><b>언제</b> 폐업 신고할 때</li>
+          <li><b>무엇을</b> 보유 마약류 현황·처분계획 제출</li>
+          <li><b>어디에</b> 허가관청</li>
+        </ul>
+      </div>
+    </div>
+    <p class="diff">핵심 차이: 식약처 투약내역 확인은 <b>펜타닐만 의무</b>이고 나머지는 권고임.<br>12.24 DUR 확인 의무는 <b>모든 마약·향정</b>에 일괄 적용됨.</p>
+  </section>
+
+  <!-- 06 -->
+  <section>
+    <div class="sh"><span class="no">06</span><h2><small>SO WHAT</small>영업 현장 활용 포인트</h2></div>
+    <div class="act">
+      <div class="a">
+        <div class="who">원장님 대상</div>
+        <h3>12.24 시행 일정 안내</h3>
+        <p>마약류 처방이 많은 진료과(정신건강의학과·마취통증의학과·비만 진료 의원 등)에 시행일과 과태료를 먼저 알림.<br>식약처 투약내역 확인과 다른 제도임을 함께 설명함.</p>
+      </div>
+      <div class="a">
+        <div class="who">원무·간호 대상</div>
+        <h3>EMR 전송 점검 권유</h3>
+        <p>일반·비급여 의약품 전송 차단 설정이 있는지 EMR 환경설정 확인을 권함.<br>팝업이 안 떠도 전송되면 인정된다는 점을 안내함.<br>EMR 미사용 기관에는 요양기관업무포털 서면기관 점검 경로를 알림.</p>
+      </div>
+      <div class="a">
+        <div class="who">약국 대상</div>
+        <h3>2027.9 약사 의무 예고</h3>
+        <p>약국은 2027.9.16부터 같은 의무가 생김.<br>조제 프로그램 DUR 점검 습관화를 미리 안내함.</p>
+      </div>
+    </div>
+    <p class="cp">제도 정보 안내까지만 진행함.<br>EMR 설정 대행·비용 지원 등은 CP 위반 소지가 있어 하지 않음.</p>
+  </section>
+
+  <!-- 출처 -->
+  <section class="src">
+    <div class="sh"><span class="no">07</span><h2><small>SOURCES</small>출처 · 확인 상태</h2></div>
+    <div class="legend">
+      <span><span class="badge b-ok">확인</span> 공식 기관 원문 또는 기사 원문에서 확인함</span>
+    </div>
+    <h3>1차 출처 · 공식 기관</h3>
+    <ol>
+      <li><a href="https://www.law.go.kr/LSW/lsRvsDocListP.do?lsId=001788&amp;chrClsCd=010102" target="_blank" rel="noopener">국가법령정보센터 — 「의료법」 개정문</a> 법률 제21238호(2025.12.23 공포, 2026.12.24 시행). 제18조의2 제2항·제92조 제3항 제1호의3</li>
+      <li><a href="https://www.law.go.kr/LSW/lsRvsDocListP.do?lsId=001783&amp;chrClsCd=010102" target="_blank" rel="noopener">국가법령정보센터 — 「약사법」 개정문</a> 법률 제21937호(2026.9.15 공포, 2027.9.16 시행)</li>
+      <li><a href="https://www.law.go.kr/LSW/lsRvsDocListP.do?lsId=002025&amp;chrClsCd=010102" target="_blank" rel="noopener">국가법령정보센터 — 「마약류 관리에 관한 법률」 개정문</a> 법률 제21932호(2026.9.15 공포, 2027.9.16 시행)</li>
+      <li><a href="https://www.law.go.kr/LSW/lsRvsDocListP.do?lsId=007124&amp;chrClsCd=010102" target="_blank" rel="noopener">국가법령정보센터 — 「마약류관리법 시행규칙」 개정문</a> 총리령 제2170호(2026.11.10 공포, 2026.11.12 시행)</li>
+      <li><a href="https://www.urology.or.kr/rang_board/inc/download.php?code=notice&amp;num=16973" target="_blank" rel="noopener">건강보험심사평가원 — 「마약류 의약품 DUR 확인 의무화 제도 관련 자주 묻는 질문(FAQ)」(2026.11)</a> 대한비뇨의학회 공지 첨부 원문. 제형·급여 무관, 한약 제외, 과태료 단계, 팝업 무관 인정, 서면기관 점검 경로</li>
+      <li><a href="https://www.urology.or.kr/rang_board/inc/download.php?code=notice&amp;num=16970" target="_blank" rel="noopener">대한의사협회 공문 — 대의협 제813-8917호(2026.11.6)</a> 「마약류 의약품 DUR 확인 의무화 제도 시행 안내」. 근거: 심평원 DUR관리부-2444</li>
+      <li><a href="https://www.hira.or.kr/bbs/500/2024/12/BZ202412090894129.pdf" target="_blank" rel="noopener">건강보험심사평가원 — 「마약류 의약품 DUR 점검은 어떻게 하나요?」 안내문(2024.12)</a></li>
+      <li><a href="https://www.hira.or.kr/bbs/500/2024/05/BZ202405300045027.pdf" target="_blank" rel="noopener">건강보험심사평가원 — 「의약품안전사용서비스(DUR) 이용 안내」(2024.05)</a> 서면기관 점검 경로</li>
+      <li><a href="https://mfds.go.kr/webzine/202406/sub01.html" target="_blank" rel="noopener">식품의약품안전처 — 열린마루 2024년 6월호</a> 펜타닐 투약내역 확인 의무화(2024.6.14 시행)</li>
+      <li><a href="https://www.gangnam.go.kr/board/B_000001/1076616/view.do?mid=ID05_040101" target="_blank" rel="noopener">강남구 보건소 공지(2026.08)</a> 투약내역 확인 제도 성분별 의무·권고 현황</li>
+    </ol>
+    <h3>보조 출처 · 언론</h3>
+    <ol>
+      <li><a href="https://www.dailypharm.com/user/news/345254" target="_blank" rel="noopener">데일리팜(2026.12)</a> 예외 사유, NIMS 연계 2027.9.16 목표</li>
+      <li><a href="https://www.kpanews.co.kr/news/articleView.html?idxno=547908" target="_blank" rel="noopener">약사공론(2026.11)</a> 과태료 100만원 이하, 12.24 시행</li>
+      <li><a href="https://www.kpanews.co.kr/news/articleView.html?idxno=543872" target="_blank" rel="noopener">약사공론(2026.09)</a> 약사법·마약류관리법 공포</li>
+      <li><a href="https://www.dailypharm.com/user/news/341659" target="_blank" rel="noopener">데일리팜(2026.08)</a> 약사법 개정안 국회 의결</li>
+      <li><a href="https://www.dailypharm.com/user/news/339297" target="_blank" rel="noopener">데일리팜(2026.06)</a> 폐업 시 처분계획을 허가관청에 제출</li>
+      <li><a href="https://www.rapportian.com/news/articleView.html?idxno=236491" target="_blank" rel="noopener">라포르시안(2026.05)</a> · <a href="https://www.ddaily.co.kr/page/view/2026052810574805405" target="_blank" rel="noopener">디지털데일리(2026.05)</a> 의료법 시행령 입법예고, 과태료 1차 경고·2차 30만원·3차 100만원</li>
+    </ol>
+  </section>
+
+</main>
+</body>
+</html>
