@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 의원 수가 변동 사항</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --ink:#141a2b; --sub:#4a5470; --mute:#7a849c; --line:#e3e6ee; --bg:#f4f5f8; --card:#fff;
+  --navy:#0b1324; --navy2:#16223d; --teal:#5eead4; --tealD:#0f9f8a; --amber:#f59e0b; --rose:#e11d48; --blue:#2563eb;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+@media (hover:hover) and (pointer:fine){html{overflow-y:scroll}}
+body{font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;word-break:keep-all;overflow-wrap:break-word}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+a{color:var(--blue)}
+
+/* ── 표지 ── */
+.cover{background:radial-gradient(120% 140% at 85% 30%,#16223d 0%,#0b1324 60%);color:#fff;position:relative;overflow:hidden}
+.cover .wrap{padding-top:16px;padding-bottom:14px;position:relative;z-index:1}
+.cover .rings{position:absolute;right:-50px;top:-60px;width:240px;height:240px;opacity:.85;pointer-events:none}
+.toprow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.eyebrow{font-size:16px;letter-spacing:.14em;color:#9fb0d6;font-weight:700}
+.eyebrow b{color:var(--teal)}
+.pill{font-size:16px;color:#9fb0d6;border:1px solid rgba(159,176,214,.3);border-radius:999px;padding:3px 12px;white-space:nowrap}
+.cover h1{font-size:clamp(24px,3.2vw,32px);font-weight:800;line-height:1.25;margin:8px 0 4px;letter-spacing:-.02em}
+.cover h1 em{font-style:normal;color:var(--teal)}
+.lead{font-size:16.5px;color:#c7d1e6;max-width:640px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.kpi{text-align:center;background:#fff;border-radius:14px;padding:8px 12px;color:var(--ink)}
+.kpi .k{font-size:16px;color:var(--mute);font-weight:600}
+.kpi .v{font-size:clamp(20px,2vw,23px);font-weight:800;color:var(--ink);line-height:1.2;margin-top:2px;letter-spacing:-.01em}
+.kpi .v small{font-size:16.5px;font-weight:700;color:var(--sub)}
+.kpi .d{font-size:15.5px;color:var(--sub);margin-top:2px}
+
+/* ── 목차 ── */
+.topfix{position:sticky;top:0;z-index:50;box-shadow:0 6px 16px rgba(11,19,36,.25)}
+.tocbar{background:#0b1324;border-top:1px solid rgba(159,176,214,.18)}
+.tocbar .wrap{display:flex;align-items:center;gap:10px;padding-top:9px;padding-bottom:10px}
+.tochint{flex:none;font-size:14.5px;font-weight:700;color:#9fb0d6;white-space:nowrap}
+.toc{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.toc a{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 12px;text-decoration:none;color:#fff;background:rgba(255,255,255,.06);border:2px solid rgba(94,234,212,.6);border-radius:12px;min-height:46px;transition:background .15s,border-color .15s,transform .15s;cursor:pointer}
+.toc a:hover,.toc a:focus-visible{background:rgba(94,234,212,.18);border-color:#5eead4;transform:translateY(-1px);outline:none}
+.toc a.on{background:#5eead4;border-color:#5eead4;color:#0b1324}
+.toc a.on .n{color:#0b1324}
+.toc a.on .go{background:#0b1324;color:#5eead4}
+.toc .tx{flex:1;min-width:0}
+.toc .n{display:block;font-size:13.5px;font-weight:800;color:var(--teal);letter-spacing:.08em;line-height:1.2}
+.toc .t{display:block;font-size:16px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toc .go{flex:none;width:24px;height:24px;border-radius:50%;background:var(--teal);color:#0b1324;display:grid;place-items:center;font-size:14.5px;font-weight:900}
+section{scroll-margin-top:205px}
+
+/* ── 섹션 공통 ── */
+section{margin:34px 0 0}
+.sechead{display:flex;align-items:flex-end;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:16px}
+.sechead .no{font-size:44px;font-weight:900;line-height:.9;color:var(--ink);letter-spacing:-.04em}
+.sechead .lab{font-size:15.5px;font-weight:800;color:var(--tealD);letter-spacing:.14em}
+.sechead h2{font-size:clamp(23px,2.9vw,29px);font-weight:800;line-height:1.3;letter-spacing:-.01em}
+.secnote{font-size:17.5px;color:var(--sub);margin:-6px 0 14px}
+
+/* ── 타임라인 ── */
+.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tl .it{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative}
+.tl .badge.b-gray{color:#4a5470;background:#eef0f4}
+.tl .badge.b-amber{color:#a15c00;background:#fff4e0}
+.tl .badge{position:absolute;top:10px;right:10px;font-size:13.5px;font-weight:800;color:#0b7c6b;background:#e6faf6;border-radius:6px;padding:1px 7px}
+.tl .dt{font-size:16.5px;font-weight:800;color:var(--tealD)}
+.tl .ev{font-size:18px;font-weight:700;line-height:1.4;margin-top:2px}
+.tl .ds{font-size:16.5px;color:var(--sub);margin-top:2px}
+
+/* ── 기사 카드 ── */
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bigbody{display:grid;grid-template-columns:1fr 1fr;gap:6px 28px;align-items:start}
+.art{min-width:0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;display:flex;flex-direction:column}
+.art.conf{border:2px solid #14b8a6;box-shadow:0 0 0 3px rgba(20,184,166,.10)}
+.art .src{margin-top:auto;padding-top:10px}
+.legend{display:inline-flex;align-items:center;gap:6px;font-size:15.5px;color:var(--sub);font-weight:600}
+.legend i{width:22px;height:14px;border:2px solid #14b8a6;border-radius:4px;display:inline-block}
+.art.big{grid-column:1/-1;background:linear-gradient(180deg,#fff 0%,#fbfdfd 100%)}
+.art .tag{display:inline-flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chip{font-size:15px;font-weight:800;border-radius:6px;padding:2px 8px;letter-spacing:.02em;white-space:nowrap}
+.c-ok{background:#e6faf6;color:#0b7c6b}
+.c-wait{background:#fff4e0;color:#a15c00}
+.c-plan{background:#eef2ff;color:#3b4cc0}
+.c-when{background:#f1f3f7;color:#4a5470}
+.art h3{font-size:22.5px;font-weight:800;line-height:1.35;letter-spacing:-.01em}
+.art .kick{font-size:17.5px;color:var(--sub);margin-top:4px}
+.big .num{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.big .num .from{font-size:21.5px;color:var(--mute);font-weight:700;text-decoration:line-through;text-decoration-thickness:2px}
+.big .num .arrow{font-size:21.5px;color:var(--mute)}
+.big .num .to{font-size:clamp(34px,5vw,46px);font-weight:900;letter-spacing:-.03em;line-height:1}
+.big .num .unit{font-size:19.5px;font-weight:700;color:var(--sub)}
+.bars{margin:12px 0 4px;display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:78px 1fr 94px;align-items:center;gap:8px;font-size:16.5px}
+.bar .lb{color:var(--sub);font-weight:700}
+.bar .tr{height:14px;background:#eef1f6;border-radius:999px;overflow:hidden;position:relative}
+.bar .f{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
+.bar .f.o{background:#c9d1e2}
+.bar .f.n{background:var(--teal)}
+.bar .vv{text-align:right;font-weight:800}
+.mini{width:100%;border-collapse:collapse;margin-top:10px;font-size:17px}
+.mini th,.mini td{border-top:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+.mini th{font-size:15.5px;color:var(--mute);font-weight:700;background:#fafbfd}
+.mini td.r,.mini th.r{text-align:right;white-space:nowrap}
+.mini b{color:var(--tealD)}
+.todo{margin-top:auto;padding-top:12px}
+.todo .box{background:#0b1324;color:#e8eefb;border-radius:12px;padding:11px 13px;font-size:17px;line-height:1.55}
+.todo .box b{color:var(--teal);font-size:15.5px;letter-spacing:.1em;display:block;margin-bottom:2px}
+.src{font-size:15.5px;color:var(--mute);margin-top:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+ul.pts{list-style:none;margin-top:8px}
+ul.pts li{position:relative;padding-left:14px;font-size:17.5px;margin-top:4px}
+ul.pts li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--teal)}
+
+/* ── 인용 ── */
+.pull{margin:16px 0 0;padding:16px 20px;border-left:5px solid var(--teal);background:#fff;border-radius:0 14px 14px 0;font-size:clamp(19px,2.3vw,23px);font-weight:700;line-height:1.5;letter-spacing:-.01em}
+.pull span{display:block;font-size:16px;color:var(--mute);font-weight:600;margin-top:4px}
+
+/* ── 진료과 가이드 ── */
+.guide{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.g{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.g h4{font-size:19.5px;font-weight:800;display:flex;align-items:center;gap:8px}
+.g h4 i{font-style:normal;width:28px;height:28px;border-radius:8px;display:inline-grid;place-items:center;background:#e6faf6;color:#0b7c6b;font-size:17.5px;font-weight:900;flex:none}
+.g p{font-size:17px;color:var(--sub);margin-top:6px}
+.g p b{color:var(--ink)}
+
+/* ── CP ── */
+.cp{background:#fff7ed;border:1px solid #fed7aa;border-radius:16px;padding:16px 18px}
+.cp h3{font-size:19.5px;font-weight:800;color:#9a3412}
+.cp ul{list-style:none;margin-top:6px}
+.cp li{font-size:17.5px;padding-left:16px;position:relative;margin-top:4px}
+.cp li::before{content:"!";position:absolute;left:0;top:0;font-weight:900;color:#ea580c}
+
+/* ── 출처 ── */
+.refs{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px}
+.refs ol{padding-left:20px}
+.refs .rh{font-size:15.5px;font-weight:800;color:var(--ink);margin:4px 0 2px}
+.refs ol+.rh{margin-top:12px}
+.refs li{font-size:16.5px;color:var(--sub);margin-top:4px;overflow-wrap:anywhere}
+footer{font-size:16px;color:var(--mute);text-align:center;padding:28px 0 36px}
+
+@media (max-width:900px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .tochint{display:none}
+  .toc{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-right:20px}
+  .toc::-webkit-scrollbar{display:none}
+  .toc a{flex:none;width:auto;min-width:0}
+  section{scroll-margin-top:200px}
+  .cover .eyebrow{display:none}
+  .tl{grid-template-columns:repeat(2,1fr)}
+  .feat,.grid2,.grid3,.guide{grid-template-columns:1fr}
+  .bigbody{grid-template-columns:1fr}
+}
+@media (max-width:420px){
+  .wrap{padding:0 14px}
+  .cover .rings{width:220px;height:220px;right:-70px;top:-60px;opacity:.55}
+  .kpi{padding:11px 12px}
+  .tl{grid-template-columns:1fr}
+  .sechead .no{font-size:36px}
+  .art{padding:16px 14px 14px}
+  .bar{grid-template-columns:64px 1fr 84px}
+  .mini{font-size:16px}
+  .mini th,.mini td{padding:7px 4px}
+  .mini td.r,.mini th.r{white-space:normal}
+}
+@media print{
+  body{background:#fff}
+  .art,.g,.tl .it{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<div class="topfix">
+<header class="cover">
+  <svg class="rings" viewBox="0 0 340 340" aria-hidden="true">
+    <circle cx="170" cy="170" r="160" fill="none" stroke="#9fb0d6" stroke-opacity=".28"/>
+    <circle cx="170" cy="170" r="118" fill="none" stroke="#9fb0d6" stroke-opacity=".28"/>
+    <circle cx="170" cy="170" r="76" fill="none" stroke="#9fb0d6" stroke-opacity=".28"/>
+    <circle cx="170" cy="170" r="34" fill="rgba(94,234,212,.18)"/>
+    <circle cx="170" cy="170" r="7" fill="#5eead4"/>
+    <circle cx="262" cy="104" r="5" fill="#5eead4"/>
+    <circle cx="96" cy="238" r="4" fill="#5eead4" fill-opacity=".7"/>
+  </svg>
+  <div class="wrap">
+    <div class="toprow">
+      <div class="eyebrow">CLINIC POLICY MAGAZINE · <b>VOL.01</b></div>
+      <div class="pill">2026.12.9 기준 · 고시 제2026-252호 반영</div>
+    </div>
+    <h1>2027 <em>의원 수가</em> 변동 사항</h1>
+  </div>
+</header>
+<div class="tocbar">
+  <div class="wrap">
+    <span class="tochint">바로 이동 ▸</span>
+    <nav class="toc" aria-label="이번 호 목차">
+      <a href="#s1"><span class="tx"><span class="n">01</span><span class="t">한눈에 보는 일정</span></span><span class="go" aria-hidden="true">↓</span></a>
+      <a href="#s2"><span class="tx"><span class="n">02</span><span class="t">바뀌는 수가 7가지</span></span><span class="go" aria-hidden="true">↓</span></a>
+      <a href="#s3"><span class="tx"><span class="n">03</span><span class="t">새 시범사업 4가지</span></span><span class="go" aria-hidden="true">↓</span></a>
+      <a href="#s4"><span class="tx"><span class="n">04</span><span class="t">출처</span></span><span class="go" aria-hidden="true">↓</span></a>
+    </nav>
+  </div>
+</div>
+</div>
+
+<main class="wrap">
+
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sechead"><div class="no">01</div><div><div class="lab">TIMELINE</div><h2>한눈에 보는 일정</h2></div></div>
+    <div class="tl">
+      <div class="it"><span class="badge b-gray">의결</span><div class="dt">2026.6.25</div><div class="ev">수가 구조 혁신방안 의결</div><div class="ds">의원 수가 1.6% 인상</div></div>
+      <div class="it"><span class="badge">시행 중</span><div class="dt">2026.9.29</div><div class="ev">일차의료 혁신 시범사업 시작</div><div class="ds">의원 120곳 선정</div></div>
+      <div class="it"><span class="badge b-gray">의결</span><div class="dt">2026.10.28</div><div class="ev">혁신방안 이행안 의결</div><div class="ds">시행 시기 확정</div></div>
+      <div class="it"><span class="badge b-gray">의결</span><div class="dt">2026.11.27</div><div class="ev">비대면 진료 수가 의결</div><div class="ds">고시 전</div></div>
+      <div class="it"><span class="badge">시행 중</span><div class="dt">2026.12.1</div><div class="ev">장애인 주치의 방문재활 시작</div><div class="ds">시범사업 추가</div></div>
+      <div class="it"><span class="badge">확정</span><div class="dt">2026.12.4</div><div class="ev">고시 제2026-252호 발령</div><div class="ds">진찰료·가산 확정</div></div>
+      <div class="it"><span class="badge b-amber">시행 예정</span><div class="dt">2027.1.1</div><div class="ev">새 수가 시행</div><div class="ds">진찰료·소아 가산·만성질환관리료</div></div>
+      <div class="it"><span class="badge b-amber">시행 예정</span><div class="dt">2027.3.1</div><div class="ev">지역 가산 시행</div><div class="ds">인구감소지역 진찰료 5% 등</div></div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sechead"><div class="no">02</div><div><div class="lab">COVER STORY</div><h2>바뀌는 수가 7가지</h2></div></div>
+    <p class="secnote">점수는 고시 원문 기준임.<br>계산값은 점수에 96.5원을 곱한 참고값임 (가산 제외).<br><span class="legend"><i></i>청록 테두리 = 고시 확정 항목</span></p>
+
+    <div class="feat">
+      <article class="art conf big">
+        <div class="tag"><span class="chip c-ok">고시 확정</span><span class="chip c-when">2027.1.1 시행</span></div>
+        <h3>① 20년 만에 오르는 진찰료</h3>
+        <p class="kick">혁신방안 6%와 환산지수 연계 5.2%를 곱해 적용함 (합계 +11.5%).<br>의원 전체 수가 인상률은 1.6%임 (환산지수 0.9% + 진찰료 점수 0.7%).</p>
+        <div class="num"><span class="from">18,840원</span><span class="arrow">→</span><span class="to">21,210</span><span class="unit">원 (초진)</span></div>
+        <div class="bigbody"><div class="bars" aria-label="진찰료 점수 비교">
+          <div class="bar"><span class="lb">초진 26</span><span class="tr"><span class="f o" style="width:89.7%"></span></span><span class="vv">197.12점</span></div>
+          <div class="bar"><span class="lb">초진 27</span><span class="tr"><span class="f n" style="width:100%"></span></span><span class="vv">219.82점</span></div>
+          <div class="bar"><span class="lb">재진 26</span><span class="tr"><span class="f o" style="width:63.6%"></span></span><span class="vv">139.85점</span></div>
+          <div class="bar"><span class="lb">재진 27</span><span class="tr"><span class="f n" style="width:66.2%"></span></span><span class="vv">145.44점</span></div>
+        </div>
+        <table class="mini">
+          <tr><th>구분</th><th class="r">2026</th><th class="r">2027</th><th class="r">변화</th></tr>
+          <tr><td>의원 초진 (AA154)</td><td class="r">197.12점</td><td class="r">219.82점</td><td class="r"><b>+11.5%</b></td></tr>
+          <tr><td>의원 재진 (AA254)</td><td class="r">139.85점</td><td class="r">145.44점</td><td class="r"><b>+4.0%</b></td></tr>
+          <tr><td>의원 환산지수</td><td class="r">95.6원</td><td class="r">96.5원</td><td class="r"><b>+0.9%</b></td></tr>
+        </table></div>
+        <p class="src">출처: 복지부 고시 제2026-252호(2026.12) · 복지부 보도자료(2026.10)</p>
+      </article>
+
+      <article class="art conf">
+        <div class="tag"><span class="chip c-ok">고시 확정</span><span class="chip c-when">2027.1.1 시행</span></div>
+        <h3>② 소아 가산, 8세 미만·2배</h3>
+        <table class="mini">
+          <tr><th>초진 가산</th><th class="r">현행</th><th class="r">2027</th></tr>
+          <tr><td>1세 미만</td><td class="r">26.45점</td><td class="r"><b>52.90점</b></td></tr>
+          <tr><td>1~6세 미만</td><td class="r">10.89점</td><td class="r"><b>21.78점</b></td></tr>
+          <tr><td>6~8세 미만</td><td class="r">없음</td><td class="r"><b>10.89점</b></td></tr>
+        </table>
+        <p class="src" style="margin-top:6px">재진 가산도 2배임 (1세 미만 16.67→33.34점).</p>
+        <p class="src">출처: 복지부 고시 제2026-252호 신구조문대비표(2026.12)</p>
+      </article>
+
+      <article class="art conf">
+        <div class="tag"><span class="chip c-ok">고시 확정</span><span class="chip c-when">2027.1.1 시행</span></div>
+        <h3>③ 만성질환관리료 대상 확대</h3>
+        <ul class="pts">
+          <li>추가 질병코드: <b>J43~J46</b> (폐기종·COPD·천식) · <b>M05~M06</b> (류마티스관절염)</li>
+          <li>질환군 2개 이상: '복합' 수가 신설</li>
+          <li>단일·복합 합산 연 12회 (월 2회) 이내</li>
+        </ul>
+        <table class="mini">
+          <tr><th>구분</th><th class="r">점수</th><th class="r">계산값</th></tr>
+          <tr><td>단일 (AH200)</td><td class="r">29.09점</td><td class="r">약 2,810원</td></tr>
+          <tr><td>복합 2개 (AH203)</td><td class="r">37.82점</td><td class="r">약 3,650원</td></tr>
+          <tr><td>복합 3개 이상 (AH204)</td><td class="r">43.64점</td><td class="r">약 4,210원</td></tr>
+        </table>
+        <p class="src">출처: 복지부 고시 제2026-252호 신구조문대비표·질의응답(2026.12)</p>
+      </article>
+    </div>
+
+    <div class="grid2">
+      <article class="art conf">
+        <div class="tag"><span class="chip c-ok">고시 확정</span><span class="chip c-when">2027.1.1 시행</span></div>
+        <h3>④ 소아 심층진료 정식 수가</h3>
+        <p class="kick">아동 심층상담 시범사업 → 본사업 전환임.</p>
+        <table class="mini">
+          <tr><th>구분</th><th class="r">점수</th><th class="r">계산값</th></tr>
+          <tr><td>의원 소아 심층진료 (AA320)</td><td class="r">537.92점</td><td class="r">약 51,910원</td></tr>
+          <tr><td>병원 소아 심층진료 (AA310)</td><td class="r">618.88점</td><td class="r">—</td></tr>
+        </table>
+        <p class="src">출처: 복지부 고시 제2026-252호 별지·문의 안내(2026.12)</p>
+      </article>
+
+      <article class="art conf">
+        <div class="tag"><span class="chip c-ok">고시 확정</span><span class="chip c-when">2027.1.1 시행</span></div>
+        <h3>⑤ 야간전문관리료 신설</h3>
+        <p class="kick">달빛어린이병원 중등증 소아 야간 진료 보상임.</p>
+        <table class="mini">
+          <tr><th>구분</th><th class="r">점수</th><th class="r">계산값</th></tr>
+          <tr><td>의원 (AC022)</td><td class="r">502.09점</td><td class="r">약 48,450원</td></tr>
+          <tr><td>병원·종합병원 (AC021)</td><td class="r">632.46점</td><td class="r">—</td></tr>
+        </table>
+        <p class="src">출처: 복지부 고시 제2026-252호(2026.12) · 복지부 보도자료(2026.10)</p>
+      </article>
+
+      <article class="art conf">
+        <div class="tag"><span class="chip c-ok">고시 확정</span><span class="chip c-when">2027.3.1 시행</span></div>
+        <h3>⑥ 인구감소지역 진찰료 5%</h3>
+        <ul class="pts">
+          <li>인구감소지역 <b>86개 시·군·구</b> 의원 외래 진찰료 5% 가산</li>
+          <li>광역시 자치구 제외</li>
+          <li>소아진료 활성화 지역: 야간 관리료 30% 가산</li>
+        </ul>
+        <p class="src">출처: 복지부 고시 제2026-252호 질의응답(2026.12) · 행안부 인구감소지역 고시(2026.10)</p>
+      </article>
+
+      <article class="art conf">
+        <div class="tag"><span class="chip c-ok">검사료 인하 확정</span><span class="chip c-wait">위·수탁 개편 미확정</span></div>
+        <h3>⑦ 내려가는 것: 검사료</h3>
+        <ul class="pts">
+          <li>과보상 검체검사 수가 인하 (고시 확정)</li>
+          <li>예: 의원 혈액검사 1,220 → 970원</li>
+          <li>위·수탁 보상 개편: 행정예고 단계임 (12.9 기준 미확정).</li>
+        </ul>
+        <p class="src">출처: 복지부 고시 제2026-252호(2026.12) · 복지부 행정예고(2026.11) · 예시: 약사공론(2026.06)</p>
+      </article>
+    </div>
+
+    <p class="pull">검사 중심 → 진찰·상담 중심 보상으로 바뀜.<span>— 2027 수가 개편 방향 요약 (복지부 수가 구조 혁신방안, 2026.06)</span></p>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sechead"><div class="no">03</div><div><div class="lab">PILOT PROGRAMS</div><h2>새 시범사업 4가지</h2></div></div>
+    <div class="grid2">
+      <article class="art">
+        <div class="tag"><span class="chip c-ok">시행 중</span><span class="chip c-when">2026.9.29 시작 · 약 3년</span></div>
+        <h3>지역사회 일차의료 혁신 시범사업</h3>
+        <ul class="pts">
+          <li>의원 120곳 (단독 20 · 협력 100)</li>
+          <li>대상: 50세 이상 주민</li>
+          <li>다학제 팀 관리 (의사·간호사·영양사 등)</li>
+          <li>통합수가·행위별수가 중 선택</li>
+          <li>단독모형 운영지원비 연 3,000만 원</li>
+        </ul>
+        <p class="src">출처: 복지부 보도자료(2026.9, 2026.7)</p>
+      </article>
+
+      <article class="art">
+        <div class="tag"><span class="chip c-ok">시행 중</span><span class="chip c-when">2026.12.1 시작</span></div>
+        <h3>장애인 건강 주치의 · 방문재활 신설</h3>
+        <ul class="pts">
+          <li>대상: 지체·뇌병변 중증장애인 (주치의 등록자)</li>
+          <li>치료사 가정 방문, 회당 60분 이상</li>
+          <li>연 24회 이내 · 본인부담 10%</li>
+        </ul>
+        <table class="mini">
+          <tr><th>의원 기준 수가</th><th class="r">금액</th></tr>
+          <tr><td>방문 재활평가·계획수립</td><td class="r">37,580원</td></tr>
+          <tr><td>방문 물리·작업치료 (1인)</td><td class="r">105,920원</td></tr>
+          <tr><td>방문 물리·작업치료 (2인)</td><td class="r">155,540원</td></tr>
+        </table>
+        <p class="src">출처: 복지부 보도자료(2026.12) · 복지부 4단계 시범사업 지침(2026.12)</p>
+      </article>
+
+      <article class="art">
+        <div class="tag"><span class="chip c-wait">건정심 의결 · 고시 전</span><span class="chip c-when">2027.1 시행 예정</span></div>
+        <h3>비대면 진료, 시범사업 → 정식 수가</h3>
+        <ul class="pts">
+          <li>일률 30% 가산 폐지</li>
+          <li>대면과 같은 야간·공휴·소아 가산 적용</li>
+          <li>환자당 같은 기관 월 2회 (현행 유지)</li>
+        </ul>
+        <p class="src">출처: 복지부 보도자료(2026.11) · 12.9 기준 하위법령 미확정</p>
+      </article>
+
+      <article class="art">
+        <div class="tag"><span class="chip c-plan">계획 단계 · 예상</span><span class="chip c-when">시기 미정</span></div>
+        <h3>내과·가정의학과·산부인과 일차의료 심층상담</h3>
+        <ul class="pts">
+          <li>10분 이상 상담 시 초진료 2배 수준 (안)</li>
+          <li>금액·횟수·시작일 미정</li>
+        </ul>
+        <p class="src">출처: 복지부 보도자료(2026.10) · 금액안: 약사공론(2026.06) · 12.9 기준 공모 공고 없음</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sechead"><div class="no">04</div><div><div class="lab">SOURCES</div><h2>출처</h2></div></div>
+    <div class="refs">
+      <p class="rh">공식 기관</p>
+      <ol>
+        <li>보건복지부 고시 제2026-252호 「건강보험 행위 급여·비급여 목록표 및 급여 상대가치점수」 일부개정 · 신구조문대비표 · 질의응답 (2026.12.4)</li>
+        <li>보건복지부 보도자료 「방문재활 서비스 신규 도입」 (2026.12.1)</li>
+        <li>보건복지부 「장애인 건강 주치의 4단계 시범사업」 지침 (2026.12)</li>
+        <li>보건복지부 보도자료 「7개 질병군 포괄수가 개정…」 (제21차 건정심, 비대면 진료 수가 포함, 2026.11.27)</li>
+        <li>보건복지부 행정예고 검체검사 위·수탁 보상체계 개편안 (2026.11.16~12.6)</li>
+        <li>보건복지부 보도자료 「지역·필수의료 수가 2.7조 원 우선 투입, '27년 1월부터 본격 수가 구조 혁신」 (2026.10.28)</li>
+        <li>보건복지부 보도자료 「지역사회 일차의료 혁신 시범사업 시작」 (2026.9.28)</li>
+        <li>보건복지부 보도자료 「지역사회 일차의료 혁신 시범사업 참여기관 공모」 (2026.7.8)</li>
+        <li>행정안전부 인구감소지역 고시 (2026.10, 고시 제2026-252호 질의응답 수록)</li>
+      </ol>
+      <p class="rh">언론 보도 (보조)</p>
+      <ol>
+        <li>약사공론 「의원 초진료 20년만에 오른다…달빛어린이병원도 차등 지원」 (2026.06) — 혈액검사 수가 예시·심층상담 금액안</li>
+      </ol>
+    </div>
+  </section>
+
+</main>
+<footer>사내 참고용 · 2026.12.9 기준</footer>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  if(!('IntersectionObserver' in window)||!links.length)return;
+  var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.remove('on')});var a=map[e.target.id];if(a){a.classList.add('on');if(a.parentNode.scrollWidth>a.parentNode.clientWidth){a.parentNode.scrollTo({left:a.offsetLeft-20,behavior:'smooth'})}}}})},{rootMargin:'-230px 0px -50% 0px'});
+  Object.keys(map).forEach(function(id){var s=document.getElementById(id);if(s)io.observe(s)});
+})();
+</script>
+</body>
+</html>

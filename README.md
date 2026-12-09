@@ -6,6 +6,7 @@
 |---|---|---|
 | 병원 정보 | [개원 예정 병원 현황](https://j-work1008.github.io/share/new-hospitals/) | 100병상 이상 24곳 |
 | 병원 정보 | [상급종합병원](https://j-work1008.github.io/share/hospitals/) | 상급종합병원 현황 |
+| 제도·정책 변화 | [2027 의원 수가 변동 사항](https://j-work1008.github.io/share/clinic-fee-2027/) | 진찰료·소아 가산·새 시범사업 |
 | 제도·정책 변화 | [검체검사 가이드 (병의원)](https://j-work1008.github.io/share/specimen-test/) | 2027.1 위·수탁 개편 |
 | 제도·정책 변화 | [마약류 DUR 확인 의무화](https://j-work1008.github.io/share/narcotic-dur/) | 2026.12.24 시행 |
 | 제도·정책 변화 | [제약 관련 법안 진행판](https://j-work1008.github.io/share/bills/) | 약사법·건보법 개정안 진행 현황 |
