@@ -18,14 +18,14 @@ body{font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Ne
 a{color:var(--blue)}
 
 /* ── 표지 ── */
-.cover{background:radial-gradient(120% 140% at 85% 30%,#16223d 0%,#0b1324 60%);color:#fff;position:relative;overflow:hidden}
-.cover .wrap{padding-top:34px;padding-bottom:38px;position:relative;z-index:1}
+.cover{background:radial-gradient(120% 140% at 85% 30%,#16223d 0%,#0b1324 60%);color:#fff;position:sticky;top:0;z-index:50;overflow:hidden;box-shadow:0 6px 16px rgba(11,19,36,.25)}
+.cover .wrap{padding-top:14px;padding-bottom:14px;position:relative;z-index:1}
 .cover .rings{position:absolute;right:-40px;top:-50px;width:300px;height:300px;opacity:.85;pointer-events:none}
 .toprow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
 .eyebrow{font-size:16px;letter-spacing:.14em;color:#9fb0d6;font-weight:700}
 .eyebrow b{color:var(--teal)}
 .pill{font-size:16px;color:#9fb0d6;border:1px solid rgba(159,176,214,.3);border-radius:999px;padding:3px 12px;white-space:nowrap}
-.cover h1{font-size:clamp(30px,4.4vw,46px);font-weight:800;line-height:1.2;margin:26px 0 0;letter-spacing:-.02em}
+.cover h1{font-size:clamp(30px,4.4vw,46px);font-weight:800;line-height:1.2;margin:12px 0 0;letter-spacing:-.02em}
 .cover h1 em{font-style:normal;color:var(--teal)}
 .lead{font-size:16.5px;color:#c7d1e6;max-width:640px}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
@@ -36,6 +36,7 @@ a{color:var(--blue)}
 .kpi .d{font-size:15.5px;color:var(--sub);margin-top:2px}
 
 /* ── 섹션 공통 ── */
+section{scroll-margin-top:150px}
 section{margin:34px 0 0}
 .sechead{display:flex;align-items:flex-end;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:16px}
 .sechead .no{font-size:44px;font-weight:900;line-height:.9;color:var(--ink);letter-spacing:-.04em}
@@ -58,6 +59,8 @@ section{margin:34px 0 0}
 .bigbody{display:grid;grid-template-columns:1fr 1fr;gap:6px 28px;align-items:start}
 .art{min-width:0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;display:flex;flex-direction:column}
 .art.conf{border:2px solid #14b8a6;box-shadow:0 0 0 3px rgba(20,184,166,.10)}
+#s3 .art{border:2px solid #94a3b8}
+.nw{white-space:nowrap}
 .art .src{margin-top:auto;padding-top:10px}
 .legend{display:inline-flex;align-items:center;gap:6px;font-size:15.5px;color:var(--sub);font-weight:600}
 .legend i{width:22px;height:14px;border:2px solid #14b8a6;border-radius:4px;display:inline-block}
@@ -317,7 +320,7 @@ footer{font-size:16px;color:var(--mute);text-align:center;padding:28px 0 36px}
         <div class="tag"><span class="chip c-ok">시행 중</span><span class="chip c-when">2026.12.1 시작</span></div>
         <h3>장애인 건강 주치의 · 방문재활 신설</h3>
         <ul class="pts">
-          <li>대상: 지체·뇌병변 중증장애인 (주치의 등록자)</li>
+          <li>대상: 지체·뇌병변 중증장애인 <span class="nw">(주치의 등록자)</span></li>
           <li>치료사 가정 방문, 회당 60분 이상</li>
           <li>연 24회 이내 · 본인부담 10%</li>
         </ul>
