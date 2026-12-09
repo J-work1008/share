@@ -19,11 +19,11 @@ p,li{text-wrap:pretty}
 a{color:var(--tealdk);text-decoration:none}
 a:hover{text-decoration:underline}
 .nw{white-space:nowrap}
-.wrap{max-width:1080px;margin:0 auto;padding:0 20px 56px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px 56px}
 
 /* ── 표지(헤더) ── */
 header{position:relative;overflow:hidden;background:radial-gradient(120% 140% at 85% 30%,var(--navy2) 0%,var(--navy) 60%);color:#fff;padding:24px 20px 22px}
-header .in{position:relative;max-width:1080px;margin:0 auto;z-index:1}
+header .in{position:relative;max-width:1200px;margin:0 auto;z-index:1}
 .mast{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding-bottom:12px;border-bottom:1px solid rgba(159,176,214,.25)}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;letter-spacing:.14em;color:#9fb0d6}
 .eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(94,234,212,.18)}
@@ -48,6 +48,43 @@ h1{font-size:clamp(26px,3.8vw,34px);font-weight:800;margin:6px 0 8px;letter-spac
 .kpi b em{font-style:normal;font-size:.55em;font-weight:700;color:var(--sub);margin-left:2px}
 .kpi small{font-size:13.5px;color:var(--faint)}
 .kpi.hot b{color:var(--red)}
+
+/* ── 상단 고정 + 목차 버튼 ── */
+.topfix{position:sticky;top:0;z-index:50;box-shadow:0 6px 16px rgba(11,19,36,.25)}
+header{padding:14px 20px 12px}
+.mast{display:none}
+.cover{margin-top:0;gap:14px;align-items:center}
+h1{font-size:clamp(22px,2.6vw,27px);margin:2px 0 0;line-height:1.2}
+h1 br{display:none}
+.kicker{font-size:13.5px}
+.bigdate{display:flex;align-items:baseline;gap:8px}
+.bigdate b{font-size:38px}
+.bigdate small{margin-top:0;font-size:13px}
+.deco{width:180px;height:180px;right:-30px;top:-50px}
+.tocbar{background:#0b1324;border-top:1px solid rgba(159,176,214,.18)}
+.tocbar .tin{max-width:1200px;margin:0 auto;padding:10px 20px 12px}
+.toc{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.toc a{position:relative;display:block;padding:8px 12px 9px 13px;text-decoration:none;color:#fff;background:rgba(255,255,255,.06);border:2px solid rgba(94,234,212,.55);border-radius:12px;transition:background .15s,border-color .15s,transform .15s;cursor:pointer}
+.toc a:hover,.toc a:focus-visible{background:rgba(94,234,212,.18);border-color:#5eead4;transform:translateY(-1px);outline:none;text-decoration:none}
+.toc a.on{background:#5eead4;border-color:#5eead4;color:#0b1324}
+.toc a.on .n{color:#0b1324}
+.toc a.on .go{background:#0b1324;color:#5eead4}
+.toc .tx{display:block}
+.toc .n{display:block;font-size:14px;font-weight:800;color:var(--teal);letter-spacing:.08em;line-height:1.3}
+.toc .t{display:block;font-size:17px;font-weight:800;line-height:1.3;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toc .go{position:absolute;top:9px;right:10px;width:22px;height:22px;border-radius:50%;background:var(--teal);color:#0b1324;display:grid;place-items:center;font-size:13.5px;font-weight:900}
+:root{--stick:200px}
+section{scroll-margin-top:calc(var(--stick) + 14px)}
+@media (max-width:1180px){
+  .toc{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-right:20px}
+  .toc::-webkit-scrollbar{display:none}
+  .toc a{flex:none;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px}
+  .toc .tx{display:flex;align-items:baseline;gap:7px}
+  .toc .t{white-space:nowrap;font-size:16px;margin-top:0}
+  .toc .n{font-size:13px}
+  .toc .go{position:static;width:20px;height:20px}
+  :root{--stick:150px}
+}
 
 /* ── 공통 섹션 ── */
 section{margin-top:48px}
@@ -165,12 +202,14 @@ footer b{color:var(--red)}
 }
 @media (max-width:720px){
   body{font-size:16.5px}
+  :root{--stick:150px}
+  .tocbar .tin{padding:7px 14px 8px}
+  h1{font-size:20px}
+  h1 br{display:inline}
+  .kicker{font-size:12.5px}
   .cover{grid-template-columns:1fr}
-  .bigdate{text-align:left;display:flex;align-items:baseline;gap:10px}
+  .bigdate{display:none}
   .bigdate small{margin-top:0}
-  .kpis{grid-template-columns:repeat(2,1fr)}
-  .kpi:nth-child(3){border-left:0}
-  .kpi:nth-child(n+3){border-top:1px solid var(--line)}
   .vs{grid-template-columns:1fr}
   .arrow{transform:rotate(90deg);height:44px}
   .row{grid-template-columns:1fr}
@@ -187,8 +226,7 @@ footer b{color:var(--red)}
 @media (max-width:400px){
   .tl{grid-template-columns:1fr}
   .wrap{padding:0 14px 48px}
-  header{padding:22px 14px 20px}
-  .kpi{padding:12px 6px}
+  header{padding:10px 14px 10px}
 }
 @media print{
   body{background:#fff}
@@ -199,6 +237,7 @@ footer b{color:var(--red)}
 </head>
 <body>
 
+<div class="topfix">
 <header>
   <svg class="deco" viewBox="0 0 300 300" aria-hidden="true">
     <circle cx="150" cy="150" r="140" fill="none" stroke="#9fb0d6" stroke-opacity=".28"/>
@@ -216,25 +255,31 @@ footer b{color:var(--red)}
     <div class="cover">
       <div>
         <div class="kicker">ISSUE · 2026년 12월 시행 제도</div>
-        <h1>마약류 처방 전 <span class="nw">DUR 확인,</span><br><span class="nw">이제 법적 의무로</span></h1>
-        <p class="lead">의사·치과의사가 마약류를 처방하거나 직접 조제할 때 DUR 확인이 의무가 됨.<br>정당한 사유 없이 확인하지 않으면 과태료가 부과됨.</p>
+        <h1>마약류 처방 전 <span class="nw">DUR 확인,</span> <br><span class="nw">이제 법적 의무로</span></h1>
       </div>
       <div class="bigdate"><b>12<em>.</em>24</b><small>2026 시행</small></div>
     </div>
-
-    <div class="kpis">
-      <div class="kpi"><span>시행일</span><b>12.24</b><small>2026년</small></div>
-      <div class="kpi hot"><span>과태료 상한</span><b>100<em>만원</em></b><small>이하</small></div>
-      <div class="kpi"><span>대상</span><b>의사·치과의사</b><small>처방·직접 조제</small></div>
-      <div class="kpi"><span>약사 적용</span><b>2027.9.16</b><small>약사법 개정</small></div>
-    </div>
   </div>
 </header>
+<div class="tocbar">
+  <div class="tin">
+    <nav class="toc" aria-label="목차">
+      <a href="#s1"><span class="tx"><span class="n">01</span><span class="t">무엇이 바뀌나</span></span><span class="go" aria-hidden="true">↓</span></a>
+      <a href="#s2"><span class="tx"><span class="n">02</span><span class="t">제도 핵심 정리</span></span><span class="go" aria-hidden="true">↓</span></a>
+      <a href="#s3"><span class="tx"><span class="n">03</span><span class="t">한눈에 보는 일정</span></span><span class="go" aria-hidden="true">↓</span></a>
+      <a href="#s4"><span class="tx"><span class="n">04</span><span class="t">병·의원 확인 사항</span></span><span class="go" aria-hidden="true">↓</span></a>
+      <a href="#s5"><span class="tx"><span class="n">05</span><span class="t">헷갈리는 세 제도</span></span><span class="go" aria-hidden="true">↓</span></a>
+      <a href="#s6"><span class="tx"><span class="n">06</span><span class="t">영업 활용 포인트</span></span><span class="go" aria-hidden="true">↓</span></a>
+      <a href="#s7"><span class="tx"><span class="n">07</span><span class="t">출처</span></span><span class="go" aria-hidden="true">↓</span></a>
+    </nav>
+  </div>
+</div>
+</div>
 
 <main class="wrap">
 
   <!-- 01 -->
-  <section>
+  <section id="s1">
     <div class="sh"><span class="no">01</span><h2><small>WHAT CHANGES</small>무엇이 바뀌나</h2></div>
     <div class="vs">
       <div class="side">
@@ -260,7 +305,7 @@ footer b{color:var(--red)}
   </section>
 
   <!-- 02 -->
-  <section>
+  <section id="s2">
     <div class="sh"><span class="no">02</span><h2><small>FACT SHEET</small>제도 핵심 정리</h2></div>
     <dl class="facts">
       <div class="row"><dt>법적 근거</dt><dd>개정 「의료법」 <b>법률 제21238호</b> (2025.12.23 공포)<br>제18조의2 제2항 신설 · 제92조 제3항 제1호의3 신설 <span class="badge b-ok">확인</span>
@@ -278,7 +323,7 @@ footer b{color:var(--red)}
   </section>
 
   <!-- 03 -->
-  <section>
+  <section id="s3">
     <div class="sh"><span class="no">03</span><h2><small>TIMELINE</small>한눈에 보는 일정</h2></div>
     <div class="tl">
       <div class="ev done"><span class="dot"></span><div class="y">2025</div><div class="d">12.23</div><p><b>의료법 개정 공포</b><br>의사·치과의사 마약류 DUR 확인 의무화</p></div>
@@ -289,8 +334,8 @@ footer b{color:var(--red)}
   </section>
 
   <!-- 04 -->
-  <section>
-    <div class="sh"><span class="no">04</span><h2><small>CHECKPOINT</small>현장에서 챙길 4가지</h2></div>
+  <section id="s4">
+    <div class="sh"><span class="no">04</span><h2><small>CHECKPOINT</small>병·의원 확인 사항</h2></div>
     <div class="checks">
       <div class="ck">
         <div class="n">CHECK 1</div>
@@ -331,8 +376,8 @@ footer b{color:var(--red)}
   </section>
 
   <!-- 05 -->
-  <section>
-    <div class="sh"><span class="no">05</span><h2><small>DON'T MIX UP</small>헷갈리기 쉬운 세 제도</h2></div>
+  <section id="s5">
+    <div class="sh"><span class="no">05</span><h2><small>DON'T MIX UP</small>헷갈리는 세 제도</h2></div>
     <div class="mix">
       <div class="card main">
         <span class="tag">12월 핵심</span>
@@ -372,8 +417,8 @@ footer b{color:var(--red)}
   </section>
 
   <!-- 06 -->
-  <section>
-    <div class="sh"><span class="no">06</span><h2><small>SO WHAT</small>영업 현장 활용 포인트</h2></div>
+  <section id="s6">
+    <div class="sh"><span class="no">06</span><h2><small>SO WHAT</small>영업 활용 포인트</h2></div>
     <div class="act">
       <div class="a">
         <div class="who">원장님 대상</div>
@@ -395,8 +440,8 @@ footer b{color:var(--red)}
   </section>
 
   <!-- 출처 -->
-  <section class="src">
-    <div class="sh"><span class="no">07</span><h2><small>SOURCES</small>출처 · 확인 상태</h2></div>
+  <section class="src" id="s7">
+    <div class="sh"><span class="no">07</span><h2><small>SOURCES</small>출처</h2></div>
     <div class="legend">
       <span><span class="badge b-ok">확인</span> 공식 기관 원문 또는 기사 원문에서 확인함</span>
     </div>
@@ -425,5 +470,17 @@ footer b{color:var(--red)}
   </section>
 
 </main>
+<script>
+(function(){
+  var top=document.querySelector('.topfix');
+  function setH(){document.documentElement.style.setProperty('--stick',top.offsetHeight+'px')}
+  setH();window.addEventListener('resize',setH);
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  if(!('IntersectionObserver' in window)||!links.length)return;
+  var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.remove('on')});var a=map[e.target.id];if(a){a.classList.add('on');if(a.parentNode.scrollWidth>a.parentNode.clientWidth){a.parentNode.scrollTo({left:a.parentNode.scrollLeft+a.getBoundingClientRect().left-a.parentNode.getBoundingClientRect().left-8,behavior:'smooth'})}}}})},{rootMargin:'-'+(top.offsetHeight+30)+'px 0px -50% 0px'});
+  Object.keys(map).forEach(function(id){var s=document.getElementById(id);if(s)io.observe(s)});
+})();
+</script>
 </body>
 </html>

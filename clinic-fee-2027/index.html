@@ -19,13 +19,13 @@ a{color:var(--blue)}
 
 /* ── 표지 ── */
 .cover{background:radial-gradient(120% 140% at 85% 30%,#16223d 0%,#0b1324 60%);color:#fff;position:relative;overflow:hidden}
-.cover .wrap{padding-top:16px;padding-bottom:14px;position:relative;z-index:1}
-.cover .rings{position:absolute;right:-50px;top:-60px;width:240px;height:240px;opacity:.85;pointer-events:none}
+.cover .wrap{padding-top:34px;padding-bottom:38px;position:relative;z-index:1}
+.cover .rings{position:absolute;right:-40px;top:-50px;width:300px;height:300px;opacity:.85;pointer-events:none}
 .toprow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
 .eyebrow{font-size:16px;letter-spacing:.14em;color:#9fb0d6;font-weight:700}
 .eyebrow b{color:var(--teal)}
 .pill{font-size:16px;color:#9fb0d6;border:1px solid rgba(159,176,214,.3);border-radius:999px;padding:3px 12px;white-space:nowrap}
-.cover h1{font-size:clamp(24px,3.2vw,32px);font-weight:800;line-height:1.25;margin:8px 0 4px;letter-spacing:-.02em}
+.cover h1{font-size:clamp(30px,4.4vw,46px);font-weight:800;line-height:1.2;margin:26px 0 0;letter-spacing:-.02em}
 .cover h1 em{font-style:normal;color:var(--teal)}
 .lead{font-size:16.5px;color:#c7d1e6;max-width:640px}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
@@ -34,23 +34,6 @@ a{color:var(--blue)}
 .kpi .v{font-size:clamp(20px,2vw,23px);font-weight:800;color:var(--ink);line-height:1.2;margin-top:2px;letter-spacing:-.01em}
 .kpi .v small{font-size:16.5px;font-weight:700;color:var(--sub)}
 .kpi .d{font-size:15.5px;color:var(--sub);margin-top:2px}
-
-/* ── 목차 ── */
-.topfix{position:sticky;top:0;z-index:50;box-shadow:0 6px 16px rgba(11,19,36,.25)}
-.tocbar{background:#0b1324;border-top:1px solid rgba(159,176,214,.18)}
-.tocbar .wrap{display:flex;align-items:center;gap:10px;padding-top:9px;padding-bottom:10px}
-.tochint{flex:none;font-size:14.5px;font-weight:700;color:#9fb0d6;white-space:nowrap}
-.toc{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.toc a{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 12px;text-decoration:none;color:#fff;background:rgba(255,255,255,.06);border:2px solid rgba(94,234,212,.6);border-radius:12px;min-height:46px;transition:background .15s,border-color .15s,transform .15s;cursor:pointer}
-.toc a:hover,.toc a:focus-visible{background:rgba(94,234,212,.18);border-color:#5eead4;transform:translateY(-1px);outline:none}
-.toc a.on{background:#5eead4;border-color:#5eead4;color:#0b1324}
-.toc a.on .n{color:#0b1324}
-.toc a.on .go{background:#0b1324;color:#5eead4}
-.toc .tx{flex:1;min-width:0}
-.toc .n{display:block;font-size:13.5px;font-weight:800;color:var(--teal);letter-spacing:.08em;line-height:1.2}
-.toc .t{display:block;font-size:16px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.toc .go{flex:none;width:24px;height:24px;border-radius:50%;background:var(--teal);color:#0b1324;display:grid;place-items:center;font-size:14.5px;font-weight:900}
-section{scroll-margin-top:205px}
 
 /* ── 섹션 공통 ── */
 section{margin:34px 0 0}
@@ -144,11 +127,6 @@ footer{font-size:16px;color:var(--mute);text-align:center;padding:28px 0 36px}
 
 @media (max-width:900px){
   .kpis{grid-template-columns:repeat(2,1fr)}
-  .tochint{display:none}
-  .toc{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-right:20px}
-  .toc::-webkit-scrollbar{display:none}
-  .toc a{flex:none;width:auto;min-width:0}
-  section{scroll-margin-top:200px}
   .cover .eyebrow{display:none}
   .tl{grid-template-columns:repeat(2,1fr)}
   .feat,.grid2,.grid3,.guide{grid-template-columns:1fr}
@@ -174,7 +152,6 @@ footer{font-size:16px;color:var(--mute);text-align:center;padding:28px 0 36px}
 </head>
 <body>
 
-<div class="topfix">
 <header class="cover">
   <svg class="rings" viewBox="0 0 340 340" aria-hidden="true">
     <circle cx="170" cy="170" r="160" fill="none" stroke="#9fb0d6" stroke-opacity=".28"/>
@@ -193,18 +170,6 @@ footer{font-size:16px;color:var(--mute);text-align:center;padding:28px 0 36px}
     <h1>2027 <em>의원 수가</em> 변동 사항</h1>
   </div>
 </header>
-<div class="tocbar">
-  <div class="wrap">
-    <span class="tochint">바로 이동 ▸</span>
-    <nav class="toc" aria-label="이번 호 목차">
-      <a href="#s1"><span class="tx"><span class="n">01</span><span class="t">한눈에 보는 일정</span></span><span class="go" aria-hidden="true">↓</span></a>
-      <a href="#s2"><span class="tx"><span class="n">02</span><span class="t">바뀌는 수가 7가지</span></span><span class="go" aria-hidden="true">↓</span></a>
-      <a href="#s3"><span class="tx"><span class="n">03</span><span class="t">시범사업·제도 변화 4가지</span></span><span class="go" aria-hidden="true">↓</span></a>
-      <a href="#s4"><span class="tx"><span class="n">04</span><span class="t">출처</span></span><span class="go" aria-hidden="true">↓</span></a>
-    </nav>
-  </div>
-</div>
-</div>
 
 <main class="wrap">
 
@@ -411,14 +376,5 @@ footer{font-size:16px;color:var(--mute);text-align:center;padding:28px 0 36px}
 
 </main>
 <footer>사내 참고용 · 2026.12.9 기준</footer>
-<script>
-(function(){
-  var links=[].slice.call(document.querySelectorAll('.toc a'));
-  if(!('IntersectionObserver' in window)||!links.length)return;
-  var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.remove('on')});var a=map[e.target.id];if(a){a.classList.add('on');if(a.parentNode.scrollWidth>a.parentNode.clientWidth){a.parentNode.scrollTo({left:a.offsetLeft-20,behavior:'smooth'})}}}})},{rootMargin:'-230px 0px -50% 0px'});
-  Object.keys(map).forEach(function(id){var s=document.getElementById(id);if(s)io.observe(s)});
-})();
-</script>
 </body>
 </html>
