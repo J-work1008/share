@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>검체검사 수탁기관별 장단점</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --bg:#f4f5f8; --card:#fff; --ink:#0f172a; --sub:#3f4a5c; --faint:#6b7587; --line:#e6e9ef;
+  --navy:#0b1324; --navy2:#16223d; --accent:#0b8f8a; --accent-soft:#e3f4f3;
+  --good:#1f9d74; --good-soft:#e6f5ef; --warn:#c27712; --warn-soft:#fdf3e4;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+@media (hover:hover) and (pointer:fine){html{overflow-y:scroll}}
+body{font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;word-break:keep-all;overflow-wrap:break-word;-webkit-text-size-adjust:100%;letter-spacing:-.005em}
+p,li{text-wrap:pretty}
+.nw{white-space:nowrap}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 56px}
+
+header{position:relative;overflow:hidden;background:radial-gradient(120% 140% at 85% 30%,var(--navy2) 0%,var(--navy) 60%);color:#fff;padding:24px 20px 22px}
+header .in{position:relative;max-width:1120px;margin:0 auto;z-index:1}
+.deco{position:absolute;right:-30px;top:50%;width:260px;height:260px;transform:translateY(-50%);opacity:.5;pointer-events:none}
+.asof{display:inline-block;font-size:14px;color:#9fb0d6;border:1px solid rgba(159,176,214,.3);padding:2px 11px;border-radius:999px}
+h1{font-size:clamp(27px,3.8vw,34px);font-weight:800;margin:10px 0 0;letter-spacing:-.035em;line-height:1.25}
+.kpis{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);margin-top:18px;background:var(--card);border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.kpi{padding:14px 12px;border-left:1px solid var(--line);text-align:center}
+.kpi:first-child{border-left:0}
+.kpi span{font-size:15.5px;color:var(--sub);font-weight:600}
+.kpi b{display:block;color:var(--ink);font-size:clamp(24px,2.6vw,28px);font-weight:800;letter-spacing:-.03em;line-height:1.3;white-space:nowrap}
+.kpi b em{font-style:normal;font-size:.55em;font-weight:700;color:var(--sub);margin-left:2px}
+.kpi small{font-size:14px;color:var(--faint)}
+
+.jump{position:sticky;top:0;z-index:50;background:var(--navy);border-top:1px solid rgba(159,176,214,.15);box-shadow:0 4px 14px rgba(11,19,36,.25)}
+.jump .in{max-width:1120px;margin:0 auto;padding:10px 20px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.jump a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(159,176,214,.25);color:#fff;text-decoration:none;font-size:16.5px;font-weight:700;white-space:nowrap}
+.jump a i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
+.jump a em{font-style:normal;color:#9fb0d6;font-weight:600;font-size:14.5px}
+.jump a:hover,.jump a.on{background:var(--accent);border-color:var(--accent)}
+.jump a.on i,.jump a:hover i{background:#fff;color:var(--accent)}
+.jump a.on em,.jump a:hover em{color:#e3f4f3}
+html{scroll-behavior:smooth}
+section{scroll-margin-top:80px}
+section{margin-top:36px}
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.sh .n{flex:none;width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:17px}
+h2{font-size:clamp(22px,2.6vw,25px);font-weight:800;letter-spacing:-.03em}
+.h2sub{font-size:16.5px;color:var(--sub);margin:4px 0 16px}
+
+.labs{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.lab{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:22px 20px;border-top:5px solid var(--accent);display:flex;flex-direction:column;gap:12px}
+@supports (grid-template-rows:subgrid){
+  .lab{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:12px}
+}
+.lab h3{font-size:clamp(21px,2.3vw,23px);letter-spacing:-.03em;line-height:1.35}
+.lab h3 small{display:block;font-size:15px;font-weight:600;color:var(--faint);letter-spacing:0}
+.lab dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:16.5px;align-content:start}
+.lab dt{font-weight:700;color:var(--accent);white-space:nowrap}
+.lab dd{color:var(--ink)}
+.box{border-radius:12px;padding:12px 14px;font-size:17px;line-height:1.55}
+.box strong{display:block;font-size:15.5px;margin-bottom:4px}
+.box ul{padding-left:20px}
+.box li+li{margin-top:4px}
+.pro{background:var(--good-soft)} .pro strong{color:var(--good)}
+.con{background:var(--warn-soft)} .con strong{color:var(--warn)}
+
+.tbl{background:var(--card);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:16.5px}
+th,td{padding:11px 16px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:#f1f3f7;font-size:15px;color:var(--sub);font-weight:700}
+td:first-child{font-weight:700}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;font-size:14px;font-weight:700;padding:1px 9px;border-radius:999px;background:var(--accent-soft);color:#0b5e5a}
+.tag.p{background:#f3eefc;color:#5b3fa8}
+.grp td{background:#fafbfc;font-size:15px;color:var(--faint);font-weight:700}
+.tblnote{font-size:15.5px;color:var(--sub);margin-top:10px}
+
+.notes{margin-top:32px;background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:20px}
+.notes h3{font-size:19px;margin-bottom:8px}
+.notes ul{padding-left:20px;font-size:16.5px;color:var(--sub)}
+.notes li+li{margin-top:5px}
+.notes b{color:var(--ink)}
+.notes .src{margin-top:14px;font-size:14.5px;color:var(--faint)}
+footer{margin-top:24px;font-size:14px;color:var(--faint);text-align:center}
+
+@media (max-width:860px){.labs{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .wrap{padding:0 14px 44px}
+  header{padding:20px 16px 18px}
+  .deco{display:none}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .kpi:nth-child(3){border-left:0}
+  .kpi:nth-child(n+3){border-top:1px solid var(--line)}
+  .lab{padding:20px 16px}
+  .jump .in{padding:8px 10px;gap:6px}
+  .jump a{font-size:15px;gap:5px;padding:6px 4px}
+  .jump a em{display:none}
+  .jump a i{width:22px;height:22px;font-size:13px}
+  .box{font-size:16.5px}
+  table{font-size:15.5px}
+  th,td{padding:10px 10px}
+}
+@media print{
+  header{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .lab,.tbl,.notes{box-shadow:none;border:1px solid var(--line)}
+  .jump{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <svg class="deco" viewBox="0 0 260 260" aria-hidden="true">
+    <circle cx="130" cy="130" r="120" fill="none" stroke="#9fb0d6" stroke-opacity=".28"/>
+    <circle cx="130" cy="130" r="80" fill="none" stroke="#9fb0d6" stroke-opacity=".28"/>
+    <circle cx="130" cy="130" r="40" fill="none" stroke="#9fb0d6" stroke-opacity=".28"/>
+    <circle cx="190" cy="80" r="6" fill="#5eead4"/><circle cx="80" cy="170" r="5" fill="#5eead4"/><circle cx="170" cy="190" r="4" fill="#5eead4"/>
+  </svg>
+  <div class="in">
+    <span class="asof">2026.12.22 기준</span>
+    <h1>검체검사 수탁기관별 장단점</h1>
+    <div class="kpis">
+      <div class="kpi"><span>대상 기관</span><b>29<em>곳</em></b><small>협회 회원(주식회사 제외)</small></div>
+      <div class="kpi"><span>대형 의료재단</span><b>5<em>곳</em></b><small>기관별 비교</small></div>
+      <div class="kpi"><span>중견 의료재단·연구소</span><b>5<em>곳</em></b><small>기관별 비교</small></div>
+      <div class="kpi"><span>소형 의원·연구소</span><b>19<em>곳</em></b><small>명단 정리</small></div>
+    </div>
+  </div>
+</header>
+
+<nav class="jump" aria-label="바로가기">
+  <div class="in">
+    <a href="#s1"><i>1</i>대형 <em>5곳</em></a>
+    <a href="#s2"><i>2</i>중견 <em>5곳</em></a>
+    <a href="#s3"><i>3</i>소형 <em>19곳</em></a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<!-- 대형 -->
+<section id="s1">
+  <div class="sh"><span class="n">1</span><h2>대형 의료재단 5곳</h2></div>
+  <p class="h2sub">진단검사·병리·유전자 검사를 함께 하는 전국 규모 기관</p>
+  <div class="labs">
+
+    <div class="lab">
+      <h3>GC녹십자의료재단<small>1982 설립(법인 1991) · 경기 용인</small></h3>
+      <dl><dt>거점</dt><dd>영남·호남 분원(2024), 사무소 50여 개</dd><dt>규모</dt><dd>5,000여 항목, 연간 1억 건</dd><dt>인증</dt><dd>CAP 인증(2005), ISO 15189(2019)</dd></dl>
+      <div class="box pro"><strong>장점</strong><ul><li>공개된 검사항목 수 중 최대(5,000여 개)</li><li>CAP·ISO 15189 국제 인증 모두 보유</li><li>내분비물질분석센터(2023)·병리센터 운영</li></ul></div>
+      <div class="box con"><strong>단점·확인할 점</strong><ul><li>비수도권 분원은 영남·호남 2곳</li><li>영업·검체 운송은 계열사 지씨셀이 대행 → 담당자 소속 확인</li></ul></div>
+    </div>
+
+    <div class="lab">
+      <h3>씨젠의료재단<small>1990 설립 · 서울 동대문구</small></h3>
+      <dl><dt>거점</dt><dd>국내 검사센터 5곳(서울·부산·대구·광주·대전), 해외 3곳</dd><dt>규모</dt><dd>4,500가지, 일평균 40만 건</dd><dt>인증</dt><dd>홈페이지에서 인증명·연도 미확인</dd></dl>
+      <div class="box pro"><strong>장점</strong><ul><li>지방 광역시 4곳(부산·대구·광주·대전)에 검사센터 운영</li><li>일평균 검사 건수 공개(40만 건)</li><li>분자진단·감염·병리 센터별 운영</li></ul></div>
+      <div class="box con"><strong>단점·확인할 점</strong><ul><li>홈페이지 내 인증 정보 미확인 → 인증서 요청 필요</li></ul></div>
+    </div>
+
+    <div class="lab">
+      <h3>삼광의료재단<small>1985 개원(재단 1993) · 서울 서초구</small></h3>
+      <dl><dt>거점</dt><dd>부산센터(2019), 중부센터(2022)</dd><dt>규모</dt><dd>홈페이지에서 미확인</dd><dt>인증</dt><dd>CAP 인증(2000, 진단·병리 동시)</dd></dl>
+      <div class="box pro"><strong>장점</strong><ul><li>진단·병리 2개 분야 CAP 동시 인증(기관 표현 '국내 최초')</li><li>유전체 검사센터(2024), NGS 패널 실시기관 승인(2017)</li><li>일본 최대 수탁기관 SRL과 협약(2018)</li></ul></div>
+      <div class="box con"><strong>단점·확인할 점</strong><ul><li>지역 거점 2곳</li><li>검사항목 수·ISO 15189 보유 여부 미확인</li></ul></div>
+    </div>
+
+    <div class="lab">
+      <h3>서울의과학연구소(SCL)<small>1983 개원(재단 1990) · 경기 용인</small></h3>
+      <dl><dt>거점</dt><dd>대구(2020)·제주(2021)·광주(2024) 의원</dd><dt>규모</dt><dd>홈페이지에서 미확인</dd><dt>인증</dt><dd>CAP 인증(1998), ISO 15189(2021), 학회 수탁기관 인증</dd></dl>
+      <div class="box pro"><strong>장점</strong><ul><li>CAP·ISO 15189 국제 인증 모두 보유</li><li>정보보호 국제인증 ISO 27001(2022) → 환자정보 관리</li><li>제주 거점 보유, 바이오뱅크·임상시험센터 운영</li></ul></div>
+      <div class="box con"><strong>단점·확인할 점</strong><ul><li>검사항목 수 미확인</li><li>부산·대전 등 다른 지역 수거 체계 확인 필요</li></ul></div>
+    </div>
+
+    <div class="lab">
+      <h3>이원의료재단<small>1983 개원 · 인천 송도</small></h3>
+      <dl><dt>거점</dt><dd>대전(2022)·강남(2025) 검사센터</dd><dt>규모</dt><dd>홈페이지에서 미확인</dd><dt>인증</dt><dd>CAP 인증(2008~2009), ISO 15189</dd></dl>
+      <div class="box pro"><strong>장점</strong><ul><li>CAP 전 분야 인증(기관 표현 '22개 전 분야')</li><li>NGS 유전자검사 실시기관 승인(2017)</li><li>임상연구센터(2024), 특수건강진단 최우수 S등급(2023)</li></ul></div>
+      <div class="box con"><strong>단점·확인할 점</strong><ul><li>비수도권 검사센터는 대전 1곳</li><li>검사항목 수 미확인</li></ul></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 중견 -->
+<section id="s2">
+  <div class="sh"><span class="n">2</span><h2>중견 의료재단·연구소 5곳</h2></div>
+  <p class="h2sub">진단검사·병리를 함께 하는 중간 규모 기관</p>
+  <div class="labs">
+
+    <div class="lab">
+      <h3>신원의료재단<small>2005 창립 · 경기 광명</small></h3>
+      <dl><dt>거점</dt><dd>서울·경기·인천 등 영업소 다수, 대전검사센터 부지 매입(2022)</dd><dt>규모</dt><dd>전문의 39명(진단 18·병리 21)</dd><dt>인증</dt><dd>진단·병리 수탁기관 인증(2026), 우수검사실 신임인증, ISO 9001·14001·45001(2024)</dd></dl>
+      <div class="box pro"><strong>장점</strong><ul><li>전문의 명단 공개, 병리 전문의 21명</li><li>2026년 진단·병리 수탁기관 인증 보유</li><li>전자차트 수탁연동 제휴(비즈먼트), 자체 검사정보시스템</li></ul></div>
+      <div class="box con"><strong>단점·확인할 점</strong><ul><li>CAP는 정도관리 참가(인증 아님)</li><li>비수도권 검사센터 운영 여부 미확인</li></ul></div>
+    </div>
+
+    <div class="lab">
+      <h3>케이씨엘의료재단(KCL)<small>1996 개원(재단 2001, 구 한국필의료재단) · 서울 강동구</small></h3>
+      <dl><dt>거점</dt><dd>지사·영업소 17곳(서울·경기·원주·대전·대구·전주·창원·부산·광주)</dd><dt>규모</dt><dd>홈페이지에서 미확인</dd><dt>인증</dt><dd>CAP 인증(2025), ISO 9001(2022), 우수검사실(2012~2024), 병리 수탁검사 인증</dd></dl>
+      <div class="box pro"><strong>장점</strong><ul><li>전국 지사·영업소 17곳 공개</li><li>CAP 인증 취득(2025)</li><li>자궁경부 검사 특화(서비코·Cerviray AI) → 산부인과 강점</li></ul></div>
+      <div class="box con"><strong>단점·확인할 점</strong><ul><li>검사항목 수 미확인</li><li>ISO 15189 보유 여부 미확인</li></ul></div>
+    </div>
+
+    <div class="lab">
+      <h3>엔티엘의료재단<small>2008 설립(재단 2012) · 경기 용인</small></h3>
+      <dl><dt>거점</dt><dd>부산(2012)·경남(2015)·호남(2016)·천안(2017) 지사</dd><dt>규모</dt><dd>홈페이지에서 미확인</dd><dt>인증</dt><dd>진단·병리 수탁기관 인증(2017~), 우수검사실 신임(2018~2025)</dd></dl>
+      <div class="box pro"><strong>장점</strong><ul><li>자궁경부 원격검진(2008)·AI 판독 → 산부인과 특화</li><li>비수도권 지사 4곳</li><li>병리 정도관리 인증 매년 유지(2017~2026)</li></ul></div>
+      <div class="box con"><strong>단점·확인할 점</strong><ul><li>CAP·ISO 15189 확인 안 됨</li><li>검사항목 수 미확인</li></ul></div>
+    </div>
+
+    <div class="lab">
+      <h3>유투의료재단<small>2000 법인 설립(2024 현 명칭, 구 장원의료재단) · 서울 송파구</small></h3>
+      <dl><dt>거점</dt><dd>홈페이지에서 미확인</dd><dt>규모</dt><dd>전문의 11인(2021 연혁 기준)</dd><dt>인증</dt><dd>우수검사실·수탁기관 인증(2014), ISO 9001(2023), 임상시험 검체분석기관(2024)</dd></dl>
+      <div class="box pro"><strong>장점</strong><ul><li>상장사 유투바이오 계열 → 결과 조회 IT(랩투진) 제공</li><li>α-지중해빈혈 유전자 급여검사 시작(기관 표현 '국내 최초')</li><li>병리검사실 확장(2023)</li></ul></div>
+      <div class="box con"><strong>단점·확인할 점</strong><ul><li>지역 거점 정보 미확인</li><li>CAP는 정도관리 참가(인증 아님)</li></ul></div>
+    </div>
+
+    <div class="lab">
+      <h3>에스디의학연구소<small>재단법인 · 경기 용인</small></h3>
+      <dl><dt>거점</dt><dd>홈페이지에서 미확인</dd><dt>규모</dt><dd>진단검사 7개 분야 + 병리(세포·조직)</dd><dt>인증</dt><dd>우수검사실 신임, 진단·병리 수탁기관 인증, ISO 9001(연도 미표기)</dd></dl>
+      <div class="box pro"><strong>장점</strong><ul><li>진단·병리 수탁기관 인증 모두 보유</li><li>전자차트 표준코드 제공(의사랑·비즈먼트)</li><li>유전자검사기관 신고, 임상적 성능시험기관 지정</li></ul></div>
+      <div class="box con"><strong>단점·확인할 점</strong><ul><li>설립연도·거점·검사항목 수 미확인</li><li>CAP는 정도관리 참가(인증 아님)</li></ul></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 소형 -->
+<section id="s3">
+  <div class="sh"><span class="n">3</span><h2>소형 의원·연구소 19곳</h2></div>
+  <p class="h2sub">공개된 세부 정보가 제한적이어서 기관별 비교 대신 명단만 정리함</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>기관명</th><th>업종</th><th>지역</th></tr></thead>
+      <tbody>
+        <tr class="grp"><td colspan="3">진단검사의학과 의원 3곳</td></tr>
+        <tr><td>신프로진단검사의학과의원</td><td><span class="tag">진검</span></td><td>대전</td></tr>
+        <tr><td>이기은진단검사의학과의원</td><td><span class="tag">진검</span> <span class="tag p">병리</span></td><td>전북</td></tr>
+        <tr><td>티씨엠랩의원</td><td><span class="tag">진검</span> <span class="tag p">병리</span></td><td>경기</td></tr>
+        <tr class="grp"><td colspan="3">병리 전문 16곳</td></tr>
+        <tr><td>김민경병리과의원</td><td><span class="tag p">병리</span></td><td>서울</td></tr>
+        <tr><td>오픈닥터스병리과의원</td><td><span class="tag p">병리</span></td><td>서울</td></tr>
+        <tr><td>티앤씨병리과의원</td><td><span class="tag p">병리</span></td><td>서울</td></tr>
+        <tr><td>이원병리과의원</td><td><span class="tag p">병리</span></td><td>경기</td></tr>
+        <tr><td>한국CFC병리연구소</td><td><span class="tag p">병리</span></td><td>경기</td></tr>
+        <tr><td>하나병리과의원</td><td><span class="tag p">병리</span></td><td>인천</td></tr>
+        <tr><td>한미의원</td><td><span class="tag p">병리</span></td><td>인천</td></tr>
+        <tr><td>씨앤와이병리과의원</td><td><span class="tag p">병리</span></td><td>대전</td></tr>
+        <tr><td>명진병리과의원</td><td><span class="tag p">병리</span></td><td>대구</td></tr>
+        <tr><td>삼성병리과의원</td><td><span class="tag p">병리</span></td><td>대구</td></tr>
+        <tr><td>신현호병리과의원</td><td><span class="tag p">병리</span></td><td>대구</td></tr>
+        <tr><td>성모병리과의원</td><td><span class="tag p">병리</span></td><td>부산</td></tr>
+        <tr><td>제일병리과의원</td><td><span class="tag p">병리</span></td><td>부산</td></tr>
+        <tr><td>한병리과의원</td><td><span class="tag p">병리</span></td><td>경남</td></tr>
+        <tr><td>에이스병리과의원</td><td><span class="tag p">병리</span></td><td>광주</td></tr>
+        <tr><td>포유병리과의원</td><td><span class="tag p">병리</span></td><td>광주</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="tblnote">지역은 협회 명단의 전화 지역번호 기준임.</p>
+</section>
+
+<div class="notes">
+  <h3>참고</h3>
+  <ul>
+    <li><b>CAP 인증과 CAP 정도관리 참가는 다름.</b> 인증은 미국병리학회의 검사실 심사를 통과한 것이고, 정도관리 참가는 외부 품질평가 프로그램에 참여한 것임.</li>
+    <li>모든 내용은 각 기관 공식 홈페이지 기준이며, '미확인'은 홈페이지에서 확인되지 않은 항목임. '국내 최초' 등은 기관 자체 표현임.</li>
+    <li>대상은 한국검체검사전문수탁기관협회 회원 33곳 중 29곳임. 주식회사 회원 4곳(지씨셀·삼광랩트리·유투바이오·랩지노믹스)은 제외함.</li>
+    <li>예시와 비교는 추천이 아니며, 계약 조건·수거 체계는 기관별로 직접 확인이 필요함.</li>
+  </ul>
+  <p class="src">출처 · 각 기관 공식 홈페이지(gclabs.co.kr · seegenemedical.com · smlab.co.kr · scllab.co.kr · eonelab.co.kr · shinwon.org · kcllab.com · ntllab.com · u2labs.co.kr · sdmri.co.kr, 2026.12 확인) · 한국검체검사전문수탁기관협회 회원기관 명단(2026.12 확인)</p>
+</div>
+
+<footer>영업기획팀 · 2026.12.22 기준</footer>
+</div>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.jump a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function mark(){
+    var y=window.scrollY+120, cur=0;
+    secs.forEach(function(s,i){ if(s && s.offsetTop<=y) cur=i; });
+    links.forEach(function(a,i){ a.classList.toggle('on', i===cur); });
+  }
+  window.addEventListener('scroll',mark,{passive:true}); mark();
+})();
+</script>
+</body>
+</html>
