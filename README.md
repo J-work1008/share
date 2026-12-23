@@ -7,7 +7,7 @@
 | 병원 정보 | [개원 예정 병원 현황](https://j-work1008.github.io/share/new-hospitals/) | 100병상 이상 24곳 |
 | 병원 정보 | [상급종합병원](https://j-work1008.github.io/share/hospitals/) | 상급종합병원 현황 |
 | 제도·정책 변화 | [2027 의원 수가 변동 사항](https://j-work1008.github.io/share/clinic-fee-2027/) | 진찰료·소아 가산·새 시범사업 |
-| 제도·정책 변화 | [검체검사 위·수탁 개편](https://j-work1008.github.io/share/specimen-test/) | 2027.1 위·수탁 개편 |
+| 제도·정책 변화 | [검체검사 위·수탁 개편v1](https://j-work1008.github.io/share/specimen-test/) | 2027.1 위·수탁 개편 |
 | 제도·정책 변화 | [검체검사 수탁기관별 장단점](https://j-work1008.github.io/share/specimen-labs/) | 수탁기관 29곳 비교 |
 | 제도·정책 변화 | [마약류 DUR 확인 의무화](https://j-work1008.github.io/share/narcotic-dur/) | 2026.12.24 시행 |
 | 제도·정책 변화 | [비대면 진료 주요내용](https://j-work1008.github.io/share/telemedicine/index.html) | 2026.12.24 시행 · 초진·재진·처방 제한 |
