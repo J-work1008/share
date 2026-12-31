@@ -19,5 +19,6 @@
 | 시장·인구 | [세계 인구 지도](https://j-work1008.github.io/share/world-population/) | 국가별 인구 지도 |
 | 바로가기 모음 | [무료 이미지·아이콘 모음](https://j-work1008.github.io/share/free-images/) | 사이트 바로가기 |
 | 바로가기 모음 | [업무 사이트 바로가기](https://j-work1008.github.io/share/work-sites/) | 공식 사이트 30곳 |
+| 여행·휴식 | [수영장 숙소 모음](https://j-work1008.github.io/share/pool-stays/) | 국내 숙소 64곳 |
 
-업데이트: 2026-12-09
+업데이트: 2026-12-31
