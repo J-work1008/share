@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stay Selection</title>
+<meta name="description" content="수영장이 있는 모던하고 조용한 국내 숙소 64곳을 사진으로 둘러보고 날짜를 골라 예약 페이지로 이동하는 앱">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stay Selection">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b6f80'/%3E%3Cpath d='M12 28c7-7 13 7 20 0s13 7 20 0M12 42c7-7 13 7 20 0s13 7 20 0' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#10242c;--sub:#55676f;--line:#dde5e7;--pool:#0b6f80;--water:#e6f3f5;--warn:#8f5713;--warnbg:#fbf1e4}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px));overflow-x:clip}
+h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+a{color:var(--pool)}
+:focus-visible{outline:3px solid #58b7c6;outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 20px;border-radius:12px;background:var(--pool);color:#fff;font-weight:700;text-decoration:none;text-align:center}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid #b9c6ca}
+.btn[aria-disabled=true]{background:#c9d3d6;color:#46565d;pointer-events:none}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<main id="explore">
+<style>
+.hero{position:relative;height:clamp(330px,54vh,560px);background:linear-gradient(#bcd3d8,#4d98a6);overflow:hidden}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0a1f2700 30%,#0a1f27c4)}
+.hero .wrap{position:absolute;inset:auto 0 56px;z-index:1;color:#fff}
+.hero h1{font-size:clamp(32px,6vw,52px);line-height:1.15;font-weight:700;letter-spacing:-.02em}
+.hero p{margin-top:8px;font-size:15px}
+.search{position:relative;z-index:2;margin-top:-36px;background:#fff;border:1px solid var(--line);border-radius:16px;display:grid;grid-template-columns:1fr 1fr;box-shadow:0 10px 30px #10242c1f}
+.search .g{padding:10px 14px;font-size:13px;color:var(--sub)}
+.dates{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:left;padding:10px 14px;min-height:66px;width:100%}
+.dates small{display:block;font-size:13px;color:var(--sub);line-height:1.5}
+.dates b{font-size:17px;font-weight:700;line-height:1.4}
+.dates .e{color:#5f7178;font-weight:500}
+.dates i{font-style:normal;font-size:14px;font-weight:650;color:#07505d;background:var(--water);border-radius:14px;padding:3px 11px;white-space:nowrap}
+.search .g{grid-column:1/-1;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.step{display:flex;align-items:center;gap:6px;color:var(--ink)}
+.step button{width:44px;height:44px;border-radius:50%;border:1px solid #b9c6ca;font-size:22px;line-height:1}
+.step output{min-width:52px;text-align:center;font-weight:700;font-size:16px}
+@media(min-width:760px){.search{grid-template-columns:2fr 1fr}.search .dates{grid-column:auto}.search .g{grid-column:auto;border-top:0;border-left:1px solid var(--line)}}
+</style>
+<header class="hero"><img id="heroimg" alt="여수 바다와 섬을 마주한 멜러드의 수영장" fetchpriority="high"><div class="wrap"><h1 lang="en">Stay Selection</h1><p>수영장이 있는 조용한 숙소 <span id="tot">64</span>곳</p></div></header>
+<div class="wrap">
+<form class="search" id="search" onsubmit="return false"><button type="button" class="dates" id="dates" data-cal></button><div class="g"><span>인원</span><span class="step"><button type="button" id="gm" aria-label="인원 줄이기">−</button><output id="gn">2명</output><button type="button" id="gp" aria-label="인원 늘리기">+</button></span></div></form>
+</div>
+
+<style>
+.filters{position:sticky;top:0;z-index:5;background:#fff;margin-top:18px;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:8px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.row+.row{padding-top:0}
+.chip{flex:none;min-height:44px;padding:0 15px;border-radius:22px;border:1px solid #b9c6ca;font-size:15px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:650}
+.opt .chip{border-radius:10px;font-size:14px;min-height:44px;padding:0 12px}
+.opt .chip[aria-pressed=true]{background:var(--water);border-color:var(--pool);color:#07505d}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:18px 12px}
+.bar b{font-size:18px}
+.bar select{min-height:44px;border:1px solid #b9c6ca;border-radius:10px;background:#fff;padding:0 10px;font-size:16px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:34px 22px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1080px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.gal{position:relative;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,#cfe3e7,#6eaebb)}
+.sc{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.sc::-webkit-scrollbar{display:none}
+.sc>*{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;aspect-ratio:4/3;position:relative;padding:0}
+.sc img{width:100%;height:100%;object-fit:cover;display:block}
+.sc .bad::after{content:"사진을 불러오지 못했어요. 인터넷이 연결된 브라우저에서 열어 주세요.";position:absolute;inset:0;display:grid;place-items:center;padding:24px;color:#fff;font-size:14px;text-align:center;background:linear-gradient(160deg,#7fb6c1,#2b7f8f)}
+.cnt{position:absolute;right:10px;bottom:10px;background:#0a1f27b8;color:#fff;font-size:13px;line-height:1;padding:6px 9px;border-radius:12px;pointer-events:none}
+.heart{position:absolute;top:6px;right:6px;width:44px;height:44px;display:grid;place-items:center;z-index:1}
+.heart svg{width:27px;height:27px;fill:#0a1f2759;stroke:#fff;stroke-width:1.8}
+.heart[aria-pressed=true] svg{fill:#fff}
+.arr{position:absolute;top:50%;translate:0 -50%;width:44px;height:44px;border-radius:50%;background:#ffffffe6;font-size:20px;line-height:1;display:none;z-index:1}
+.arr.p{left:10px}.arr.n{right:10px}
+@media(hover:hover){.gal:hover .arr,.arr:focus-visible{display:block}}
+.card .t{display:block;width:100%;text-align:left;padding-top:12px}
+.card h3{font-size:19px;line-height:1.35;font-weight:700}
+.where{color:var(--sub);font-size:14px}
+.one{font-size:15px;margin-top:5px;line-height:1.55}
+.swim{display:inline-block;margin-top:9px;font-size:14px;line-height:1.45;padding:5px 10px;border-radius:8px;background:var(--water);color:#07505d;font-weight:600}
+.swim.no{background:var(--warnbg);color:var(--warn)}
+.price{display:block;margin-top:9px;font-size:18px;font-weight:700}
+.price small{font-size:14px;font-weight:400;color:var(--sub)}
+.fr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:16px}.fr .btn{min-height:48px}
+.grid{overflow-anchor:none}
+.find{width:100%;min-height:48px;border:1px solid #b9c6ca;border-radius:12px;padding:0 14px;font-size:16px}
+#more{margin:34px auto 0;min-width:240px}
+.none{padding:56px 0;text-align:center;color:var(--sub);grid-column:1/-1}
+.none button{margin:16px auto 0;padding:0 20px}
+</style>
+<div class="filters"><div class="wrap"><div class="row" id="regions" role="group" aria-label="지역"></div><div class="row opt" id="opts" role="group" aria-label="조건"></div></div></div>
+<div class="wrap"><form class="fr" id="ff" role="search"><input class="find" id="qs" type="search" enterkeyhint="search" autocomplete="off" placeholder="이름이나 지역 (예: 가평)" aria-label="숙소 이름이나 지역 찾기"><button class="btn">찾기</button></form><div class="bar"><b id="count"></b><select id="sort" aria-label="정렬"><option value="r">추천순</option><option value="l">가격 낮은순</option><option value="h">가격 높은순</option></select></div>
+<section class="grid" id="list" aria-label="숙소 목록"></section><button class="btn ghost" id="more" hidden></button></div>
+
+<style>
+.src{margin-top:44px;padding-block:22px;border-top:1px solid var(--line);font-size:13px;color:var(--sub)}
+</style>
+<p class="wrap src">사진과 숙소 정보 출처는 스테이폴리오의 각 숙소 페이지이며 2026년 12월 31일에 확인했습니다. 요금은 그날 표시된 최저가로, 날짜와 객실에 따라 달라집니다. 사진의 권리는 각 숙소와 스테이폴리오에 있습니다.</p>
+</main>
+
+<style>
+.page{padding-top:max(28px,env(safe-area-inset-top,0px))}
+.page h1{font-size:32px;line-height:1.2;margin-bottom:20px}
+.trip{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;padding-block:20px;border-top:1px solid var(--line)}
+.trip>img{width:104px;height:104px;object-fit:cover;border-radius:12px;background:#8fc0ca}
+.trip h3{font-size:18px}
+.trip .st{font-size:14px;font-weight:650;color:var(--warn)}
+.trip .st.ok{color:#07505d}
+.trip .f{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.trip input{min-height:48px;width:100%;border:1px solid #b9c6ca;border-radius:10px;padding:0 12px;font-size:16px}
+.trip .f .btn{min-height:48px;font-size:15px;padding:0 16px}
+.trip .l{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px}
+.trip .l>*{min-height:44px;display:inline-flex;align-items:center;color:var(--pool);text-decoration:underline;text-underline-offset:3px}
+@media(min-width:900px){#trips{max-width:760px}}
+</style>
+<main id="saved" class="page wrap" hidden><h1>찜한 숙소</h1><section class="grid" id="savedlist"></section></main>
+<main id="booked" class="page wrap" hidden><h1>내 예약</h1><section id="trips"></section></main>
+
+<style>
+.tabs{position:fixed;inset:auto 0 0;z-index:9;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs button{flex:1;max-width:180px;min-height:62px;font-size:13px;color:var(--sub);display:grid;justify-items:center;align-content:center;gap:3px}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current=page]{color:var(--pool);font-weight:700}
+dialog{border:0;padding:0;color:inherit;background:#fff;overflow:hidden}
+dialog::backdrop{background:#0a1f2799}
+#detail{width:100%;max-width:none;height:100%;max-height:none;margin:0}
+#detail[open]{display:flex;flex-direction:column}
+@media(min-width:760px){#detail{width:min(880px,92vw);height:min(920px,94vh);margin:auto;border-radius:18px}}
+.scroll{overflow-y:auto;flex:1;overscroll-behavior:contain}
+.scroll .gal{border-radius:0}
+@media(min-width:760px){.scroll .sc>*{aspect-ratio:16/10}}
+.x{position:absolute;z-index:3;right:12px;top:max(12px,env(safe-area-inset-top,0px));width:44px;height:44px;border-radius:50%;background:#fff;font-size:22px;line-height:1;box-shadow:0 2px 10px #0003}
+.body{padding:22px 20px 34px}
+.body h2{font-size:28px;line-height:1.25}
+.body .lead{margin-top:12px;font-size:17px;line-height:1.65}
+.body h3{font-size:18px;margin-top:30px;padding-bottom:4px}
+.body ul{margin:8px 0 0;padding-left:20px}.body li{margin-top:5px}
+.facts{margin:20px 0 0;border-top:1px solid var(--line)}
+.facts div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.facts dt{color:var(--sub);font-size:14px;line-height:1.8}.facts dd{margin:0}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.foot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.foot .price{margin:0;line-height:1.3}.foot small{display:block}
+#book{width:100%;max-width:520px;margin:auto auto 0;border-radius:20px 20px 0 0;max-height:94vh;overflow-y:auto}
+@media(min-width:760px){#book{margin:auto;border-radius:18px}}
+.bk{padding:22px 20px calc(20px + env(safe-area-inset-bottom,0px))}
+.bk h2{font-size:24px;line-height:1.3;padding-right:50px}
+.bk .x{top:12px;box-shadow:none;background:#eef3f4}
+.bk .search{margin-top:16px;box-shadow:none;grid-template-columns:minmax(0,1fr)}
+.bk .search .dates{grid-column:1/-1}
+.bk .search .g{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}
+.msg{margin-top:10px;padding:11px 13px;border-radius:10px;font-size:15px;line-height:1.55;background:var(--water);color:#07505d}
+.msg.w{background:var(--warnbg);color:var(--warn)}
+.cl{padding:20px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+#cal{width:100%;max-width:440px;margin:auto auto 0;border-radius:20px 20px 0 0;max-height:96vh;overflow-y:auto}
+.cl h2{font-size:21px;line-height:1.35;padding-right:52px;min-height:2.7em}
+.dy{min-height:296px;align-content:start}
+.qk button:disabled{opacity:.4;cursor:default}
+.cl .x{top:12px;box-shadow:none;background:#eef3f4}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.nav button{width:44px;height:44px;border-radius:50%;border:1px solid #b9c6ca;font-size:22px;line-height:1}
+.nav button:disabled{opacity:.3;cursor:default}
+.ms{display:grid;gap:28px}.ms h3{font-size:17px;text-align:center;line-height:44px;margin-top:-44px;pointer-events:none}
+.ms section+section{display:none}
+.wk,.dy{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.wk span{text-align:center;font-size:13px;color:var(--sub);line-height:30px}
+.dy{row-gap:4px}
+.dy button{height:46px;font-size:17px;font-variant-numeric:tabular-nums;position:relative;z-index:0}
+.dy button:disabled{color:#b3bec2;cursor:default}
+.dy .r{background:var(--water)}
+.dy .a,.dy .b{color:#fff;font-weight:700}
+.dy .a::before,.dy .b::before{content:"";position:absolute;z-index:-1;inset:0;margin:auto;width:46px;max-width:100%;height:46px;border-radius:50%;background:var(--pool)}
+.dy .a.r{background:linear-gradient(90deg,transparent 50%,var(--water) 50%)}
+.dy .b.r{background:linear-gradient(90deg,var(--water) 50%,transparent 50%)}
+.qk{display:flex;gap:8px;margin-top:14px}.qk button{flex:1;min-height:44px;border:1px solid #b9c6ca;border-radius:10px;font-size:15px}
+.qk button[aria-pressed=true]{background:var(--water);border-color:var(--pool);color:#07505d;font-weight:700}
+.cl .btn{width:100%;margin-top:12px}
+@media(min-width:760px){#cal{margin:auto;border-radius:18px;max-width:760px}.cl{padding:24px}.ms{grid-template-columns:1fr 1fr}.ms section+section{display:block}}
+.sum{margin-top:16px;font-size:15px}.sum div{display:flex;justify-content:space-between;gap:14px;padding:4px 0}
+.sum .tot{border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-size:18px;font-weight:700}
+.heat{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:10px;font-size:15px}
+.heat input{width:22px;height:22px;accent-color:var(--pool);flex:none}
+.fine{font-size:13px;color:var(--sub);margin-top:10px;text-align:center}
+.bk .btn{margin-top:16px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));translate:-50% 0;z-index:20;background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;width:max-content;max-width:calc(100vw - 32px)}
+</style>
+<nav class="tabs" aria-label="메뉴"><button data-tab="explore" aria-current="page"><svg viewBox="0 0 24 24"><path d="M2 9c3.300-3 6.700 3 10 0s6.700 3 10 0M2 16c3.300-3 6.700 3 10 0s6.700 3 10 0"/></svg>둘러보기</button><button data-tab="saved"><svg viewBox="0 0 24 24"><path d="M12 20.500S3.500 15.500 3.500 9.300A4.700 4.700 0 0 1 12 6.600a4.700 4.700 0 0 1 8.500 2.700c0 6.200-8.500 11.200-8.500 11.200Z"/></svg><span>찜 <span id="sn"></span></span></button><button data-tab="booked"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10.500h16M8 3v4M16 3v4"/></svg><span>내 예약 <span id="bn"></span></span></button></nav>
+<dialog id="detail" aria-label="숙소 상세"></dialog>
+<dialog id="book" aria-label="예약"></dialog>
+<dialog id="cal" aria-label="날짜 선택"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+/* ── 숙소 데이터 ─────────────────────────────
+ id: 스테이폴리오 주소 / p: 확인일 표시 최저가 / m: 수영 가능한 달 / heat: [온수·풀 이용료, 설명]
+ base·max: 기준·최대 인원 / ex: 기준 초과 1인 요금 / win: 며칠 뒤까지 예약이 열리는지 */
+const ALL=[1,2,3,4,5,6,7,8,9,10,11,12];
+const S=[
+{id:'mallard',n:'멜러드',r:'전라',w:'전남 여수시 화양면',a:'전남 여수시 화양면 화양로 566-20',tel:'010-9594-2309',k:'독채',p:900000,base:6,max:12,ex:20000,m:ALL,win:0,ci:'15:00',co:'11:00',f:['p','w'],
+ pool:'24시간 미온수풀, 사계절',one:'섬 하나를 마주 보는 바닷가 독채. 옆에 다른 숙소가 없어요.',
+ why:['층고 5m 거실과 침실 3개를 한 팀이 통째로 써요','유리온실 바비큐룸에 냉난방이 있어 비가 와도, 겨울에도 밖에 나갈 일이 없어요','거실과 수영장에서 일출이 보여요'],
+ note:['기준 6명부터라 두 가족이 함께 갈 때 알맞아요','반려동물은 함께 갈 수 없어요'],
+ im:['000/263/779/original/9e3d944f84419fc86952d0f39f2cf12ca9f81561.jpg','000/263/784/original/6d311d3403295f4b4ce82a2e5e790e99bc99a7c3.jpg','000/269/295/original/8b130c00dae31a72765a68429390703e0e0ff657.jpg','000/261/736/original/b822b44a2ea80dc4c1af5a7740bd48f1d03fb90f.jpg','000/263/783/original/035cee6982556e8f19675b50d3b534da5a7660ec.jpg','000/261/738/original/60d4d382cd7e62996cf0bbac910c907f0af56825.jpg']},
+{id:'cheongsuful',n:'청수풀',r:'제주',w:'제주시 한경면 청수리',a:'제주특별자치도 제주시 한경면 청수서5길 1-31',tel:'0507-1480-5629',k:'독채',p:360000,pn:'정가 40만원에서 10% 할인 표시',base:3,max:7,ex:0,m:ALL,win:0,ci:'',co:'',f:['p','w','i'],
+ pool:'실내 온수풀 3×9m, 약 32도, 추가 요금 없음',one:'2층 온수풀이 곶자왈 숲을 향해 열려 있어요.',
+ why:['하루 종일 아무 때나 온수풀을 쓸 수 있고 이용료가 없어요','본채와 다실 사이에 이끼 정원이 있어요','야외 주방과 산책로까지 숙소 안에 있어요'],
+ note:['최대 6명 중 성인은 4명까지예요. 부모님과 함께라면 7명까지 가능해요','체크인·체크아웃 시간은 예약 페이지에서 확인해 주세요'],
+ im:['000/251/828/original/be0f92b9f9a90a31adb8aaaf70b4bb7dc6167b4e.jpg','000/246/234/original/46e979014fb5e9656bd82cd513c76d4683ebd728.jpg','000/251/827/original/fd84a5cdf7e5c33dc213091da51c28908bbed664.jpg','000/251/829/original/34043d28c37d4d449de1916c35723a0281f2ea15.jpg','000/246/232/original/ffc13435d10a66fe47cf1e1997eaa1558245fb06.jpg']},
+{id:'ananti-at-namhae',n:'아난티 남해',r:'경상·부산',w:'경남 남해군 남면',a:'경남 남해군 남면 남서대로1179번길 40-109',tel:'055-860-0100',k:'리조트',p:420938,pn:'2027년 3월 10일(수) 2인 조회가',base:2,max:4,ex:0,m:ALL,win:0,ci:'15:00',co:'11:00',f:['w','i','r'],
+ pool:'실내 수영장과 야외 수영장. 야외는 5~10월',one:'남해 언덕에 낮게 지은 리조트. 바다와 골프 코스가 내려다보여요.',
+ why:['실내 수영장과 스파가 있어 추운 날에도 리조트 안에서 하루를 보낼 수 있어요','레스토랑, 바, 룸서비스가 모두 안에 있어요'],
+ note:['객실마다 최대 인원이 달라요','조식 뷔페 성인 약 77,000원(별도), 주차 요금 별도','반려동물은 함께 갈 수 없어요'],
+ im:['000/585/277/original/76dd1c8ecc1f3055414ac23f38040e2cf7102e2e.jpg','000/585/275/original/0779218cb7ed6f2e53594c68d98bb8bca25a5a11.jpg','000/585/269/original/8ab96b8a7e2246b484be2e8edf94e8a6a65a79d1.jpg','000/585/276/original/22ab8e2af07365de7c482e89c4aa5832f05ab444.jpg','000/585/270/original/d7d2360ffdc93f03d164e663789d3afcd270635a.jpg']},
+{id:'luo-stay-suwol',n:'루오스테이 수월',r:'경상·부산',w:'경북 청도군 풍각면',a:'경북 청도군 풍각면 수월리 195',tel:'010-6521-7770',k:'독채',p:520000,pn:'정가 65만원에서 20% 할인 표시',base:2,max:6,ex:50000,m:ALL,win:0,heat:[100000,'미온수 1일 10만원'],ci:'15:00',co:'11:00',f:['p','w','i','d'],
+ pool:'객실마다 통창이 열리는 개별 수영장',one:'하얀 벽 안에 숨은 다섯 동. 창을 열면 숲이 손에 닿아요.',
+ why:['동마다 수영장과 자쿠지가 따로 있어 다른 손님과 마주칠 일이 적어요','1~3호는 실내에서 불멍을 할 수 있어요'],
+ note:['미온수는 1일 10만원이 추가돼요','반려동물은 3호만 가능해요','1~3호 최대 4명, 4~5호 최대 6명'],
+ im:['000/185/535/original/5c7be6cf79bf23715e95387f1ad254c69bb5d81c.jpg','000/249/126/original/d8c883760cdcb9d6009ab3f252546fe0f9379780.jpg','000/249/127/original/70cf7ef3ddf4491f5e5d165a6bf8ce697f15696c.jpg','000/184/952/original/d2e85a539cba8246baec29da9641da501ad6edff.jpg','000/249/124/original/022dcc2ea1804088a2fb00a7cfb3f64d68cf6657.jpg']},
+{id:'seolhaeone-seolhaebyuldam',n:'설해원',r:'강원',w:'강원 양양군 손양면',a:'강원 양양군 손양면 공항로 230',tel:'033-670-7700',k:'리조트',p:555000,pn:'설해온천 스튜디오 기준',base:2,max:6,ex:0,m:ALL,win:0,ci:'15:00',co:'11:00',f:['w','r'],
+ pool:'온천수영장, 매월 마지막 화요일 휴무',one:'설악산과 동해 사이, 온천수영장과 노천스파가 있는 리조트.',
+ why:['온천, 스파, 레스토랑, 빵집이 안에 있어 밖으로 나갈 필요가 없어요','설해별담 B타입에는 10m 개인 수영장이 있어요(140만원부터)'],
+ note:['2인실부터 6인 독채까지 객실에 따라 인원과 요금이 달라요','별담 B타입 수영장은 영하 1도 아래면 쉬어요','반려동물은 함께 갈 수 없어요'],
+ im:['000/265/704/original/f98730e413be39737bc00e79b0235ce5ade3f10f.jpg','000/561/842/original/ab89a5797ddad05099d67015583920e312a777d6.jpg','000/265/115/original/f6d06e4b08bc5ccdc8e01e7ee8d26e7bc7db064f.jpg','000/265/702/original/017c807b2b2f612d3b19c535d070244d6751252b.jpg','000/252/644/original/e69aa2fe54b6396d7d6dafaf70983e5c74942a31.jpg','000/265/699/original/6c07ebb58edb3d9b55319f8d1ecc5eaf18f78048.jpg']},
+{id:'ouwon',n:'오유원',r:'강원',w:'강원 홍천군 서면',a:'강원 홍천군 서면 한치골길 83-5',tel:'010-4178-4775',k:'독채',p:432000,base:2,max:6,ex:30000,m:ALL,win:0,heat:[100000,'온수 10만원'],ci:'15:00',co:'11:00',f:['p','w','d'],
+ pool:'객실별 야외 수영장, 온수는 선택',one:'계곡 옆 산골짜기에 놓인 하얀 건물 두 동.',
+ why:['O동과 U동이 각각 수영장을 가지고 있어요','조식, 바비큐, 불멍을 숙소에서 준비해 줘요(유료)'],
+ note:['1~3월에는 O동 온수풀을 쉬어요. 겨울에는 U동을 보세요','O동 최대 3명, U동 최대 6명','10kg 이하 반려견 2마리까지, 요금 추가'],
+ im:['000/250/151/original/37484f9b62ba41b81cefa39425a1447b181778a2.jpg','000/294/556/original/8cf559d08641bb3216a327df239766608c1abc0b.jpg','000/340/889/original/9f07f33cacb6a828d8365e6a8abfb4606167feeb.jpg','000/250/153/original/ac9987ccfa655ba421d56e29ab6e8f34160febc6.jpg']},
+{id:'yeounhyang-poolvilla',n:'여운향풀빌라',r:'전라',w:'전남 여수시 화양면',a:'전남 여수시 화양면 화서로 150-43',tel:'010-6308-2040',k:'풀빌라',p:265000,base:2,max:8,ex:30000,m:ALL,win:60,heat:[100000,'온수 1박 10만~12만원'],ci:'15:30',co:'11:00',f:['p','w'],
+ pool:'객실별 인피니티풀, 온수 선택 시 33~34도',one:'도로도 전봇대도 없이 바다만 보이는 개별 인피니티풀.',
+ why:['거실 통창과 수영장이 모두 바다를 향해요','조식이 요금에 들어 있어요'],
+ note:['온수는 체크인 전날까지 신청해야 해요','객실에 따라 최대 4~8명','반려동물은 함께 갈 수 없어요'],
+ im:['000/403/405/original/6d4b4345edb5f62a71ef9a2169cb9715e648e85b.jpg','000/405/505/original/2088a9daaf97b8333a808cb82e585dd2643dfc67.jpg','000/403/411/original/d1bcc49fb4bec4d14401d7c0b61416f14eaf8267.jpg','000/403/410/original/72eedfdc8a90918db181e2b49673cb113a2500b4.jpg','000/403/409/original/248c48c2c1efb5ad852379511d3de960dfd624d7.jpg','000/403/413/original/4cbc5ba98aea180ba2b77c2436ce72a56699da7e.jpg']},
+{id:'ananti-at-busan-village',n:'아난티 앳 부산 빌라쥬',r:'경상·부산',w:'부산 기장군 기장읍',a:'부산 기장군 기장읍 기장해안로 267-7',tel:'051-662-7100',k:'리조트',p:318042,pn:'2027년 3월 10일(수) 2인 조회가',base:2,max:4,ex:0,m:ALL,win:0,ci:'16:00',co:'12:00',f:['w','i','r'],
+ pool:'실내 수영장. 야외 수영장은 7~8월',one:'곡선 천장 아래 하늘이 보이는 실내 수영장이 있는 마을형 리조트.',
+ why:['서점, 온천 스파, 식당이 단지 안에 있어 하루를 안에서 보내기 좋아요','정오에 체크아웃해서 아침이 느긋해요'],
+ note:['규모가 큰 리조트라 조용한 시간을 원하면 평일이 나아요','조식 뷔페 성인 약 77,000원(별도)','부산역 셔틀은 미리 예약해야 해요'],
+ im:['000/578/723/original/5b685d8dcec0dcb90dfb106c478d3f6f72bf9475.jpg','000/578/737/original/c887128d9d2af9b99435d4b3ab7f799686f3e65a.jpg','000/578/730/original/bec54437861fade7b43bad4165ae61d91557fb56.jpg','000/579/652/original/8ea1985a43633a206bc50bd026738a7fdba6bf47.jpeg','000/578/742/original/2af97f2120d1615ca9903541a3d40dfe8cdeb0ee.jpg','000/578/716/original/cffcf1a682a015b535426e746f7afb045f0b3697.jpg']},
+{id:'janwonurim',n:'잔원유림',r:'경기·인천',w:'경기 양평군 단월면',a:'경기 양평군 단월면 잔원유림',tel:'010-7332-8487',k:'독채',p:333900,pn:'정가 37만 1천원에서 10% 할인 표시',base:2,max:4,ex:30000,m:ALL,win:60,heat:[50000,'미온수 30도 5만원, 33도 10만원'],ci:'15:00',co:'11:00',f:['p','w','i','d'],
+ pool:'실내 개별 수영장 3×9m',one:'양평 끝자락 숲속. 물소리가 들리는 어둑한 실내풀.',
+ why:['날씨와 상관없이 9m 수영장을 혼자 써요','수영장 바로 옆 욕조에서 반신욕을 할 수 있어요','조명을 낮춰 차분하게 꾸몄어요'],
+ note:['미온수를 신청하지 않으면 20~21도 찬물이에요','미온수는 오후 3시부터 밤 9시까지 유지돼요','소형견 1마리 가능, 요금 추가'],
+ im:['000/264/154/original/b4c3ac0dea5e746848620cd905d30a62a29e0f2e.jpg','000/264/156/original/53c10e32aa4d5facb0c5320efd8411feae1419c3.jpg','000/262/197/original/e537c5f1d8dddc7997830d8ed845a9a5715e4cb9.jpg','000/264/691/original/7dd63c34a553e6ce9413efaa67fe3cd1726c54bd.JPG','000/262/188/original/18a57338f0c4a3993b8441787d6e24c7e921de01.JPG','000/262/198/original/d2c5f05f9b1d8177e50727c0281775876cc65d9a.jpg']},
+{id:'bosque',n:'보스케',r:'제주',w:'제주시 조천읍 북촌리',a:'제주특별자치도 제주시 조천읍 북촌리 1463',tel:'010-6369-3842',k:'독채',p:540000,pn:'정가 60만원에서 10% 할인 표시',base:2,max:6,ex:0,m:ALL,win:120,ci:'16:00',co:'11:00',f:['p','w'],
+ pool:'중정의 수영장과 노천탕, 온수 옵션',one:'둥근 하늘이 뚫린 지붕 아래, 작은 숲을 품은 집.',
+ why:['지붕과 벽이 바깥 시선을 막아 줘요','노천탕, 사우나, 꽃차가 있는 다실까지 집 안에서 다 돼요'],
+ note:['30도 이상 온수는 결제할 때 옵션으로, 또는 체크인 24시간 전까지 요청하세요','성인은 최대 4명까지예요','반려동물은 함께 갈 수 없어요'],
+ im:['000/251/257/original/b75220e493cd0b0278a614db14d9b4dcd4656e03.jpg','000/244/990/original/4d50e7c3531e056d60d7944493872b2f30ae65ca.jpeg','000/244/886/original/8ad7e50a88e42fbfb9a24affad845cb9bfb5ea6f.png','000/251/256/original/7139a4c1222f7563479dc7a1a2b96727665b65dd.jpg','000/244/885/original/ec954ef68994581c395f9c71c07bad6f7513fc65.png','000/251/260/original/aa06e45d2cdd48c59eb4e99be2a53a0bcc5638eb.jpg']},
+{id:'poook-stay',n:'푸욱스테이',r:'경기·인천',w:'인천 강화군 송해면',a:'인천 강화군 송해면 전망대로423번길 300-3',tel:'010-7491-0614',k:'독채',p:500000,base:4,max:8,ex:30000,m:[3,4,5,6,7,8,9,10],win:0,ci:'15:00',co:'11:00',f:['p','d'],
+ pool:'길게 뻗은 야외 수영장, 3~10월',one:'저수지와 산 능선을 바라보는 하얀 집.',
+ why:['꾸밈을 덜어 낸 흰 공간이라 눈이 쉬어요','2층 창가 소파에서 물과 산이 보여요'],
+ note:['11~2월에는 수영장을 쉬어요','10kg 미만 반려동물 2마리까지, 추가 요금 없음','두 밤 이상이면 5만원 할인'],
+ im:['000/204/419/original/00ecb809c6ffbdc0a31bb0e92b0fe2a2abcafad3.jpg','000/250/117/original/a4c983f72dc6afad011485cbce8125a05e9be46c.jpg','000/250/115/original/e1712f1ce7beb183b96dbcb6e63ec4dcfbe75599.jpg','000/250/120/original/01f893aba1861441d2c18d4bca5db28be8120dbb.jpg','000/250/116/original/f8a2bdb9dd432fe9cec9a4d61500528db0a2d962.jpg','000/203/343/original/5a0be5c5de5c8c55d78e6e2bdb9df8a4618baecd.jpg']},
+{id:'casabrjae',n:'까사벽락재',r:'제주',w:'서귀포시 안덕면 감산리',a:'제주특별자치도 서귀포시 안덕면 서안골로 16',tel:'010-9397-2240',k:'독채',p:280000,pn:'정가 40만원에서 30% 할인 표시',base:2,max:4,ex:0,m:ALL,win:0,heat:[100000,'온수 1회 10만원(7~8월 제외)'],ci:'16:00',co:'11:00',f:['p','w'],
+ pool:'집 한가운데 야외 수영장, 온수 1회 3~4시간',one:'긴 담 안쪽, 어느 방에서나 수영장이 보이는 집.',
+ why:['밖에서는 보이지 않는 수영장이에요','조용한 시골 마을이고 돌담과 귤밭이 바로 앞이에요'],
+ note:['온수는 하루 전까지 예약해야 하고 약 35도로 3~4시간이에요','야외 풀이라 날씨에 따라 못 쓸 수 있어요','반려동물은 함께 갈 수 없어요'],
+ im:['000/030/303/original/f519e348900cf3e0755077f1466b886811c0de77.jpg','000/249/531/original/dfce6fc17dc129cb4cff0880110ddb8414f5ce51.jpg','000/030/281/original/e5e45a3ceb413d036e2b5948ba3066a5c20b9d5b.jpg','000/249/530/original/ebb39891c186d4719d6acaab71f6716e05ce5a44.jpg','000/030/272/original/8faca0c321816175422796cf373b37dd61a09a52.jpg']},
+{id:'villa-mardi',n:'빌라 마르디',r:'충청',w:'충북 단양군 영춘면',a:'충북 단양군 영춘면 강변우회로 150',tel:'1877-8348',k:'풀빌라',p:344000,pn:'정가 43만원에서 20% 마감임박 할인',base:2,max:6,ex:30000,m:ALL,win:90,ci:'15:00',co:'11:00',f:['p','w'],
+ pool:'객실별 야외 수영장, 사계절',one:'남한강이 내려다보이는 높은 자리의 콘크리트 빌라.',
+ why:['객실 2층에 사우나와 욕조가 있어요','비 오는 날에는 강 위로 구름바다가 깔리기도 해요'],
+ note:['겨울 수온과 온수 비용은 안내에 없으니 예약 전에 전화로 확인하세요','조식 17,500원, 바비큐 3만원','반려동물은 함께 갈 수 없어요'],
+ im:['000/247/108/original/d11d499f3add77ce3e23c3695e9fc93e34e7892c.jpg','000/223/197/original/d1b9bbe2a4a6e67a8afa701b39c3d21740bc2ff0.jpg','000/247/112/original/c0943a10917972b57e9e1fa7bd359c3c68dcb729.jpg','000/247/114/original/c701a352282d519bd7a8e40d96f8c81238779030.jpg','000/223/206/original/6f2b7b92c83c019c99c1c3a456a8e360f1cda080.jpg','000/247/107/original/5db46ebf1ad1f2e15e8b6103b486bb39ee9b5eae.jpg']},
+{id:'stay-hoy',n:'스테이 호이',r:'강원',w:'강원 춘천시 신동면',a:'강원 춘천시 신동면 삼포길 70-68',tel:'010-2338-9260',k:'독채',p:210000,pn:'안내표에는 37만원부터로 적혀 있어요',base:2,max:3,ex:30000,m:ALL,win:120,heat:[70000,'겨울철 온수 7만원'],ci:'15:00',co:'11:00',f:['p','w'],
+ pool:'테라스 미온수풀, 사계절',one:'둘이 쓰기 좋은 단층집. 테라스 풀이 바깥에서 보이지 않아요.',
+ why:['한 팀만 쓰는 독채이고 비대면으로 체크인해요','거실 창밖이 숲이에요'],
+ note:['겨울철에는 온수 추가가 필수예요. 공지는 11~4월, 이용 안내는 11~2월로 달라 확인이 필요해요','연박하면 둘째 날부터 4만원 할인','반려동물은 함께 갈 수 없어요'],
+ im:['000/327/561/original/dde4199ebc1a1d29c18ce53f63520fa2ad3eddfc.jpg','000/327/571/original/5b2267c593bf4effaa0e342f7fd961ecb16216b0.jpg','000/327/563/original/8700877a1210824838ed9532d159c8b26c26c687.jpg','000/327/565/original/f3d6ea4e7522dadcb38d8dc447c4e46f090ecc41.jpg','000/327/562/original/7440558ecefc3c746e1a3dcfb26667250aa8e4c6.jpg','000/327/567/original/e610d68c6866edd9297a0434fb711ee00c635743.jpg']},
+{id:'saint-lucia',n:'세인트루시아',r:'제주',w:'서귀포시 안덕면',a:'제주특별자치도 서귀포시 안덕면 상창중로 58',tel:'010-8860-5528',k:'독채',p:385000,pn:'정가 55만원에서 30% 할인 표시',base:4,max:8,ex:30000,m:ALL,win:210,heat:[70000,'온수풀 이용 1박 7만원'],ci:'16:00',co:'11:00',f:['p','w','i'],
+ pool:'실내 온수풀, 사계절',one:'야자수 정원으로 창이 열리는 넓은 실내 온수풀.',
+ why:['침실 2개, 욕실 2개라 두 가족도 넉넉해요','벽마다 통창이 있어 실내에서도 정원이 보여요'],
+ note:['온수풀은 1박에 7만원이 따로 들어요','반려동물은 함께 갈 수 없어요'],
+ im:['000/247/600/original/9a923f2979afa11f1d8280d714d9f097769e285e.jpg','000/222/017/original/a41091396607b22ad49318230f0b5f7f99567232.jpg','000/222/030/original/cb84e72d290912f8a2aa407e74a79dc8274f3b12.jpg','000/247/618/original/fbc1855b66872dae4454ca0fb08158583652cb56.jpg','000/222/028/original/23ecd27291e28ad35f07bf96dbf0ec44b197a4d2.jpg']},
+{id:'ananti-at-busan-cove',n:'아난티 앳 부산 코브',r:'경상·부산',w:'부산 기장군 기장읍',a:'부산 기장군 기장읍 기장해안로 268-32',tel:'051-509-1111',k:'리조트',p:280625,pn:'2027년 3월 10일(수) 2인 조회가',base:2,max:4,ex:0,m:[5,6,7,8,9,10],win:0,ci:'15:00',co:'11:00',f:['r'],
+ pool:'바다를 보는 야외 수영장, 5월 1일~10월 12일',one:'수평선과 맞닿은 인피니티풀이 있는 기장 바닷가 호텔.',
+ why:['바다 앞 산책로와 서점, 온천 스파가 이어져 있어요','스파, 사우나, 헬스클럽을 갖췄어요'],
+ note:['야외 수영장은 10월 12일까지예요. 겨울이라면 빌라쥬 쪽 실내 수영장을 보세요','객실마다 최대 인원이 달라요','부산역 셔틀은 48시간 전에 연락해 주세요'],
+ im:['000/578/732/original/1d33ee9da1632c117ffce604b82d5bee34e0aae0.jpg','000/578/743/original/9d1644b84c8bffe9a07779fb13c2c422d4e58542.jpg','000/578/708/original/511dc117cb49b4c2a410c47ad32ef57c8c85b49c.jpg','000/578/719/original/be4b9c7c35d56a40eb1b0a0118e38e51241afcf8.jpg','000/578/760/original/5467ae5cb12ff7d982384fce91e9836b5c6c437c.jpg']}
+,
+/* ── 추가 숙소 (2026-12-31) ── */
+{id:'zathanyeonwon',n:'자단연원',r:'제주',w:'서귀포시 안덕면 서광리',a:'제주특별자치도 서귀포시 안덕면 서광동로25번길 43',tel:'010-3499-3254',k:'독채',p:420000,b:600000,base:2,max:5,ex:30000,m:ALL,win:120,ci:'16:00',co:'11:00',f:['p','w','i'],pool:'실내 온수풀 3×9m, 24시간 약 33도, 추가 요금 없음',one:'돌담 안 동굴처럼 꾸민 실내풀과 잔잔한 연못.',why:['온수풀을 아무 때나 무료로 쓸 수 있어요','삼나무 마당과 연못이 돌담 안에 숨어 있어요'],note:['수심이 1.2m라 어린이는 안전 장비를 챙기세요','반려동물은 함께 갈 수 없어요'],im:['164/019/1e296290586fbe90836842e2c3581a57d9d0ee7a.jpg','254/932/e378b45092be9b51c903045e445593e6f32d8634.jpg','258/544/82c4e079b6cda21c8181b3bb820c6423b6f24c52.jpg','258/545/915a444c00573c29f3f82791bb1e0c8693376946.jpg']},
+{id:'mursten',n:'무스탄',r:'경기·인천',w:'경기 양평군 옥천면',a:'경기 양평군 옥천면 남한강변길 251',tel:'010-2144-2030',k:'독채',p:950000,b:950000,base:4,max:6,ex:50000,m:ALL,win:90,ci:'16:00',co:'11:00',f:['p','w'],pool:'미온수풀, 사계절',one:'벽돌 담장으로 둘러싼 남한강변의 독채.',why:['담장 안에 정원과 수영장이 있어 밖에서 보이지 않아요','나무와 돌로 마감한 거실이 차분해요'],note:['기준 4명부터예요','반려동물은 함께 갈 수 없어요'],im:['314/432/c6ee8e71972098e6dbbf7b8233eac4236308e608.jpg','314/431/e6d5d792c4272dc425670369c0a85d82be4a6323.jpg','311/873/ed4742cca8b9bcd4817e97364f5dd3b3674be93a.jpg','314/430/e59c9dc983a319a2b283537324cd1b1db18f5ba8.jpg']},
+{id:'u-retreat',n:'유리트리트',r:'강원',w:'강원 홍천군 서면',a:'강원 홍천군 서면 한서로 1468-55',tel:'033-433-2786',k:'풀빌라',p:280000,b:280000,base:2,max:6,ex:30000,m:ALL,win:90,ci:'15:00',co:'11:00',f:['p','w'],pool:'365일 미온수 개인 풀, 투숙객 전용 인피니티풀',one:'절벽과 계곡을 닮은 콘크리트 건축의 풀빌라.',why:['암반수와 소금으로 관리하는 개인 풀을 사계절 써요','계곡을 내려다보는 인피니티풀이 따로 있어요'],note:['인피니티풀은 운영 시기를 확인하세요','객실에 따라 최대 3~6명','반려동물은 함께 갈 수 없어요'],im:['364/361/8a7fe0c243f81b106ee54b69167f0cd9dbca4dc9.jpg','365/368/89c6eb74e16682a0541ecafc15415527a3d9d71f.jpg','364/364/91de1ad60c688d7d10a34f82390f0dad6047a388.jpg','365/355/41402e48af362a12ed21cd8101964f0f91ca9d4f.jpg']},
+{id:'arhu',n:'아르휴',r:'경상·부산',w:'경남 거제시 하청면 칠천도',a:'경남 거제시 하청면 칠천로 455-9',tel:'010-8000-3604',k:'독채',p:400000,b:400000,base:4,max:8,ex:20000,m:ALL,win:90,ci:'15:00',co:'11:00',f:['p','w','c'],pool:'바다 앞 개별 수영장, 온수 선택 시에도 무료',one:'야자수 너머로 수평선이 이어지는 섬 속 독채 세 동.',why:['세 동이 떨어져 있어 우리끼리만 지내요','온수와 전기그릴에 추가 요금이 없어요'],note:['온수는 예약할 때 옵션에서 골라야 해요','동에 따라 최대 6~8명','반려동물은 함께 갈 수 없어요'],im:['319/669/f1fcb289e0b43f6c0afa61a51d549d7d833ebf6d.jpg','319/670/e8e7b9a93af0c720e5f88426fd737af2f5a91113.jpg','586/348/6ca75921d396ef999a627e5819991e42422a8293.jpg','322/771/1b84fec5e427bc0a6ecac8a8d2770524c0db1339.jpg']},
+{id:'memory-maker',n:'기억의사원',r:'경기·인천',w:'경기 가평군 가평읍',a:'경기 가평군 가평읍 상지로 832-86',tel:'010-6832-2164',k:'독채',p:315000,b:350000,base:2,max:4,ex:50000,m:[4,5,6,7,8,9,10],win:90,ci:'15:00',co:'11:00',f:[],pool:'수락재 객실 수영장, 4~10월, 온수 없음',one:'깊은 산속, 옛 절의 길을 본떠 지은 콘크리트 쉼터.',why:['연못과 건물을 차례로 지나며 걷는 구조예요','능선과 구름이 내려다보여요'],note:['수영장 이용 조건은 수락재 객실 기준으로 안내돼 있어요. 다른 객실은 욕조와 스파를 확인하세요','반려동물은 함께 갈 수 없어요'],im:['440/284/f3979233a62e0c5abf6516e5342a563d204a1fbf.jpg','440/849/da3f9ccce60f5b252769d88741afee0a397e97ab.jpg','440/847/336d011b80ffe1c538bca3947aed8ea2a55d1e44.jpg','440/846/ea60e6c5a436ff7b0625029b313a345a060d9715.jpg']},
+{id:'orderly',n:'정연하다',r:'충청',w:'충북 증평군 증평읍',a:'충북 증평군 증평읍 율리 556-1',tel:'010-2656-5876',k:'독채',p:600000,b:800000,base:4,max:10,ex:0,m:ALL,win:0,ci:'15:00',co:'11:00',f:['p','w','i'],pool:'20평 실내 해수풀',one:'저수지를 내려다보는 미니멀한 집과 넓은 실내풀.',why:['물건을 모두 숨겨 넣어 눈에 걸리는 것이 없어요','거실 통창을 열면 저수지까지 이어져요'],note:['인원 추가 요금은 예약 페이지에서 확인하세요','고기 굽기는 실내 인덕션으로 해요'],im:['251/889/1d0f943b74db7541064f66cbca62500d1a0c0947.jpg','251/890/61e5a3902354c874ce43902220d59cbfff1536b0.jpg','257/134/82fbbb986eacae72096b45746a7b9231939a96ee.jpg','298/491/7e83e5de070d8c7924e96a5151ac8b185b82662e.jpeg']},
+{id:'dorang-de-ville',n:'도랑드빌레',r:'경상·부산',w:'경남 거제시 사등면',a:'경남 거제시 사등면 청포2길 64-13',tel:'010-5191-7484',k:'독채',p:600000,b:600000,base:4,max:6,ex:0,m:ALL,win:90,ci:'15:00',co:'11:00',f:['p','w'],pool:'빛이 드는 미온수풀, 추가 요금 없음',one:'바다 언덕 위, 몽돌을 닮은 둥근 집 세 채.',why:['반달 모양 처마 아래에서 바다와 노을을 봐요','세 동이 서로 보이지 않게 놓여 있어요'],note:['10~2월에 퇴실 날 아침까지 수영하려면 5만원이 추가돼요','연박하면 둘째 날부터 5만원 할인','반려동물은 함께 갈 수 없어요'],im:['263/397/98f2c894ec9a8e4f7af8d9953eab02214f0a2bda.jpg','263/406/f5c4341e12aecfc4012c558415312e8c1c9b3627.jpg','263/398/0c2505f9949a4f0ada07c25ab9c354ae73d6e199.jpg','263/404/5a1b84fbfcd952f29dd67b2b6ebad123ad6d01f3.jpg']},
+{id:'creamstone',n:'크림스톤',r:'경기·인천',w:'경기 가평군 상면',a:'경기 가평군 상면 돌아우길 101',tel:'010-5768-8809',k:'풀빌라',p:800000,b:800000,base:4,max:8,ex:50000,m:ALL,win:90,heat:[100000,'미온수 10만원'],ci:'15:00',co:'11:00',f:['p','w','i'],pool:'천창 아래 실내 수영장, 미온수는 선택',one:'천창에서 빛이 떨어지는 긴 실내 수영장.',why:['두 채만 있는 독립 풀빌라예요','날씨와 상관없이 실내에서 수영해요'],note:['아동과 영아 추가는 1인 3만원','반려동물은 함께 갈 수 없어요'],im:['267/132/7300dc476ec52ecc476b722f27a5805563ab357a.JPG','268/053/abce6d57014cebf4e0c3ad4b34834157f92e1007.JPG','268/054/dab5291b73b3c044b6e9a95ac1f7e7a65acdaa61.JPG','268/051/e55ad2b7de522bc16e0d97781b1ae3c04ad676c9.JPG']},
+{id:'namhae-villa',n:'남해별장',r:'경상·부산',w:'경남 남해군 서면',a:'경남 남해군 서면 남서대로 1803-95',tel:'010-2265-0502',k:'독채',p:490000,b:490000,base:2,max:4,ex:0,m:ALL,win:90,ci:'15:00',co:'11:00',f:['p','w'],pool:'바다 앞 10m 야외 수영장, 사계절',one:'서쪽 바다 바로 앞, 콘크리트 기둥 사이로 노을이 드는 집.',why:['거실, 수영장, 자쿠지가 모두 바다를 향해요','객실이 하나라 한 팀만 묵어요'],note:['미온수는 48시간 전에 신청해요. 5~6월 6만원, 다른 달은 요금이 달라요','자쿠지 미온수 5만원','반려동물은 함께 갈 수 없어요'],im:['248/837/20f7ba0fd7ee69024939efed2cd458ba7941cbbb.jpg','248/835/e0107dbfd979183af8df4fc14d0d5a1fa82abda3.jpg','575/436/4ed056ac692c8546abc6cc5a38fa6a000a7b6db6.jpg','248/838/31605734d25d1568a73517e1821ff4e1052c635e.jpg']},
+{id:'le-cabanon',n:'르 카바농',r:'제주',w:'제주시 애월읍',a:'제주특별자치도 제주시 애월읍 애월해안로 10-3',tel:'010-9856-1037',k:'독채',p:663000,b:780000,base:6,max:8,ex:0,m:[7,8,9,10],win:180,ci:'16:00',co:'11:00',f:['p'],pool:'9m 야외 수영장, 7~10월, 추가 요금 없음',one:'애월 바닷가, 지붕 아래 풀이 놓인 콘크리트 오두막.',why:['사우나와 자쿠지를 무료로 써요','다락에 턴테이블과 빔프로젝터가 있어요'],note:['수영장은 10월까지예요. 그 뒤에는 사우나와 자쿠지로 쉬어요','반려동물은 함께 갈 수 없어요'],im:['425/057/6ea087f3e7d35decdb5b9147d938d7bf8efa27f8.jpg','425/060/e1c113c2a2a69af05cbf20cec97fa4e01e4adc45.jpg','429/951/5c48e21957dd68ea634f6a6394a11b6bcea52570.jpg','425/063/8af9ce01162ab00f886bf63bccee41210cb96104.jpg']},
+{id:'mumuldagam',n:'머물다감',r:'경상·부산',w:'경북 포항시 북구 청하면',a:'경북 포항시 북구 청하면 서정리 412-1',tel:'010-7757-0989',k:'풀빌라',p:500000,b:500000,base:4,max:6,ex:50000,m:ALL,win:90,ci:'15:00',co:'11:00',f:['p','w','i'],pool:'천창이 있는 실내 수영장',one:'유리와 천창으로 빛이 쏟아지는 실내풀.',why:['벽으로 둘러싸여 바깥 시선이 닿지 않아요','전용 테니스장과 자쿠지가 있어요'],note:['수온과 온수 요금은 안내에 없으니 전화로 확인하세요','반려동물은 함께 갈 수 없어요'],im:['583/961/d198561ad80c12bc0685cf2ee7a812b9a667b96b.jpg','299/126/7ed514278a567194eb78b0c658bfe3fad1087232.jpeg','272/441/926ac495b879da5ff2f9bf142fb5023246e1c213.jpg','272/443/7ab2782ada4fba241b7e3b17981acb011072b196.jpg']},
+{id:'house-of-borderless',n:'보더리스',r:'제주',w:'서귀포시 대정읍 무릉리',a:'제주특별자치도 서귀포시 대정읍 무릉인향로14번길 8',tel:'010-2252-4997',k:'독채',p:800000,b:1000000,base:6,max:6,ex:0,m:ALL,u:1,win:90,heat:[100000,'온수 10만원'],ci:'16:00',co:'11:00',f:['p'],pool:'돌담 안 수영장, 온수는 선택',one:'둥근 하늘이 물에 비치는, 돌담 속 집.',why:['높은 돌담이 바깥을 완전히 가려요','집 한가운데가 하늘로 뚫려 있어요'],note:['6명 기준 독채예요','반려동물은 함께 갈 수 없어요'],im:['316/472/77da729a869962e9bde16b35d3e5b1689eb769a4.jpg','316/425/42a493fd0090023b17a333b37a7b58e6b8a252ed.jpg','316/372/a6947e22631b21ad26261292ade568a23e44ad75.jpg','316/473/50648e35740cdae8398998237b6765541d62d7f6.jpg']},
+{id:'terene-unmu',n:'테레네 운무',r:'강원',w:'강원 화천군',a:'강원 화천군 테레네 운무',tel:'070-8648-3674',k:'독채',p:1262250,b:1485000,base:8,max:8,ex:0,m:ALL,win:0,ci:'15:30',co:'11:00',f:['p','w'],pool:'야외 온수풀, 사계절(겨울 27~30도)',one:'북한강과 용화산을 내려다보는, 한 팀만의 리조트.',why:['400평 전체를 한 팀이 24시간 써요','노천탕, 사우나, 별채 라운지가 함께 있어요'],note:['8명 요금이에요. 여럿이 나누면 1인 약 16만원꼴이에요','비대면으로 운영해요','강풍이나 한파에는 풀을 못 쓸 수 있어요'],im:['450/179/560449279ec6b9689f6dcb5b60f6da354912085a.jpg','450/330/e8f14e7689e2703a02ddf1ae2962d894a471e7ff.jpg','596/247/880cf8073483bf89ac26ba083392071f5bf3c55a.jpg','450/180/da2b0cf09eb94a5ad46f0183ed6f120341d8276f.jpg']},
+{id:'grid-jeju',n:'그리드 제주',r:'제주',w:'서귀포시 대정읍',a:'제주특별자치도 서귀포시 대정읍 노을해안로 256-91',tel:'1688-7213',k:'독채',p:740000,b:740000,base:4,max:6,ex:0,m:ALL,win:90,heat:[50000,'미온수 1박 5만원'],ci:'15:00',co:'11:00',f:['p','w'],pool:'12m 야외 수영장, 사계절, 미온수 30~32도',one:'높은 담 안에 12m 풀이 길게 놓인 집.',why:['담이 높아 하늘만 보여요','미온수를 신청하면 24시간 유지돼요'],note:['반려동물은 함께 갈 수 없어요'],im:['431/169/768937e8ffddc9b1560270b8789c6e5fd7f350fe.jpg','431/165/c745da69cf2bbd20b60271178d9e7a5719d1c406.jpg','432/762/3a8e4c983bee97457aed63d4101c3831eb28b05a.jpg','431/172/ee531963f3ff16fff342350a91e59efc370a9e10.JPG']},
+{id:'slotide',n:'슬로타이드',r:'경상·부산',w:'경북 포항시 북구 흥해읍',a:'경북 포항시 북구 흥해읍 해안로 1824-1',tel:'010-6282-5727',k:'독채',p:500000,b:500000,base:2,max:8,ex:50000,m:ALL,win:90,ci:'15:00',co:'11:00',f:['p','w'],pool:'야외 온수풀, 겨울 약 32도, 추가 요금 없음',one:'오도리 바다 마을의 작은 성. 안쪽에 숨은 풀이 있어요.',why:['묵는 동안 온수가 계속 유지돼요','통창으로 마을이 보이는 실내 자쿠지가 있어요'],note:['밤 9시 이후에는 조용히 해 주세요','반려동물은 함께 갈 수 없어요'],im:['600/039/0c57b9ac118d55cefb35f5c931dae73d074c4509.JPG','430/548/14eb6fcd5b97f1834e04f68c699a08b09d0fa254.JPG','430/581/ac8e8856cbc44c99f524afa4c0ab4780611fb8be.JPG','429/902/09db11951f5a1154ff1b8d750957636b81062121.JPG']},
+{id:'seamarq-hotel',n:'씨마크 호텔',r:'강원',w:'강원 강릉시 강문동',a:'강원 강릉시 강문동 274-1',tel:'033-650-7000',k:'호텔',p:558800,b:558800,base:2,max:6,ex:0,m:ALL,win:0,ci:'',co:'',f:['w','i','r'],pool:'바다가 보이는 실내 수영장과 인피니티풀',one:'경포호와 동해 사이, 하늘과 이어지는 인피니티풀.',why:['2인 조식, 수영장, 사우나가 요금에 들어 있어요','객실과 수영장에서 모두 바다가 보여요'],note:['야외 풀은 계절에 따라 달라질 수 있어요','추가 인원은 조식과 부대시설을 포함해 현장 결제예요','반려동물은 함께 갈 수 없어요'],im:['573/349/40d2f84073f68ceb98eeceab3ee709c4ac69dbe7.jpg','250/882/1939122b140414356b4544fda47b10d224b87418.jpg','250/883/c64390cb5b0cda379ac2ef94a5229d159d756453.jpg','085/928/1dea0621a775d270978c3482cb17e8870b2bd65c.jpg']},
+{id:'gildosumdo',n:'길도섬도',r:'경상·부산',w:'부산 기장군 기장읍',a:'부산 기장군 기장읍 기장해안로 907',tel:'010-5083-0111',k:'독채',p:400000,b:400000,base:2,max:6,ex:50000,m:ALL,win:90,heat:[150000,'온수 1박 15만원'],ci:'15:00',co:'11:00',f:['p','c'],u:1,pool:'25m 긴 수영장, 온수 30~32도 선택',one:'콘크리트 벽 사이로 25m 물길이 이어지는 집.',why:['벽이 바깥을 가려 우리 속도로 쉴 수 있어요','아침 9시에 전복죽을 방으로 가져다줘요'],note:['길도 객실은 11~3월에 온수를 쉬어요','온수는 신청 후 쓰지 않아도 환불되지 않아요','반려동물은 함께 갈 수 없어요'],im:['450/357/43ef564447f282b73e087bb8247bd2369ee2f8bf.jpg','450/333/050c761d12dab3ef53ba6b8b950160b121a3f3dd.jpg','450/347/2ce6b6fbaf182f7fc83ded3f038b5898f5e535ae.jpg','450/349/f0cc29cb28edb5ff0cf84c166ffabccc9d971de3.jpg']},
+{id:'sagewood-hotel-hong-cheon',n:'세이지우드 호텔 홍천',r:'강원',w:'강원 홍천군 두촌면',a:'강원 홍천군 두촌면 광석로 898-160',tel:'1600-3886',k:'호텔',p:580000,b:580000,base:2,max:2,ex:30000,m:ALL,win:0,ci:'15:00',co:'11:00',f:['w','r'],pool:'온수 인피니티풀, 사계절',one:'해발 765m 숲속, 31개 객실뿐인 낮은 호텔.',why:['숲을 바라보는 온수 풀을 계절에 맞춰 데워요','요가룸, 피트니스, 식당이 안에 있어요'],note:['객실마다 인원이 달라요','반려동물은 함께 갈 수 없어요'],im:['573/348/fa831b8e4771512ab0fd3302873ac860f8a1f47d.jpg','561/112/3222e4190aaacdc8c9bda69355ce2fa3a8cba51a.jpg','561/031/979dceb1b073a0ecc05e9bf576b63bab601710cc.jpg','561/034/b4d970806a57852e12c5f994cc756efad1b15150.jpg']},
+{id:'villa-de-sel',n:'빌라드셀',r:'전라',w:'전남 신안군 압해읍',a:'전남 신안군 압해읍 무지개길 301',tel:'010-6531-0585',k:'풀빌라',p:552500,b:650000,pn:'풀빌라 타입 기준, 정가 65만원에서 15% 할인 표시',base:4,max:6,ex:0,m:ALL,win:90,ci:'15:00',co:'11:00',f:['p','w','i'],pool:'지붕과 폴딩도어가 있는 온수풀, 추가 요금 없음',one:'압해도 바다 앞, 물결처럼 휘어진 하얀 집.',why:['사람이 적은 해안이라 파도 소리만 들려요','바비큐 그릴도 무료예요'],note:['2인 객실은 297,500원부터인데 수영장이 있는지 꼭 확인하세요','온도를 따로 조절할 수는 없어요','반려동물은 함께 갈 수 없어요'],im:['398/123/1f7e26578d921c6babc16798e779c20bb4631d75.jpg','398/124/74f8fc43aa7973067d53361e4322ed957142e0dd.jpg','397/577/8fd7d1f2a51231f3e0728458e84f6a497bcaf7fa.jpg','400/427/722c3c0759b45457bea35bf7873634bf89a93dcc.jpg']},
+{id:'nuage',n:'누아제',r:'강원',w:'강원 강릉시 안현동',a:'강원 강릉시 하남길 323-1',tel:'010-4492-9898',k:'독채',p:382500,b:450000,base:4,max:5,ex:50000,m:[3,4,5,6,7,8,9,10,11],win:90,heat:[70000,'미온수 7만원'],ci:'15:00',co:'11:00',f:['p','c'],pool:'전용 야외 수영장, 3~11월, 미온수 30도 선택',one:'돌벽을 따라 수영장, 사우나, 자쿠지가 이어지는 집.',why:['A동과 B동이 완전히 나뉘어 있어요','물놀이 뒤 바로 자쿠지와 사우나로 들어가요'],note:['12~2월에는 수영장을 쉬어요','미온수는 하루 전에 신청해요','반려동물은 함께 갈 수 없어요'],im:['584/350/8393c1634399f60a4cf596ece6103b832d487741.jpg','575/814/09252456bccc1790526c2b43e8e06beba0d3e141.jpg','573/665/477fcd5a02653ed627bac96b6a509a5eb56c932e.jpg','575/765/f4fb5027da72e65817574d2405aaaa7b256a1d8e.jpg']},
+{id:'finisterre',n:'피니스테레',r:'제주',w:'서귀포시 남원읍 의귀리',a:'제주특별자치도 서귀포시 남원읍 남조로 296-21',tel:'010-9594-8515',k:'독채',p:495000,b:550000,base:4,max:8,ex:30000,m:ALL,u:1,win:90,ci:'16:00',co:'11:00',f:['p'],pool:'온수풀, 추가 요금 없음',one:'귤밭과 돌담 사이, 아무것도 안 해도 되는 집.',why:['조용한 의귀리 마을 안에 있어요','거실 통창 가득 귤밭이 보여요'],note:['반려동물은 함께 갈 수 없어요'],im:['372/268/609f712bda83b6db896741af9c07647c1f1255be.jpg','371/148/25a470de04f8510a0d710078cb507aca0f050764.JPG','365/835/ad9e95201adf49172d67a522ceb938e3a36c5747.jpg','371/152/b3c4f699358d214d929f729ab871aafe508e442a.JPG']},
+{id:'archive-daejin',n:'아카이브 대진',r:'강원',w:'강원 동해시 대진동',a:'강원 동해시 일출로 387',tel:'010-4312-7276',k:'풀빌라',p:390000,b:390000,base:3,max:5,ex:30000,m:ALL,u:1,win:0,ci:'15:00',co:'11:00',f:['p','c'],pool:'객실별 오션뷰 수영장과 자쿠지',one:'미드센추리 가구와 동해 일출이 있는 층별 객실.',why:['모든 객실에 바다를 보는 풀과 자쿠지가 있어요','턴테이블과 좋은 스피커로 음악을 들어요'],note:['객실에 따라 겨울에 미온수를 멈춰요(003호는 11~3월)','아동 추가는 1인 1만원'],im:['247/494/0ef0f6fa42aea240babf823859c5449b1c91bf1e.jpg','247/495/cf9ce98db4ad96f72fe0d84cee8b320284ca6feb.jpg','561/946/a4fe6a1de1d660bb4081dfb8e5c865af5542f677.jpg','200/473/2af638bf2ffbc45475cb37ac772f4fe520bb8686.jpg']},
+{id:'mi-lforet300',n:'밀포레300',r:'강원',w:'강원 횡성군 둔내면',a:'강원 횡성군 둔내면 화동삽교로 205',tel:'0507-1393-0448',k:'독채',p:500000,b:500000,base:2,max:4,ex:30000,m:[4,5,6,7,8,9,10,11],win:90,heat:[100000,'수영장 이용 10만원(시엘 객실)'],ci:'16:00',co:'12:00',f:['p'],pool:'시엘 객실 수영장, 4~11월',one:'해발 700m, 만 평 숲에 단 세 채.',why:['잣나무 숲길과 유리 온실에서 쉬어요','정오에 체크아웃해서 아침이 느긋해요'],note:['수영하려면 시엘 객실을 골라야 해요. 브륌은 자쿠지예요','반려동물은 함께 갈 수 없어요'],im:['563/807/300c3b2af2771414e9a4aaaff7e66fb10485613d.jpg','563/814/253a30f340e4e3797b39306ac1588d0905f2a34d.jpg','563/811/efa96a3e139f1bda7fbf570581c0f95ee0b0a533.jpg','563/817/4fc18f53ff7814929b0f3b5028cf1aabe5113011.jpg']},
+{id:'suwolga',n:'수월가',r:'제주',w:'제주시 한림읍 명월리',a:'제주특별자치도 제주시 한림읍 중산간서로 4601',tel:'010-4643-6676',k:'독채',p:560000,b:700000,base:4,max:8,ex:30000,m:ALL,u:1,win:90,ci:'15:00',co:'11:00',f:['p'],pool:'가려진 실외 온수풀과 노천탕',one:'달을 본뜬 하얗고 둥근 벽 속의 집.',why:['둥근 벽이 바깥 시선을 막아 줘요','노천탕과 다도 공간이 있어요'],note:['온수 요금은 안내에 없으니 확인하세요','반려동물은 함께 갈 수 없어요'],im:['250/400/e88afb418543525df5327cb3334e21907cf4f38d.jpg','250/401/a86eefe946648fd8ea61db0f6515411470d113db.jpg','221/601/d56fba6ccb896e6fbc7c3f7a186e149cb02ffbfd.jpg','456/278/e02a82cd3f3ee70bd28889f26d928831bc8242b3.jpg']},
+{id:'taeanhee',n:'태안히',r:'충청',w:'충남 태안군 근흥면',a:'충남 태안군 근흥면 용도로 318-14',tel:'010-7710-9477',k:'풀빌라',p:350000,b:350000,base:2,max:8,ex:50000,m:ALL,win:90,ci:'15:00',co:'11:00',f:['p','w','i','c'],pool:'실내 온수풀, 사계절 30~32도, 추가 요금 없음',one:'거실 옆 실내풀에서 서해 바다가 보여요.',why:['거실, 수영장, 잔디밭이 하나로 이어져요','온수가 요금에 들어 있어요'],note:['객실에 따라 최대 3~8명','반려동물은 함께 갈 수 없어요'],im:['435/204/ad069913c29c09f12fd3d6f004c7a036e79b1c5f.jpg','435/202/e224a75230e469942d48bb0749a94d3e9dcb10c6.jpg','437/522/5780be74adecd5bfac1020e627d01f8d5dc09090.jpg','435/178/ca1b81a5c635da014a17401c13e9323ad977c9dc.jpg']},
+{id:'mereposer',n:'므흐뽀제',r:'경기·인천',w:'경기 양평군 옥천면',a:'경기 양평군 옥천면 사기점길 74',tel:'010-5752-8273',k:'풀빌라',p:300000,b:500000,base:2,max:8,ex:50000,m:ALL,u:1,win:180,heat:[100000,'미온수 4시간 10만원, 그 이상 15만원'],ci:'15:00',co:'11:00',f:['p','c'],pool:'산이 보이는 수영장, 미온수는 선택',one:'산자락을 바라보는 프로방스풍 돌집.',why:['스파와 사우나로 몸을 데울 수 있어요','좁은 골목 같은 길이 객실을 나눠 줘요'],note:['객실에 따라 최대 4~8명','반려동물은 함께 갈 수 없어요'],im:['375/681/c6634c399c154e707761dfdef01b192ddad89763.jpg','375/804/580472ca53061eb1bdbbf58f0743569318550374.jpg','375/800/e5f743a5cfd96df8afec6893b180087624b8bd18.jpg','375/797/92176b51c67054300922c026279a68b763bf73cc.jpg']},
+{id:'bonus-track',n:'보너스트랙',r:'제주',w:'서귀포시 남원읍',a:'제주특별자치도 서귀포시 남원읍 남조로 296-17',tel:'010-2501-1311',k:'독채',p:405000,b:450000,base:4,max:6,ex:30000,m:[4,5,6,7,8,9,10,11],win:90,ci:'16:00',co:'11:00',f:['p'],pool:'온수풀, 4~11월',one:'귤밭 높이에 맞춰 낮게 지은 노출 콘크리트 집.',why:['들어서면 귤밭부터 보여요','꾸밈 없는 콘크리트와 빛이 편안해요'],note:['12~3월에는 온수풀을 쉬어요','반려동물은 함께 갈 수 없어요'],im:['423/544/1dd92f74ad5961f5b506b8c6e6913d7a8c876d93.jpg','423/201/6636e2d7b948e40d410d1c941b5b07376058873e.jpg','458/121/cc340a02a227cf08f69dbbd769d74c97b0b33256.jpg','424/474/eddf040073c7d251efe96554a916a32f13c70545.jpg']},
+{id:'moondongsasaek',n:'문동사색',r:'경상·부산',w:'부산 기장군 일광읍',a:'부산 기장군 일광읍 일광로 799-54',tel:'010-8581-2024',k:'독채',p:280000,b:350000,base:2,max:4,ex:50000,m:ALL,um:[12,1],win:90,heat:[100000,'미온수 10만원(6~8월은 5만원)'],ci:'15:00',co:'11:00',f:['p','w','c'],pool:'개인 정원의 미온수풀과 노천탕, 사계절',one:'기장 바다를 내려다보는 두 객실. 객실마다 정원이 있어요.',why:['노천탕에서 바다를 보며 몸을 녹여요','객실이 둘뿐이라 조용해요'],note:['12~1월 한파 때는 수영장 운영을 문의하세요','반려동물은 함께 갈 수 없어요'],im:['233/851/599d1aafb93f4936022c2dc31f493370294f1844.jpg','233/858/ac4a8ee63970d6b243dcd04d882e7617881c8213.jpg','250/040/5bcee2417eaaddfa46a565e972ac02873e820e0e.jpg','250/043/30eaf046fd164629a45c9b51ee39af7a92c5ccab.jpg']},
+{id:'onone',n:'온원',r:'경기·인천',w:'경기 안산시 대부도',a:'경기 안산시 단원구 집너머길 30-29',tel:'010-2983-9489',k:'독채',p:392000,b:490000,base:4,max:6,ex:40000,m:ALL,u:1,win:0,heat:[100000,'온수 10만원'],ci:'15:00',co:'11:00',f:['p','c'],pool:'집을 감싸는 곡선 수영장, 온수는 선택',one:'둥근 선이 수영장까지 이어지는 대부도 집.',why:['곡선 벽이 마당을 포근히 감싸요','서울에서 가까운 섬이에요'],note:['11~3월 온수풀은 상황에 따라 달라져요','반려동물은 함께 갈 수 없어요'],im:['398/633/f6733eee10f5639bf0e32da25bf4e704cd022e57.jpg','398/637/239b87837941c6b8c59746e8e29433b76434a59a.jpg','398/679/73f03003bb822b5f294d76c1c3fde21e58860a0b.jpg','398/634/00fd080e6f7a3893312993a737885449983254f5.jpg']},
+{id:'stay-oohhoo',n:'스테이 오후',r:'제주',w:'제주시 구좌읍 상도리',a:'제주특별자치도 제주시 구좌읍 상도로 24',tel:'1670-4123',k:'독채',p:450000,b:450000,base:4,max:8,ex:30000,m:ALL,min:2,win:0,ci:'16:00',co:'11:00',f:['p','w','i'],pool:'실내 온수풀, 사계절',one:'천창 아래 실내풀과 족욕탕이 있는 두 채의 집.',why:['겨울에는 닫고 여름에는 열어 쓰는 온수풀이에요','족욕탕에서 여행 피로를 풀어요'],note:['2박 이상만 예약할 수 있어요','온수 요금은 예약 페이지에서 확인하세요'],im:['249/989/bd37a58d88580878224f4e353f62ab4dee1c3556.jpg','199/927/b96cfb299d966269055baaeb346cb98388c03d29.jpg','249/990/01c4690ce0bfb06d9bdbf0336f549137f419ecbc.jpg','198/802/bfde5fe496e4d990acacec841466b778fb0de91c.jpg']},
+{id:'sanon-jandn',n:'산온: 잔등',r:'경기·인천',w:'경기 양평군 강하면',a:'경기 양평군 강하면 동오리 496',tel:'010-2523-5799',k:'독채',p:351120,b:438900,base:2,max:4,ex:0,m:ALL,win:0,ci:'16:00',co:'11:00',f:['p','w','c'],pool:'너머동 야외 미온수풀, 사계절',one:'산 능선이 감싼 집. 풀에 떠서 숲을 봐요.',why:['너머동은 수영장, 아래동은 큰 실내 욕조가 있어요','통창 밖이 온통 나무예요'],note:['수영하려면 너머동을 고르세요','설 연휴에는 2박만 받아요'],im:['184/350/f691adaf7645fd0cd7c77cc33e091454c9b7c213.jpg','184/884/8d4566b88ae157ddb9bd3f296851c446598c5945.jpg','249/254/23631a8cbf746eb8b78b985681f7dc4f878b9827.jpg','184/351/e66fc0adeee40778dfdfbad83301517febf65834.jpg']},
+{id:'mugok',n:'무곡',r:'전라',w:'전북 무주군 설천면',a:'전북 무주군 설천면 원심곡길 34-40',tel:'010-9813-3421',k:'독채',p:288000,b:360000,base:2,max:4,ex:50000,m:[4,5,6,7,8,9,10],win:120,heat:[50000,'미온수 5만원'],ci:'15:30',co:'11:00',f:['p','c'],pool:'객실별 야외 수영장, 4~10월, 미온수 32~34도 선택',one:'수행자들이 머물던 산골에 지은 고요한 흙빛 마을.',why:['객실마다 풀과 실내 자쿠지가 있어요','아침에 죽 한 상을 받을 수 있어요'],note:['11~3월에는 수영장을 쉬고 자쿠지와 사우나를 써요','사우나는 전화로 예약해요','반려동물은 함께 갈 수 없어요'],im:['449/575/525328951d654a1f9a63ecbc8e531f6edf6cc013.jpeg','449/573/d72d69a2f90c7f89f374ae6a75dae51d4565d834.jpeg','366/943/dfbe94b90f8c06fdb339f414005c22ec5dc1bb1a.jpg','449/572/12623b3a93a0b3580d153e895acf638a4ba9f90f.jpeg']},
+{id:'goyodam',n:'고요담',r:'경상·부산',w:'경남 밀양시 무안면',a:'경남 밀양시 무안면 내진1길 27-7',tel:'010-4474-0630',k:'독채',p:360000,b:400000,base:4,max:6,ex:0,m:ALL,u:1,win:90,heat:[100000,'미온수 10만원'],ci:'15:00',co:'11:00',f:['p','c'],pool:'야외 수영장, 미온수는 선택',one:'어두운 나무로 마감해 풍경만 또렷한 집.',why:['산을 병풍처럼 두른 시골 마을이에요','비워 낸 공간이라 눈이 편해요'],note:['미온수는 당일 신청이 안 돼요','반려동물은 함께 갈 수 없어요'],im:['460/987/dc10d18f16f43f40c08ca7ce50262f8f44dced27.jpg','460/989/71b92410462d65ca08fd3cc71ea8418793925681.jpg','460/993/0ef860857af8c8c6c2b144526d69fc37dc358661.jpg','460/990/16e7e193d55f622dc9410b67b5ca5b14a1e36353.jpg']},
+{id:'allegra-jeju',n:'알레그라 제주',r:'제주',w:'제주시 애월읍',a:'제주시 애월읍 알레그라 제주',tel:'010-3904-0926',k:'독채',p:562500,b:750000,base:4,max:8,ex:0,m:ALL,u:1,win:0,heat:[100000,'온수 10만원'],ci:'16:00',co:'11:00',f:['p'],pool:'전용 야외 수영장과 넓은 실내 자쿠지',one:'바다와 오름 사이, 소나무 숲을 보는 하얀 집.',why:['숲을 향해 열린 풀에서 노을을 봐요','자쿠지가 커서 겨울에도 물에서 놀 수 있다는 후기가 있어요'],note:['추가 인원은 성인 1인 5만원이에요. 기준 인원은 예약 페이지에서 확인하세요'],im:['604/104/5edd498ff73f3886f25d774d6ec97f1e2cc0d157.png','604/092/d3ef2a3fa93b15150c87b36d32a9f2b7221a8b7b.png','604/010/0d4bc1316aa82e79444e8a44abdc3b7115992bc9.jpg','604/094/f7f9d66533bcd2a988aa2f887254e53ee0aa1257.png']},
+{id:'stay1meter',n:'스테이1미터',r:'제주',w:'제주시 한경면 용수리',a:'제주특별자치도 제주시 한경면 용수1길 89-15',tel:'010-7249-8081',k:'독채',p:360000,b:400000,base:4,max:4,ex:0,m:[7,8,9],win:0,ci:'16:00',co:'11:00',f:['p','c'],pool:'들판 위 야외 수영장, 7~9월',one:'억새밭 위에 1m 떠 있는 집. 차귀도가 보여요.',why:['사방이 들판이라 시야가 트여 있어요','노천탕과 루프탑이 있어요'],note:['수영장은 7~9월에만 열어요','반려동물은 함께 갈 수 없어요'],im:['249/849/78323897088e28fc9aa5915922f888559d103b89.jpg','249/850/20c2fd663311355121a10bd0c2f0c2ac3a6a3cde.jpg','454/897/764db9e26649ee0efadb969a5d7aa9d8e78d0f47.jpg','249/851/cb929463d769a778a29cb14d79646370186912c8.jpg']},
+{id:'yasodd',n:'야소디디',r:'경상·부산',w:'경남 통영시 산양읍',a:'경남 통영시 산양읍 금평길 132',tel:'010-9318-0571',k:'풀빌라',p:300000,b:300000,base:2,max:3,ex:0,m:ALL,u:1,win:0,ci:'15:00',co:'11:00',f:['p','c'],pool:'객실별 야외 미온수풀, 6~8월 무료',one:'세 산에 둘러싸인 마을, 하얀 담 안의 풀.',why:['담장으로 객실을 나눠 조용해요','로컬 카페 원두를 웰컴 선물로 줘요'],note:['4~5월 미온수는 5만원이에요. 다른 달은 확인하세요'],im:['193/026/928ac4babb0a1ae4f8f6ab2d208c2898f69dc010.jpg','251/105/936d1b4087788d329a7f182851e732b593b16fe3.jpg','251/109/306f764a27151724550621d0bd3c2d6b50e9d8c6.jpg','193/025/dfe7a2c5c2550720d2ad92d8be7657c03ffe852b.jpg']},
+{id:'sigigongchu',n:'시기공추',r:'충청',w:'충북 진천군 진천읍',a:'충북 진천군 진천읍 원동길 131-84',tel:'010-9643-1207',k:'독채',p:336000,b:480000,base:2,max:4,ex:0,m:ALL,win:0,ci:'15:00',co:'11:00',f:['p','w','c'],pool:'야외 온수풀, 사계절 29~34도',one:'통창으로 계절이 들어오는 집과 사계절 온수풀.',why:['언제 가도 따뜻한 물이 채워져 있어요','웰컴 와인을 준비해 줘요'],note:['반려동물은 함께 갈 수 없어요'],im:['126/213/2968201d2381f0aa37fc57db012d1781973003df.jpg','250/249/bce945feb04e80493f2296e1a2bf538ad1eb66bf.jpg','250/250/2e5522e749220cb788d66891285d2dca00903d03.jpg','126/212/c03ae06f6fc5c50a681a2a93aa18b4ca804d79e3.jpg']},
+{id:'re-pause',n:'리포즈',r:'강원',w:'강원 홍천군 북방면',a:'강원 홍천군 북방면 노일로38번길 12-17',tel:'010-8436-2282',k:'독채',p:600000,b:600000,base:2,max:6,ex:80000,m:ALL,u:1,win:90,ci:'15:00',co:'11:00',f:['p'],pool:'야외 수영장과 사계절 실내 대형 자쿠지',one:'물안개 피는 노일강 곁, 단정한 48평 독채.',why:['실내 자쿠지는 사계절 쓸 수 있어요','덱과 정원이 막힘없이 이어져요'],note:['야외 수영장의 겨울 운영은 확인하세요','만 12세 이하 추가는 4만원','반려동물은 함께 갈 수 없어요'],im:['599/964/0b29f60f422c737353badf847b9fd5b9dd0483f7.jpg','603/285/5a811817dcb651d082eca8c74b63e63469ad5141.jpg','599/962/c0a7dd846d9c1a46316203b0f73e619854dba407.jpg','599/961/61f95fbe496052241e889a718fa9009eaa480a81.jpg']},
+{id:'gosari-garden',n:'고사리정원',r:'경기·인천',w:'인천 강화군 화도면',a:'인천 강화군 화도면 해안남로 2880-20',tel:'010-4631-9983',k:'독채',p:384000,b:480000,base:4,max:8,ex:30000,m:[4,5,6,7,8,9,10],win:90,ci:'15:00',co:'11:00',f:['p','c'],pool:'바다를 보는 야외 수영장, 4~10월, 온수 없음',one:'숲과 강화 바다를 창 가득 담은 하얀 집.',why:['사방이 창이라 빛과 숲이 가까워요','핀란드 사우나가 새로 생겼어요'],note:['11~3월에는 수영장을 쉬어요','반려동물은 함께 갈 수 없어요'],im:['597/314/2c2f45e3e6fa258e81d58a456dd0e7b16b268bd3.jpg','596/319/bfb99c4fc921e9b3b5b28c6a7b8789c8ab87c945.jpg','597/313/b3572f4bf5e0027b4cf0dd4b343a1cc37acd4c0a.jpg','584/164/ded9a47dd2b2e89a002843b8cd21d30a40923326.jpg']},
+{id:'narobuteo',n:'나로부터',r:'강원',w:'강원 강릉시 안현동',a:'강원 강릉시 해안로 663-77',tel:'010-7378-3556',k:'풀빌라',p:320000,b:320000,base:2,max:3,ex:50000,m:ALL,win:0,heat:[100000,'수영장 이용 1일 10만원(7~8월 무료)'],ci:'15:00',co:'11:00',f:['p','w','c'],pool:'객실별 미온수풀 34~35도, 사계절',one:'순긋해변에서 걸어서 3분, 이국적인 하얀 마당.',why:['신청하면 물을 새로 갈아 채워 줘요','객실이 셋뿐이에요'],note:['신청하지 않으면 풀은 바라보는 용도예요','미온수는 오후 4시부터 밤 9시까지','반려동물은 함께 갈 수 없어요'],im:['225/198/3a5942b6356f0962c6ed2d984a55f9b990b22b27.jpg','249/845/712c9bb2d5675f9c4a72e6cb760a053d092bd13b.jpg','564/940/bbbfe2cb4dbf021973b8b5223cfbbbaa53a5a3b2.jpg','249/846/e3ecf26fdb2c82d490b8494ce73247479bd2fff3.jpg']},
+{id:'foreb',n:'포레브',r:'경기·인천',w:'경기 가평군 상면',a:'경기 가평군 상면 임초밤안골로 199-3',tel:'010-8240-7631',k:'독채',p:624000,b:780000,base:2,max:8,ex:0,m:[4,5,6,7,8,9,10,11],win:120,heat:[150000,'온수풀 15만원(오후 3~6시)'],ci:'15:00',co:'11:00',f:['p'],pool:'정원 속 전용 수영장, 온수풀 4~11월',one:'수국 정원이 둘러싼 풀과 산세가 보이는 집.',why:['2,400평에 세 집뿐이라 넓게 써요','자쿠지를 무료로 써요'],note:['집에 따라 최대 4~8명','반려동물은 함께 갈 수 없어요'],im:['564/305/21115b9892b44a14882d286cdd2c820faf9281bd.jpg','564/600/0735f431d49a6b572e92f90649bb765d904e9fdd.jpg','620/504/a495d77fc0c8a741b28ae05a51fb8b649248dd31.jpg','255/074/c1c91d0a6372fa7c7a6b0ec2a74436b1ea777b87.jpg']},
+{id:'budeul-dowon',n:'버들도원',r:'강원',w:'강원 춘천시 서면',a:'강원 춘천시 서면 납실길 63-5',tel:'010-6665-7748',k:'풀빌라',p:350000,b:350000,base:2,max:4,ex:30000,m:ALL,u:1,win:90,heat:[50000,'온수 5만원'],ci:'15:00',co:'11:00',f:['p','c'],pool:'유리 폴딩도어가 있는 객실 수영장',one:'버드나무와 물소리가 있는 정원 속 객실 세 곳.',why:['유리문을 열면 정원이 바로 이어져요','버들숲과 버들정원을 산책해요'],note:['겨울에는 정원의 물 장치를 멈춰요','반려동물은 함께 갈 수 없어요'],im:['246/804/30a38aff9ea99c6d7d02aba7fd6507d2b28ce557.jpg','242/910/71e07b3424563119866241c7e1bdfb3c861f4eb9.JPG','243/111/02c6481ac0ebb1d7dea7d042795186036eac4f53.JPG','246/806/e5ee73de66b6409b9f11a1f76d03ee9682f2822b.jpg']},
+{id:'pierre',n:'피에르',r:'경기·인천',w:'경기 용인시 처인구 모현읍',a:'경기 용인시 처인구 모현읍 곡현로485번길 31-7',tel:'010-3542-8138',k:'풀빌라',p:405000,b:450000,base:2,max:6,ex:30000,m:ALL,u:1,win:180,heat:[100000,'수영장 이용 10만원'],ci:'15:00',co:'11:00',f:['p'],pool:'A타입 전용 수영장, 오후 3~9시',one:'돌과 흰 벽, 조용한 물빛만 남긴 집.',why:['A타입은 1층 풀과 정원을 혼자 써요','서울에서 가까워요'],note:['B타입만 예약하면 수영장을 쓸 수 없어요','반려동물은 함께 갈 수 없어요'],im:['575/908/85865c3f078150772b527868491718890d4d9aec.jpg','562/083/15d86016afb461ab44949e46eeca97de5626a2dc.jpg','575/909/c4a04cf29968e96554b44abf0da30a5d693f9c9a.jpg','575/913/60a64b92f72e94e2986fbf182c87db25fe75828c.jpg']},
+{id:'stlife-namhae',n:'스트라이프 남해',r:'경상·부산',w:'경남 남해군 서면',a:'경남 남해군 서면 남서대로 1965-60',tel:'010-7373-6350',k:'독채',p:360000,b:360000,base:2,max:5,ex:30000,m:ALL,u:1,win:0,ci:'15:00',co:'11:00',f:['p','c'],pool:'바다와 맞닿은 14m 수영장과 노천탕',one:'분홍 줄무늬 벽 너머로 남해 노을이 지는 집.',why:['수영장 바로 앞이 바다예요','LP로 음악을 들으며 쉬어요'],note:['미온수는 추가 요금이 있고 당일에 정할 수 있어요','미온수 가동은 오후 3~6시예요'],im:['600/395/0ec67dad3bae66303c2fa6c796081e6882789571.jpg','196/676/0d9770c32c8bcfc7c25e56edc0f788114bf22230.jpg','196/677/6942e1f3be67005c7dcefc3162558f16767266bf.jpg','251/710/ecc9c39014e90ca235bee57d174fcbdd5007895b.jpg']},
+{id:'apres-toi',n:'아프레투아',r:'경기·인천',w:'경기 용인시 수지구',a:'경기 용인시 수지구 동천로449번길 10-6',tel:'031-263-0225',k:'풀빌라',p:324000,b:360000,base:2,max:4,ex:50000,m:ALL,win:60,heat:[50000,'미온수 5만원, 온수 10만원'],ci:'15:00',co:'11:00',f:['p','w','c'],pool:'빌라별 야외 수영장, 사계절 온수 선택',one:'유럽 골목 같은 길로 이어진 빌라 네 채.',why:['빌라마다 풀과 정원이 따로 있어요','도심에서 가까운데 번잡하지 않아요'],note:['온수 취소는 3일 전까지만 돼요','반려동물은 함께 갈 수 없어요'],im:['260/880/9e31242124c7c90096726e051aff3639b5ffd649.jpg','600/604/c20a736943edfea4a9db4ee2cf48257111b6acf8.png','600/606/464629c4f9dd98483f9480de68adb8d106b96121.png','260/883/bdd403cdbc2db5d25492a64845457b6e5c75987d.jpg']},
+{id:'staybirot',n:'스테이 비롯',r:'충청',w:'충북 옥천군 군서면',a:'충북 옥천군 군서면 장령산로 473',tel:'010-7775-6825',k:'풀빌라',p:239000,b:239000,base:2,max:4,ex:40000,m:ALL,u:1,win:90,heat:[60000,'미온수 6만원'],ci:'15:00',co:'11:00',f:['p','c'],pool:'객실별 야외 수영장, 미온수는 선택',one:'장령산 아래, 여백처럼 하얀 집.',why:['계곡 소리가 들려요','1층 자쿠지에서 통창 풍경을 봐요'],note:['미온수는 전날까지 신청하고 밤 8시까지예요','반려동물은 함께 갈 수 없어요'],im:['249/745/77ce2ca78f79cbd7f586f020294c22b3db2a60f6.jpg','249/744/3148d32c48631d0d85d2ac618a2d63dedc79931b.jpg','221/206/c9011c2481bd26087d9246aabd1dc19efa281dec.jpg','221/207/dee005a7fac4f491a592759e4cd6e1c4b1a4aa2c.jpg']},
+{id:'seeyoulim',n:'시유림',r:'경기·인천',w:'인천 옹진군 선재도',a:'인천 옹진군 영흥면 선재로 117-60',tel:'010-4328-0758',k:'풀빌라',p:290000,b:290000,pn:'가장 낮은 요금은 수영장이 빠진 조건일 수 있어요',base:2,max:6,ex:30000,m:ALL,u:1,win:90,ci:'15:00',co:'11:00',f:['p','i','c'],pool:'실내 미온수풀 29~30도 무료, 더 따뜻하게는 5만~8만원',one:'썰물 때 바닷길이 열리는 섬의 차분한 집.',why:['29~30도 미온수가 기본이에요','목섬까지 바닷길을 걸을 수 있어요'],note:['"수영장 제외" 요금이 따로 있으니 객실 이름을 꼭 확인하세요','반려동물은 함께 갈 수 없어요'],im:['416/880/b9d398bca7d24b645d4f2e8f7b662d4ddc770f2f.jpg','397/337/50dd532b2cd081e29892f90569e06ae331316743.jpg','339/618/58356b966a90bec0f8a1eb502edf3866d7abb1b8.jpg','397/336/fdd07ddd1f4585d520271c63c33ac4657573d966.jpg']},
+{id:'byeollyangyeonga',n:'별량연가',r:'전라',w:'전남 순천시 별량면',a:'전남 순천시 별량면 진목길 4-12',tel:'010-2371-1160',k:'독채',p:229000,b:229000,base:2,max:4,ex:30000,m:[5,6,7,8,9],win:0,ci:'15:00',co:'',f:['p','c'],pool:'야외 온수풀, 5~9월, 추가 요금 없음',one:'너른 논과 대숲 사이, 햇살 가득한 독채.',why:['온수풀과 실내 자쿠지가 모두 무료예요','대나무 숲 바람 소리가 들려요'],note:['10~4월에는 수영장을 쉬고 자쿠지를 써요','체크아웃 시간은 숙소에 확인하세요'],im:['208/946/db31db00d09c5cacd71f950bd4489afc40edbeee.jpg','252/012/05d785d339da8963dc5a0062277a40ed412a8e10.jpg','252/014/11be1e028be194da4645a8c002c91b108d6112dc.jpg','252/013/0b9ec17a512db87cf7f74ea57fcb55534e697b06.jpg']}
+];
+const REG=['전체','경기·인천','강원','충청','전라','경상·부산','제주'];
+const OPT=[['p','객실 전용 수영장'],['w','겨울에도 수영'],['i','실내 수영장'],['r','리조트·호텔'],['c','40만원 이하'],['d','반려동물']];
+
+/* ── 상태 ── */
+const $=i=>document.getElementById(i),by=id=>S.find(s=>s.id===id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const won=n=>n.toLocaleString('ko-KR')+'원';
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dt=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return ymd(d)};
+const gap=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
+const kd=s=>{const d=dt(s);return `${d.getMonth()+1}월 ${d.getDate()}일(${'일월화수목금토'[d.getDay()]})`};
+const today=()=>ymd(new Date());
+let q=load('ws-q',{in:'',out:'',g:2}),fav=load('ws-fav',[]),trips=load('ws-trips',[]),reg='전체',opt=new Set,cur=null,heatOn=true,show=24,find='',C=null;
+if(q.in&&q.in<today())q.in=q.out='';
+const img=(p,w)=>`https://images.stayfolio.com/system/pictures/images/${p.includes('original')?p:'000/'+p.replace(/\/(?=[^/]+$)/,'/original/')}?d=${w}&q=75`;
+for(const s of S)if(s.b>s.p&&!s.pn)s.pn=`정가 ${won(s.b)}에서 ${Math.round((1-s.p/s.b)*100)}% 할인 표시`;
+const um=s=>s.um||(s.u?[11,12,1,2,3]:[]);
+const link=s=>`https://www.stayfolio.com/findstay/${s.id}?adult_cnt=${q.g}`+(q.in&&q.out?`&check_in=${q.in}&check_out=${q.out}`:'');
+
+/* ── 조각 ── */
+const heart=s=>`<button class="heart" data-fav="${s.id}" aria-pressed="${fav.includes(s.id)}" aria-label="${s.n} 찜"><svg viewBox="0 0 24 24"><path d="M12 20.500S3.500 15.500 3.500 9.300A4.700 4.700 0 0 1 12 6.600a4.700 4.700 0 0 1 8.500 2.700c0 6.200-8.500 11.200-8.500 11.200Z"/></svg></button>`;
+const gal=(s,w,big)=>`<div class="gal"><div class="sc" tabindex="0" aria-label="${s.n} 사진">${s.im.map((p,i)=>`<${big?'div':`button data-open="${s.id}"`}><img src="${img(p,w)}" alt="${s.n} 사진 ${i+1}" ${i||!big?'loading="lazy"':''} decoding="async"></${big?'div':'button'}>`).join('')}</div>${big?'':heart(s)}<button class="arr p" aria-label="이전 사진">‹</button><button class="arr n" aria-label="다음 사진">›</button><span class="cnt">1 / ${s.im.length}</span></div>`;
+const swim=s=>{if(!q.in)return[1,s.pool];const mo=dt(q.in).getMonth()+1;if(!s.m.includes(mo))return[0,`${mo}월은 수영장 휴장: ${s.pool}`];return um(s).includes(mo)?[0,`${mo}월 운영은 숙소에 확인: ${s.pool}`]:[1,`${mo}월 수영 가능: ${s.pool}`]};
+const card=s=>{const[ok,t]=swim(s);return `<article class="card">${gal(s,800)}<button class="t" data-open="${s.id}"><h3>${s.n}</h3><span class="where">${s.w}, 최대 ${s.max}명</span><p class="one">${s.one}</p><span class="swim ${ok?'':'no'}">${t}</span><span class="price">${won(s.p)}부터 <small>1박</small></span></button></article>`};
+
+const dateBox=()=>{const n=q.in&&q.out?gap(q.in,q.out):0;return `<span><small>체크인</small>${q.in?`<b>${kd(q.in)}</b>`:'<b class="e">날짜 선택</b>'}</span><i>${n?n+'박':'며칠?'}</i><span><small>체크아웃</small>${q.out?`<b>${kd(q.out)}</b>`:'<b class="e">날짜 선택</b>'}</span>`};
+
+/* ── 목록 ── */
+const draw=()=>{
+ const y=scrollY,box=$('list');box.style.minHeight=box.offsetHeight+'px';
+ let L=S.filter(s=>(reg==='전체'||s.r===reg)&&[...opt].every(o=>o==='c'?s.p<=400000:s.f.includes(o))&&s.max>=q.g&&(!find||(s.n+s.w+s.a+s.r).replace(/\s/g,'').toLowerCase().includes(find)));
+ const o=$('sort').value;if(o!=='r')L=[...L].sort((a,b)=>o==='l'?a.p-b.p:b.p-a.p);
+ $('count').textContent=`숙소 ${L.length}곳`;
+ $('more').hidden=L.length<=show;$('more').textContent=`숙소 ${Math.min(24,L.length-show)}곳 더 보기`;
+ $('list').innerHTML=L.slice(0,show).map(card).join('')||`<div class="none">조건에 맞는 숙소가 없어요.<button class="btn ghost" id="reset">조건 지우기</button></div>`;
+ $('regions').innerHTML=REG.map(r=>`<button class="chip" data-reg="${r}" aria-pressed="${r===reg}">${r}</button>`).join('');
+ $('opts').innerHTML=OPT.map(([k,t])=>`<button class="chip" data-opt="${k}" aria-pressed="${opt.has(k)}">${t}</button>`).join('');
+ $('dates').innerHTML=dateBox();$('gn').textContent=q.g+'명';
+ box.style.minHeight='';const lack=y+innerHeight-document.documentElement.scrollHeight;if(lack>0)box.style.minHeight=box.offsetHeight+lack+'px';if(scrollY!==y)scrollTo(0,y);
+};
+const side=()=>{
+ $('sn').textContent=fav.length||'';$('bn').textContent=trips.length||'';
+ $('savedlist').innerHTML=fav.map(by).filter(Boolean).map(card).join('')||'<div class="none">사진 위 하트를 누르면 여기에 모여요.</div>';
+ $('trips').innerHTML=[...trips].sort((a,b)=>a.in<b.in?-1:1).map(t=>{const s=by(t.id);if(!s)return'';const n=gap(today(),t.in);return `<div class="trip"><img src="${img(s.im[0],320)}" alt=""><div><h3>${s.n}</h3><div>${kd(t.in)} ~ ${kd(t.out)}</div><div class="where">${gap(t.in,t.out)}박, ${t.g}명${n>=0?`, ${n?n+'일 남음':'오늘 체크인'}`:', 지난 여행'}</div><div class="st ${t.no?'ok':''}">${t.no?'예약 확정 '+esc(t.no):'예약 진행 중'}</div></div><form class="f" data-no="${t.k}"><input id="no-${t.k}" aria-label="예약번호" placeholder="예약번호를 적으면 확정으로 바뀌어요" value="${esc(t.no||'')}"><button class="btn ghost">저장</button></form><div class="l"><a href="${t.url}" target="_blank" rel="noopener">예약 페이지</a><button data-open="${s.id}">숙소 정보</button><button data-del="${t.k}">목록에서 삭제</button></div></div>`}).join('')||'<div class="none">예약 페이지로 이동하면 여기에 기록돼요.</div>';
+};
+const redraw=()=>{save('ws-q',q);draw();side();if(cur&&$('detail').open)foot();if($('book').open)bookView()};
+
+/* ── 상세 ── */
+const foot=()=>{const s=cur;$('ft').innerHTML=`<div class="price">${won(s.p)}부터<small>${q.in&&q.out?`${kd(q.in)}, ${gap(q.in,q.out)}박, ${q.g}명`:'1박, 날짜를 골라 주세요'}</small></div><button class="btn" id="gobook">예약하기</button>`;const[ok,t]=swim(s);$('dsw').className='swim '+(ok?'':'no');$('dsw').textContent=t};
+const openStay=id=>{const s=cur=by(id);if(!s)return;
+ $('detail').innerHTML=`<button class="x" data-close aria-label="닫기">×</button><div class="scroll">${gal(s,1400,1)}<div class="body"><h2>${s.n}</h2><span class="where">${s.w}, ${s.k}</span><p class="lead">${s.one}</p><span class="swim" id="dsw"></span>
+ <h3>쉬기 좋은 이유</h3><ul>${s.why.map(x=>`<li>${x}</li>`).join('')}</ul>
+ <dl class="facts"><div><dt>수영장</dt><dd>${s.pool}${s.heat?`<br>${s.heat[1]}`:''}</dd></div><div><dt>요금</dt><dd>1박 ${won(s.p)}부터${s.pn?`<br><span class="where">${s.pn}</span>`:''}</dd></div><div><dt>인원</dt><dd>기준 ${s.base}명, 최대 ${s.max}명${s.ex?`<br><span class="where">기준 초과 1인 1박 ${won(s.ex)}</span>`:''}</dd></div>${s.ci?`<div><dt>시간</dt><dd>체크인 ${s.ci}, 체크아웃 ${s.co}</dd></div>`:''}${s.win?`<div><dt>예약 시작</dt><dd>${s.win}일 뒤 날짜까지 열려 있어요</dd></div>`:''}<div><dt>주소</dt><dd>${s.a}</dd></div><div><dt>전화</dt><dd><a href="tel:${s.tel.replace(/-/g,'')}">${s.tel}</a></dd></div></dl>
+ <div class="links"><a class="btn ghost" href="https://map.naver.com/p/search/${encodeURIComponent(s.a)}" target="_blank" rel="noopener">네이버지도</a><a class="btn ghost" href="https://map.kakao.com/?q=${encodeURIComponent(s.a)}" target="_blank" rel="noopener">카카오맵</a></div>
+ <h3>예약 전에 확인하세요</h3><ul>${s.note.map(x=>`<li>${x}</li>`).join('')}</ul></div></div><div class="foot" id="ft"></div>`;
+ foot();if(!$('detail').open)$('detail').showModal();$('detail').querySelector('.scroll').scrollTop=0};
+
+/* ── 예약 ── */
+const bookView=()=>{const s=cur,ok=q.in&&q.out,n=ok?gap(q.in,q.out):0,ms=[];
+ let stop=!ok;
+ if(q.g>s.max){stop=true;ms.push([1,`최대 ${s.max}명까지 묵을 수 있어요.`])}
+ if(ok){const[y,t]=swim(s);ms.push([!y,t]);if(s.min&&n<s.min){stop=true;ms.push([1,`이 숙소는 ${s.min}박 이상만 예약할 수 있어요.`])}if(s.win&&gap(today(),q.in)>s.win)ms.push([1,`아직 예약이 열리지 않은 날짜예요. ${kd(add(q.in,-s.win))}쯤 열려요.`])}
+ const over=Math.max(0,q.g-s.base),room=s.p*n,ex=over*s.ex*n,hasHeat=s.heat&&ok,h=hasHeat&&heatOn?s.heat[0]*n:0;
+ $('book').innerHTML=`<div class="bk"><button class="x" data-close aria-label="닫기">×</button><h2>${s.n} 예약</h2>
+ <div class="search"><button type="button" class="dates" data-cal>${dateBox()}</button><div class="g"><span>인원(최대 ${s.max}명)</span><span class="step"><button data-g="-1" aria-label="인원 줄이기">−</button><output>${q.g}명</output><button data-g="1" aria-label="인원 늘리기">+</button></span></div></div>
+ ${ms.map(([w,t])=>`<p class="msg ${w?'w':''}">${t}</p>`).join('')}
+ ${hasHeat?`<label class="heat" for="heat"><input type="checkbox" id="heat" ${heatOn?'checked':''}>${s.heat[1]} 포함해서 계산</label>`:''}
+ ${ok?`<div class="sum"><div><span>${won(s.p)} × ${n}박</span><span>${won(room)}</span></div>${ex?`<div><span>추가 ${over}명</span><span>${won(ex)}</span></div>`:''}${h?`<div><span>온수·풀 이용료</span><span>${won(h)}</span></div>`:''}<div class="tot"><span>예상 금액</span><span>${won(room+ex+h)}</span></div></div>`:''}
+ <a class="btn" id="go" href="${link(s)}" target="_blank" rel="noopener" aria-disabled="${!!stop}">${!ok?'날짜를 먼저 골라 주세요':stop?'날짜나 인원을 바꿔 주세요':'빈방 확인하고 예약하기'}</a>
+ <p class="fine">고른 날짜와 인원이 스테이폴리오에 그대로 전달돼요. 실제 요금 확인과 결제는 그곳에서 합니다. 예상 금액은 표시 최저가로 계산한 값이라 주말과 성수기에는 더 높을 수 있어요.</p></div>`;
+ if(!$('book').open)$('book').showModal()};
+
+/* ── 동작 ── */
+let tm;const toast=t=>{const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(tm);tm=setTimeout(()=>e.hidden=true,3200)};
+const tab=t=>{for(const m of['explore','saved','booked'])$(m).hidden=m!==t;document.querySelectorAll('[data-tab]').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));side();scrollTo(0,0)};
+/* 달력: 첫 번째 누름 = 체크인, 두 번째 누름 = 체크아웃 */
+const openCal=()=>{const d=dt(q.in||today());C={a:q.in,b:q.out,y:d.getFullYear(),m:d.getMonth()};calView();if(!$('cal').open)$('cal').showModal()};
+const month=(y,m)=>{const f=new Date(y,m,1),n=new Date(y,m+1,0).getDate(),t=today();y=f.getFullYear();m=f.getMonth();let h='<span></span>'.repeat(f.getDay());
+ for(let i=1;i<=n;i++){const k=ymd(new Date(y,m,i)),isA=k===C.a,isB=k===C.b,r=C.a&&C.b&&k>=C.a&&k<=C.b;h+=`<button type="button" data-d="${k}" class="${isA?'a ':''}${isB?'b ':''}${r?'r':''}" ${k<t?'disabled':''} aria-label="${kd(k)}${isA?', 체크인':isB?', 체크아웃':''}" aria-pressed="${isA||isB}">${i}</button>`}
+ return `<section><h3>${y}년 ${m+1}월</h3><div class="wk">${[...'일월화수목금토'].map(x=>`<span>${x}</span>`).join('')}</div><div class="dy">${h}</div></section>`};
+const calView=()=>{const t=dt(today()),n=C.a&&C.b?gap(C.a,C.b):0,first=C.y===t.getFullYear()&&C.m===t.getMonth();
+ $('cal').innerHTML=`<div class="cl"><button class="x" data-close aria-label="닫기">×</button><h2 aria-live="polite">${n?`${kd(C.a)} ~ ${kd(C.b)}<br>${n}박 ${n+1}일`:C.a?`${kd(C.a)} 체크인<br>이제 체크아웃 날짜를 누르세요`:'체크인 날짜를 누르세요'}</h2>
+ <div class="nav"><button type="button" data-mv="-1" aria-label="이전 달" ${first?'disabled':''}>‹</button><button type="button" data-mv="1" aria-label="다음 달">›</button></div><div class="ms">${month(C.y,C.m)}${month(C.y,C.m+1)}</div>
+ <div class="qk">${[1,2,3,4].map(i=>`<button type="button" data-n="${i}" aria-pressed="${n===i}" ${C.a?'':'disabled'}>${i}박</button>`).join('')}</div><button class="btn" id="caldone" aria-disabled="${!n}" ${n?'':'disabled'}>${n?`${n}박으로 정하기`:C.a?'체크아웃을 골라 주세요':'체크인을 골라 주세요'}</button></div>`};
+const pick=k=>{if(!C.a||C.b||k<=C.a){C.a=k;C.b=''}else C.b=k;calView();$('cal').querySelector(`[data-d="${k}"]`)?.focus()};
+const setG=d=>{q.g=Math.min(12,Math.max(1,q.g+d));redraw()};
+const route=()=>{const id=location.hash.slice(1);if(by(id))openStay(id);else{if($('cal').open)$('cal').close();if($('book').open)$('book').close();if($('detail').open)$('detail').close();cur=null}};
+const back=()=>{if(by(location.hash.slice(1))){if(history.state?.ws)history.back();else{history.replaceState(null,'',location.pathname+location.search);route()}}else route()};
+document.addEventListener('click',e=>{const c=s=>e.target.closest(s);let b;
+ if(b=c('[data-fav]')){const id=b.dataset.fav;fav=fav.includes(id)?fav.filter(x=>x!==id):[...fav,id];save('ws-fav',fav);document.querySelectorAll(`[data-fav="${id}"]`).forEach(x=>x.setAttribute('aria-pressed',fav.includes(id)));$('sn').textContent=fav.length||'';if(!$('saved').hidden)side();return}
+ if(b=c('.arr')){const s=b.parentNode.querySelector('.sc');s.scrollBy({left:(b.classList.contains('n')?1:-1)*s.clientWidth,behavior:'smooth'});return}
+ if(b=c('[data-open]')){history.pushState({ws:1},'','#'+b.dataset.open);route();return}
+ if(b=c('[data-reg]')){reg=b.dataset.reg;show=24;draw();return}
+ if(b=c('[data-opt]')){const k=b.dataset.opt;opt.has(k)?opt.delete(k):opt.add(k);show=24;draw();return}
+ if(c('[data-cal]')){openCal();return}
+ if(b=c('[data-d]')){pick(b.dataset.d);return}
+ if(b=c('[data-mv]')){const d=new Date(C.y,C.m+ +b.dataset.mv,1);C.y=d.getFullYear();C.m=d.getMonth();const v=b.dataset.mv;calView();$('cal').querySelector(`[data-mv="${v}"]`).focus();return}
+ if(b=c('[data-n]')){C.b=add(C.a,+b.dataset.n);calView();return}
+ if(c('#caldone')){q.in=C.a;q.out=C.b;$('cal').close();redraw();return}
+ if(c('#more')){const y=$('list').children.length;show+=24;draw();$('list').children[y]?.querySelector('.t').focus({preventScroll:true});return}
+ if(b=c('[data-tab]')){tab(b.dataset.tab);return}
+ if(b=c('[data-g]')){setG(+b.dataset.g);return}
+ if(b=c('[data-del]')){trips=trips.filter(t=>t.k!==b.dataset.del);save('ws-trips',trips);side();toast('목록에서 지웠어요. 실제 예약은 취소되지 않아요.');return}
+ if(c('#gm')){setG(-1);return}if(c('#gp')){setG(1);return}
+ if(c('#reset')){reg='전체';opt.clear();q.g=2;find='';$('qs').value='';redraw();return}
+ if(c('#gobook')){bookView();return}
+ if(c('#go')){const k=[cur.id,q.in,q.out].join('_');if(!trips.some(t=>t.k===k)){trips.push({k,id:cur.id,in:q.in,out:q.out,g:q.g,no:'',url:link(cur)});save('ws-trips',trips);side()}toast('내 예약에 기록했어요. 예약이 끝나면 예약번호를 적어 두세요.');$('book').close();return}
+ if(c('[data-close]')||e.target.tagName==='DIALOG'){c('#cal')?$('cal').close():c('#book')?$('book').close():back()}
+});
+document.addEventListener('change',e=>{const i=e.target.id;if(i==='sort')draw();else if(i==='heat'){heatOn=e.target.checked;bookView()}});
+/* 입력하는 동안에는 아무것도 바꾸지 않고, 찾기나 Enter를 눌렀을 때만 목록을 바꿈 */
+const search=()=>{const v=$('qs').value.replace(/\s/g,'').toLowerCase();if(v===find)return;find=v;show=24;draw()};
+$('ff').addEventListener('submit',e=>{e.preventDefault();search()});
+$('qs').addEventListener('search',()=>{if(!$('qs').value)search()});
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-no]');if(!f)return;e.preventDefault();const t=trips.find(t=>t.k===f.dataset.no);t.no=f.querySelector('input').value.trim();save('ws-trips',trips);side();toast(t.no?'확정된 예약으로 저장했어요.':'예약 진행 중으로 바꿨어요.')});
+document.addEventListener('scroll',e=>{const s=e.target;if(s.classList?.contains('sc'))s.parentNode.querySelector('.cnt').textContent=`${Math.round(s.scrollLeft/s.clientWidth)+1} / ${s.children.length}`},true);
+document.addEventListener('keydown',e=>{const s=e.target;if(s.classList?.contains('sc')&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();s.scrollBy({left:(e.key==='ArrowRight'?1:-1)*s.clientWidth,behavior:'smooth'})}});
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG'&&e.target.closest('.sc'))e.target.parentNode.classList.add('bad')},true);
+$('detail').addEventListener('cancel',e=>{e.preventDefault();back()});
+addEventListener('popstate',route);
+$('heroimg').onerror=e=>e.target.remove();$('heroimg').src=img(by('mallard').im[0],1600);
+$('tot').textContent=S.length;
+/* 추천순: 처음 고른 숙소와 추가 숙소를 번갈아 보여 줌 */
+{const A=S.slice(0,16),B=S.slice(16);S.length=0;while(A.length||B.length){if(A.length)S.push(A.shift());S.push(...B.splice(0,A.length?1:B.length))}}
+draw();side();route();
+}
+</script>
+</body>
+</html>
